@@ -2,36 +2,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
   flex-wrap: wrap;
 }
 .heading h1 {
-  font-size: clamp(1.3rem, 4vw, 1.9rem);
+  font-size: 1rem;
+  font-weight: 640;
+  letter-spacing: .004em;
   overflow-wrap: anywhere;
 }
-.heading label {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.79rem;
-  color: var(--muted);
-  min-width: 0;
+.guide {
+  text-align: center;
 }
-.heading label svg {
-  position: absolute;
-  right: 10px;
-  pointer-events: none;
+.guide h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.025em;
 }
-.heading label input:not([type='checkbox']):not([type='range']) {
-  margin: 0;
-  max-width: 130px;
-  border: 1px solid #b5c8bf;
-  background: #fff;
-  padding: 8px 24px 8px 10px;
+.guide p {
+  margin: 6px auto 0;
+  max-width: 36ch;
   line-height: 1.5;
-  font-weight: 650;
-  text-overflow: ellipsis;
 }
 .voiceStart,
 .stage,
@@ -39,37 +29,170 @@
   display: grid;
   gap: 10px;
 }
+.voiceStart {
+  justify-items: center;
+  text-align: center;
+}
 .voiceStart button:first-child {
   width: 100%;
-  min-height: 56px;
-  font-size: 1.1rem;
+  min-height: 54px;
+  font-size: 1.06rem;
 }
 .voiceStart button:first-child svg {
   width: 23px;
   height: 23px;
 }
 .voiceStart small {
-  line-height: 1.5;
+  line-height: 1.48;
+  max-width: 48ch;
+}
+:global(.liveQuestion) .voiceStart button:first-child {
+  background: transparent;
+  padding: 4px 20px 6px;
+  width: auto;
+  box-shadow: none;
+  color: var(--pine);
+  flex-direction: column;
+  gap: 10px;
+  font-size: 1.1875rem;
+  font-weight: 720;
+  border: 0;
+  border-radius: 18px;
+}
+:global(.liveQuestion) .voiceStart button:first-child svg {
+  width: 90px;
+  height: 90px;
+  padding: 24px;
+  color: white;
+  background: var(--pine);
+  border-radius: 50%;
+  stroke-width: 1.8;
+  transition:
+    background-color 140ms ease-out,
+    transform 140ms ease-out;
+}
+@media (hover: hover) {
+  :global(.liveQuestion) .voiceStart button:first-child:hover svg {
+    background: var(--accent);
+    transform: scale(1.035);
+  }
+  .heading label input:not([type='checkbox']):not([type='range']):hover {
+    background: var(--soft);
+  }
+}
+:global(.liveQuestion) .voiceStart button:first-child:active svg {
+  transform: scale(0.96);
 }
 .stage {
   justify-items: center;
   text-align: center;
   align-content: center;
-  color: var(--pine);
-  background: var(--soft);
-  border-radius: 14px;
-  padding: 22px 16px;
-}
-.stage > svg {
-  width: 42px;
-  height: 42px;
+  gap: 14px;
+  padding: 6px 0;
+  font-size: 1.18rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--ink);
 }
 .stage h2 {
-  color: var(--pine);
   font-size: 1.18rem;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.signal {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--pine);
+  background: var(--soft);
+}
+.signal svg {
+  width: 38px;
+  height: 38px;
+  stroke-width: 1.8;
+}
+.listening {
+  background: #feecea;
+  color: var(--critical);
+}
+.listening svg {
+  width: 44px;
+  height: 44px;
+}
+.speaking {
+  background: #deedf9;
+  color: #154f80;
+}
+.thinking {
+  background: #fff2cf;
+  color: #734400;
+}
+.thinking svg {
+  width: 32px;
+  height: 32px;
+}
+.sending {
+  color: var(--pine);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .listening svg path,
+  .speaking svg path:nth-child(n + 2) {
+    transform-origin: center;
+    animation: scaleBeat 1.25s ease-in-out 3 alternate;
+  }
+  .listening svg path:nth-child(2n) {
+    animation-delay: -0.6s;
+  }
+  .thinking svg {
+    animation: turnOnce 0.55s ease-out 1;
+  }
+  @keyframes scaleBeat {
+    0% {
+      transform: scaleY(0.77);
+    }
+    100% {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes turnOnce {
+    from {
+      transform: rotate(-35deg);
+      opacity: 0.55;
+    }
+    to {
+      transform: rotate(0);
+      opacity: 1;
+    }
+  }
 }
 .preview {
-  gap: 5px;
+  text-align: center;
+  gap: 4px;
+  padding: 4px 0 2px;
+}
+.preview strong {
+  font-size: 1.04rem;
+  font-weight: 590;
+  line-height: 1.4;
+}
+.preview p:first-of-type {
+  grid-row: 1;
+  color: var(--pine);
+  font-weight: 740;
+  font-size: 1.28rem;
+}
+.preview p:empty {
+  display: none;
+}
+.preview p:last-child {
+  max-width: 45ch;
+  justify-self: center;
+  line-height: 1.6;
+  margin-top: 5px;
+  font-size: 1rem;
 }
 .choices {
   display: flex;
@@ -78,12 +201,73 @@
   align-items: center;
 }
 .choices button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 46px;
+  min-height: 46px;
   max-width: 100%;
 }
 .choices button[aria-pressed='true'] {
   color: white;
   background: var(--pine);
   border-color: var(--pine);
+}
+
+:global(.liveQuestion) .voiceStart button:first-child, .signal {
+  position: relative;
+  isolation: isolate;
+}
+:global(.liveQuestion) .voiceStart button:first-child svg,
+.signal svg { position: relative; }
+.signal :global(.coil), .voiceStart :global(.coil) {
+  position: absolute;
+  width: min(100vw, 554px);
+  height: 114px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+}
+.signal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+}
+.voiceStart :global(.coil) { top: 49px; }
+.signal { background: var(--pine); color: white; }
+.listening { background: #c52f24; }
+.listening :global(.coil) { color: #ce3928; }
+.thinking { background: var(--ink); }
+.thinking :global(.coil) { color: var(--ink); }
+.speaking { background: var(--pine); }
+.guide h2, .stage h2 { font-size: 1.46rem; letter-spacing: .003em; line-height: 1.2; }
+.stage { padding-top: 18px; gap: 22px; }
+.guide p { max-width: 34ch; }
+.voiceStart small { text-wrap: pretty; }
+:global(.liveQuestion) .voiceStart button:first-child:hover svg { background: var(--accent); }
+:global(.liveQuestion) .voiceStart button:first-child:hover { background: transparent; color: var(--accent); }
+@media (max-width: 580px) {
+  .signal :global(.coil), .voiceStart :global(.coil) { width: 100vw; }
+  .voiceStart small { max-width: 40ch; }
+}
+
+.draft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.draft > div { min-width: 0; }
+.draft strong {
+  display: block;
+  white-space: pre-wrap;
+  font-size: 1.13rem;
+  font-weight: 650;
+  margin-top: 3px;
+}
+.draft button { flex: none; }
+.draft button:only-child { margin: -10px auto 0; }
+.heard { text-align: center; color: var(--ink); }
+:global(.sampleStep) .signal :global(.coil) {
+  width: min(100cqw, 500px);
 }

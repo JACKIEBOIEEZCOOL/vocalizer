@@ -306,6 +306,7 @@ def test(browser):
     try:
         t.goto(CLASS,wait_until='networkidle')
         button(t, 'Create class').wait_for()
+        expect(t.get_by_role('textbox')).to_have_count(0)
         capture(t,'create')
         axe(t,'create')
         created=wait_call(t,'create',lambda:button(t,'Create class').click())
@@ -325,7 +326,8 @@ def test(browser):
             button(p,'Start voice').wait_for()
         capture(a,'phone-join')
         axe(a,'join')
-        nickname=a.get_by_label('Nickname',exact=True).input_value()
+        expect(a.get_by_role('textbox')).to_have_count(0)
+        nickname=button(a,re.compile('Edit nickname')).inner_text().strip()
         assert nickname.strip(), 'voice flow should not require typing'
         def auto_sent(r):
             return r.url==ENDPOINT and r.request.method=='POST' and r.request.post_data_json.get('op')=='submit'
@@ -344,6 +346,7 @@ def test(browser):
         axe(a,'wait')
         passed('one start tap, simulated mic and silence, real WAV, mocked transcript + haan, real answer 3 submission')
         button(b,'Type instead').click()
+        button(b,re.compile('Edit nickname')).click()
         b.get_by_label('Nickname',exact=True).fill(nickname)
         b.get_by_label('Your answer',exact=True).fill('3')
         b.locator('textarea').first.fill(WRITTEN)
@@ -401,7 +404,8 @@ def test(browser):
         api(req,'listen',kb,404,id=ra['item']['reply'],kind='reply')
         passed('real voice-only teacher reply reaches only selected student and plays successfully')
         button(a,'Speak my answer').click()
-        expect(a.get_by_label('New answer',exact=True)).to_have_value('7',timeout=19000)
+        expect(a.locator('[data-spoken-value]')).to_have_text('7',timeout=19000)
+        expect(a.get_by_role('textbox')).to_have_count(0)
         retry(a)
         see(a,'One solution is missing')
         capture(a,'phone-missed')
@@ -423,8 +427,8 @@ def test(browser):
         assert not api(req,'student',ka)['item']['retry']
         passed('incomplete retry reaches teacher, different written explanation resets only that retry')
         button(a,'Speak my answer').click()
-        answer=a.get_by_label('New answer',exact=True)
-        expect(answer).to_have_value(re.compile(r'^\s*0\s*,\s*7\s*$'),timeout=37000)
+        answer=a.locator('[data-spoken-value]')
+        expect(answer).to_have_text(re.compile(r'^\s*0\s*,\s*7\s*$'),timeout=37000)
         retry(a)
         see(a,'Correct on retry')
         assert len(transcripts)==4
@@ -435,6 +439,7 @@ def test(browser):
         group.get_by_label(re.compile('Written reply')).fill(PERSONAL)
         dispatch(t,group,[bid])
         see(b,PERSONAL)
+        button(b,'Type instead').click()
         b.get_by_label('New answer',exact=True).fill('0, 7')
         retry(b)
         see(b,'Correct on retry')
@@ -490,6 +495,3 @@ if __name__=='__main__':
     except Exception:
         print(safe(traceback.format_exc())[-1600:],flush=True)
         sys.exit(1)
-
-
-

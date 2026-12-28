@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import {
+  Keyboard,
   LibraryBig,
   Check,
   CheckCheck,
@@ -25,6 +26,10 @@ import {
   CheckCircle2,
   Layers3,
 } from 'lucide-react'
+import { EditableName } from '../class/editable-name'
+import { Picks, SpokenStep } from '../class/speech'
+import { Resonance } from '../class/resonance'
+import { heardNumbers, spokenAnswer } from '../class/voice'
 import { Voice, Recorder, shelf, type Saved, type Clip } from '../audio'
 import { type Topic, base, grade } from '../math'
 import data from '../examples.json'
@@ -189,43 +194,56 @@ function Retry({
   value?: { input: string; code: string }
   set: (x: { input: string; code: string }) => void
 }) {
-  const [input, change] = useState(value?.input || '')
+  const result = value && (
+    <p role="status" className={value.code === 'yes' ? 'ok' : 'error'}>
+      {value.code === 'yes'
+        ? 'Answered correctly on retry. Both 0 and 7 work.'
+        : value.code === 'more'
+          ? 'That root works. Check for another one.'
+          : value.code === 'wrong'
+            ? 'Substitute each value. Do both sides agree?'
+            : 'Enter numbers separated by commas.'}
+    </p>
+  )
   return (
-    <form
-      className="retry"
-      onSubmit={(e) => {
-        e.preventDefault()
-        set({ input, code: grade(input, 7) })
-      }}
-    >
+    <div className="retry sampleStep liveNarrow">
       <h3>Try a new question</h3>
       <div className="formula">y² = 7y</div>
-      <label htmlFor="retry">All real solutions, separated by commas</label>
-      <div className="line">
-        <input
-          id="retry"
-          name="solutions"
-          value={input}
-          maxLength={50}
-          onChange={(e) => change(e.target.value)}
-          placeholder="Your answer"
-        />
-        <button className="primary">Check answer</button>
-      </div>
-      <div role="status">
-        {value && value.input === input && (
-          <p className={value.code === 'yes' ? 'ok' : 'error'}>
-            {value.code === 'yes'
-              ? 'Answered correctly on retry. Both 0 and 7 work.'
-              : value.code === 'more'
-                ? 'That root works. Check for another one.'
-                : value.code === 'wrong'
-                  ? 'Substitute each value. Do both sides agree?'
-                  : 'Enter numbers separated by commas.'}
-          </p>
-        )}
-      </div>
-    </form>
+      <SpokenStep
+        retry
+        busy={false}
+        sample={{ input: value?.input, result }}
+        commit={(input) => set({ input, code: grade(input, 7) })}
+      />
+    </div>
+  )
+}
+
+function ReplyDraft({ body, change, paused }: {
+  body: string
+  change: (body: string) => void
+  paused: boolean
+}) {
+  const [editing, edit] = useState(false)
+  return editing ? (
+    <textarea
+      aria-label="Group reply"
+      rows={4}
+      autoFocus
+      value={body}
+      id="msg"
+      maxLength={720}
+      onChange={(e) => change(e.target.value)}
+      placeholder="Write an explanation or record your own."
+    />
+  ) : (
+    <div className="sampleDraft">
+      {body && <p>{body}</p>}
+      <button className="textBtn" disabled={paused} onClick={() => edit(true)}>
+        <PencilLine />
+        {body ? 'Edit reply' : 'Add text'}
+      </button>
+    </div>
   )
 }
 
@@ -252,8 +270,8 @@ export default function Classroom() {
     [working, busy] = useState(''),
     [err, alert] = useState(''),
     [last, submitted] = useState('')
-  const [follow, respond] = useState(''),
-    [followups, remember] = useState<Record<string, string>>({})
+  const [typing, showFields] = useState(false)
+  const [followups, remember] = useState<Record<string, string>>({})
   const [tabLang, language] = useState('All'),
     [timing, setTiming] = useState<Timing>()
   const item = entries[at] || entries[0]
@@ -281,6 +299,13 @@ export default function Classroom() {
   }, [at, mode, pos])
   const mapped = (id: string) => entries.filter((e) => choices[e.id] === id)
   const resetVoice = (next?: Clip) => {
+    notice('')
+    alert('')
+    // Don't submit an old automatic transcript alongside a replacement take.
+    if (next && !typing) {
+      write('')
+      describe('')
+    }
     setTiming(undefined)
     if (audio?.url && audio.url !== next?.url) URL.revokeObjectURL(audio.url)
     setAudio(next)
@@ -303,7 +328,6 @@ export default function Classroom() {
     focus(i)
     alert('')
     notice('')
-    respond('')
     rename('')
     if (scroll)
       window.requestAnimationFrame(() => {
@@ -367,8 +391,14 @@ export default function Classroom() {
       const d = await sarvam(audio.blob)
       setTiming(d)
       describe(d.text)
+      // Mirror the live classroom. Keep a learner's explicit edits and never
+      // fill the answer from the answer key or the diagnosis.
+      const number = spokenAnswer(d.text)
+      if (!typing || !answer.trim()) write(number)
+      if ((!typing || !answer.trim()) && !number && !heardNumbers(d.text).length) showFields(true)
       notice('Check the transcript before submitting. You can edit any word.')
     } catch (ex) {
+      showFields(true)
       alert(ex instanceof Error ? ex.message : 'Transcription failed. Type or try again.')
     } finally {
       busy('')
@@ -379,8 +409,9 @@ export default function Classroom() {
     alert('')
     notice('')
     if (code === 'format') {
+      showFields(true)
       alert('Enter a number, or separate multiple values with commas.')
-      document.querySelector<HTMLInputElement>('#answer')?.focus()
+      requestAnimationFrame(() => document.querySelector<HTMLInputElement>('#answer')?.focus())
       return
     }
     if (!text.trim() && !manual) return alert('Type your method or transcribe a recording first.')
@@ -430,6 +461,7 @@ export default function Classroom() {
     }
     rows((v) => [...v, next])
     submitted(id)
+    showFields(false)
     setTiming(undefined)
     setAudio(undefined)
     describe('')
@@ -607,33 +639,24 @@ export default function Classroom() {
                   Extra detail added. Review it in the teacher view.
                 </div>
               ) : (
-                <>
-                  <label htmlFor="follow">Add the step you took</label>
-                  <textarea
-                    id="follow"
-                    value={follow}
-                    maxLength={300}
-                    onChange={(e) => respond(e.target.value)}
-                  />
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      if (!follow.trim()) return alert('Write a step first.')
+                <div className="sampleStep liveNarrow">
+                  <SpokenStep
+                    key={active.id}
+                    sample={{}}
+                    busy={false}
+                    commit={(step) => {
                       const id = active.id
-                      remember({ ...followups, [id]: follow.trim() })
+                      remember({ ...followups, [id]: step.trim() })
                       assign((p) => {
-                        let a = { ...p }
+                        const a = { ...p }
                         delete a[id]
                         return a
                       })
-                      respond('')
                       go('review', entries.indexOf(active))
                       notice('Follow-up added. Check which group fits now.')
                     }}
-                  >
-                    Return to teacher review
-                  </button>
-                </>
+                  />
+                </div>
               )}
             </div>
           ) : (
@@ -1248,7 +1271,7 @@ export default function Classroom() {
                 ))}
               </div>
               <div className="line spread wrap">
-                <label htmlFor="msg">Group reply</label>
+                <strong>Group reply</strong>
                 <label className="selectwrap">
                   <span className="sr">Reply language</span>
                   <select value={note.lang} onChange={(e) => changeNote({ lang: e.target.value })}>
@@ -1259,15 +1282,8 @@ export default function Classroom() {
                   <ChevronDown />
                 </label>
               </div>
-              <textarea
-                rows={4}
-                value={note.body}
-                id="msg"
-                maxLength={720}
-                onChange={(e) => changeNote({ body: e.target.value })}
-                placeholder="Write an explanation or record your own."
-              />
               <Recorder clip={note.clip} change={(clip) => changeNote({ clip })} lock={lock} />
+              <ReplyDraft body={note.body} change={(body) => changeNote({ body })} paused={paused} />
               <div className="line wrap tools">
                 <button className="textBtn" disabled={paused} onClick={storeNote}>
                   <Bookmark />
@@ -1303,41 +1319,74 @@ export default function Classroom() {
               <section className="panel desk practice">
                 <h2>Explain your answer</h2>
                 <p>Explain your steps in Hindi, English or a mix. A partial answer is fine.</p>
-                <div className="fields">
-                  <label>
-                    Nickname <small>(optional)</small>
-                    <input
-                      autoComplete="off"
-                      placeholder="Guest"
-                      maxLength={32}
-                      value={name}
-                      onChange={(e) => naming(e.target.value)}
-                      disabled={paused}
-                    />
-                  </label>
-                  <label>
-                    Answer to x² = 3x
-                    <input
-                      id="answer"
-                      placeholder="Separate roots with commas"
-                      value={answer}
-                      maxLength={50}
-                      disabled={paused}
-                      onChange={(e) => write(e.target.value)}
-                    />
-                  </label>
-                </div>
-                <label htmlFor="explanation">How did you get there?</label>
-                <textarea
-                  id="explanation"
-                  rows={3}
-                  maxLength={480}
-                  placeholder="Write your steps, or record them below."
-                  value={text}
-                  disabled={!!working}
-                  onChange={(e) => describe(e.target.value)}
+                <EditableName
+                  label="Nickname"
+                  placeholder="Guest"
+                  maxLength={32}
+                  value={name}
+                  onChange={naming}
+                  disabled={paused}
                 />
-                {!working && <Recorder student clip={audio} change={resetVoice} lock={lock} />}
+                {!working && (
+                  <div className="practiceMic" data-ready={!audio && !locked && !typing}>
+                    {!audio && !locked && !typing && <Resonance mode="ready" />}
+                    <Recorder
+                      student
+                      clip={audio}
+                      change={resetVoice}
+                      lock={lock}
+                      onError={() => showFields(true)}
+                    />
+                  </div>
+                )}
+                {typing ? (
+                  <div className="practiceFields">
+                    <label>
+                      Answer to x² = 3x
+                      <input
+                        id="answer"
+                        placeholder="Separate roots with commas"
+                        value={answer}
+                        maxLength={50}
+                        disabled={paused}
+                        onChange={(e) => write(e.target.value)}
+                      />
+                    </label>
+                    {text && timing && <Picks text={timing.text} value={answer} write={write} />}
+                    <label htmlFor="explanation">How did you get there?</label>
+                    <textarea
+                      id="explanation"
+                      rows={3}
+                      maxLength={480}
+                      placeholder="Write your steps, or record them below."
+                      value={text}
+                      disabled={!!working}
+                      onChange={(e) => describe(e.target.value)}
+                    />
+                  </div>
+                ) : (
+                  <div className="practiceReview">
+                    {text && (
+                      <>
+                        <p>{text}</p>
+                        {!spokenAnswer(text) && <Picks text={text} value={answer} write={write} />}
+                        {answer ? <strong role="status">Answer · {answer}</strong> : (
+                          <small role="status">Tap the numbers you meant, try again or type your answer.</small>
+                        )}
+                      </>
+                    )}
+                    <button
+                      className="textBtn"
+                      disabled={paused}
+                      onClick={() => {
+                        showFields(true)
+                        requestAnimationFrame(() => document.querySelector<HTMLInputElement>('#answer')?.focus())
+                      }}
+                    >
+                      {text ? <><PencilLine />Edit</> : <><Keyboard />Type instead</>}
+                    </button>
+                  </div>
+                )}
                 <label className="consent">
                   <input
                     type="checkbox"
@@ -1353,22 +1402,22 @@ export default function Classroom() {
                     the answer and edited text. Use a made-up example without personal details.
                   </span>
                 </label>
-                {audio && (
-                  <button disabled={paused} className="outline" onClick={transcribe}>
+                {audio && (!timing || typing) && (
+                  <button disabled={paused} className={text ? "outline" : "primary"} onClick={transcribe}>
                     <AudioLines />
                     {working === 'audio' ? 'Transcribing…' : 'Transcribe & edit'}
                   </button>
                 )}
                 {smallFeedback}
-                <div className="line spread actionrow wrap">
+                {(typing || audio || text) && <div className="line spread actionrow wrap">
                   <button disabled={paused} className="textBtn" onClick={() => add(true)}>
                     Use manual review
                   </button>
-                  <button disabled={paused} onClick={() => add()} className="primary">
+                  {(typing || text) && <button disabled={paused || (!typing && !answer)} onClick={() => add()} className="primary">
                     <Send />
                     {working === 'text' ? 'Analysing…' : 'Analyse with Sarvam'}
-                  </button>
-                </div>
+                  </button>}
+                </div>}
                 <small>
                   Manual review keeps audio and text in this tab. Open Teacher view to see your answer.
                 </small>

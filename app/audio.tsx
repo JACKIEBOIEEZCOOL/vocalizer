@@ -218,7 +218,12 @@ async function makeWav(blob: Blob, max: number): Promise<Clip> {
 // An energy gate, not a speech recognizer. Wait for sustained sound followed by
 // 2.2 quiet seconds. With a noisy or unsupported mic, the manual stop and time
 // limit still work. The analyser never routes a microphone to the speakers.
-function stopAfterPause(stream: MediaStream, stop: () => void, shortTurn: boolean) {
+function stopAfterPause(
+  stream: MediaStream,
+  stop: () => void,
+  shortTurn: boolean,
+  meter: HTMLCanvasElement | null,
+) {
   let context: AudioContext | undefined
   let timer = 0
   const release = () => {
@@ -243,6 +248,8 @@ function stopAfterPause(stream: MediaStream, stop: () => void, shortTurn: boolea
         let energy = 0
         for (const s of samples) energy += s * s
         const rms = Math.sqrt(energy / samples.length)
+        // Share only the current amplitude with this question's visual meter.
+        meter?.dispatchEvent(new CustomEvent('level', { detail: rms }))
         peak = Math.max(peak, rms)
         if (loud < (shortTurn ? 2 : 3)) {
           loud = rms > 0.012 ? loud + 1 : Math.max(0, loud - 1)
@@ -283,6 +290,7 @@ export function Recorder({
   const [state, set] = useState(''),
     [sec, count] = useState(0),
     [err, msg] = useState('')
+  const host = useRef<HTMLDivElement>(null)
   const rec = useRef<MediaRecorder | null>(null),
     gen = useRef(0),
     interval = useRef(0),
@@ -385,7 +393,10 @@ export function Recorder({
       r.start()
       set('on')
       const t = Date.now()
-      if (autoStop) silence.current = stopAfterPause(stream, end, shortTurn)
+      if (autoStop) {
+        const meter = host.current?.closest('.liveNarrow')?.querySelector<HTMLCanvasElement>('.coil-listen')
+        silence.current = stopAfterPause(stream, end, shortTurn, meter ?? null)
+      }
       interval.current = window.setInterval(() => {
         const elapsed = Math.floor((Date.now() - t) / 1000)
         count(elapsed)
@@ -403,7 +414,7 @@ export function Recorder({
     }
   }
   return (
-    <div className="recorder" data-recording={state === 'on' || state === 'wait' ? 'true' : undefined}>
+    <div ref={host} className="recorder" data-recording={state === 'on' || state === 'wait' ? 'true' : undefined}>
       {clip && <Voice clip={clip} name={student ? 'your explanation' : 'teacher recording'} />}
       <div className="line wrap">
         <button

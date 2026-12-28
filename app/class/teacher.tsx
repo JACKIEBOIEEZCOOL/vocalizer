@@ -1,4 +1,5 @@
 'use client'
+import { Resonance } from './resonance'
 import { useState, useEffect } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -373,26 +374,7 @@ function Group({
 function Waiting() {
   return (
     <div className="panel liveWait">
-      <svg width="218" height="125" viewBox="0 0 218 125" aria-hidden="true">
-        <g transform="rotate(-5 106 62)">
-          <path
-            fill="#d3efcf"
-            d="M20 13h137q16 0 16 16v39q0 16-16 16H58L33 101V84H20Q4 84 4 68V29Q4 13 20 13Z"
-          />
-          {[7, 17, 30, 17, 9, 22, 41, 32, 16, 10, 22, 12, 25, 32, 18, 6, 13, 8].map((h, i) => (
-            <rect key={i} x={27 + i * 7} y={49 - h / 2} width="4" rx="2" height={h} fill="#086850" />
-          ))}
-        </g>
-        <g transform="rotate(7 171 89)">
-          <path
-            d="M141 53h56q13 0 13 13v22q0 13-13 13h-4v12l-18-12h-34q-13 0-13-13V66q0-13 13-13Z"
-            fill="#143f3c"
-          />
-          {[151, 169, 187].map((i) => (
-            <circle key={i} cx={i} cy="77" r="4.5" fill="#cff28d" />
-          ))}
-        </g>
-      </svg>
+      <Resonance mode="waiting" />
       <h2>Waiting for the first answer</h2>
       <p>
         Have a student scan the code and explain their answer aloud. It’ll appear here automatically.
@@ -437,7 +419,7 @@ export function Teacher({ token, data, refresh }: Access) {
               level="M"
               marginSize={4}
               title="Scan on a phone to join"
-              fgColor="#102f2b"
+              fgColor="#191983"
             />
             <CopyLink label="Copy student link" url={invite} primary />
             <a href={invite} target="_blank" rel="noopener noreferrer">

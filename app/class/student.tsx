@@ -1,4 +1,7 @@
 'use client'
+import { EditableName } from './editable-name'
+import { Picks, SpokenStep, VoiceSignal, micError, transcribe, type Phase } from './speech'
+import { Resonance } from './resonance'
 import { useState, useRef, useEffect } from 'react'
 import {
   Send,
@@ -9,7 +12,6 @@ import {
   Languages,
   Mic,
   PencilLine,
-  AudioLines,
   Keyboard,
 } from 'lucide-react'
 import { Recorder, type Clip } from '../audio'
@@ -30,17 +32,6 @@ import { confirmation, corrected, heardNumbers, spokenAnswer } from './voice'
 import { playPrompt, stopPrompt } from './prompts'
 import styles from './voice.module.css'
 
-type Phase =
-  | 'ready'
-  | 'edit'
-  | 'prompt'
-  | 'listen'
-  | 'transcribe'
-  | 'diagnose'
-  | 'readback'
-  | 'confirm'
-  | 'checking'
-  | 'send'
 type Diagnosis = {
   bucket: 'manual' | 'divide' | 'reject' | 'checked' | 'correct' | 'ask'
   proof?: string
@@ -65,27 +56,9 @@ const explanation = {
   ask: 'Check the words below before sending.',
   manual: 'Check your recording and transcript before sending.',
 }
-const micError = 'Microphone unavailable. Type your steps or try recording again.'
 // Ephemeral flag for the current tab only. Never persist access tokens.
 let announceAfterSend = false
 const withdraw = 'Permanently delete your answer, voice note and access to feedback?'
-async function transcribe(clip: Clip, confirming = false) {
-  const res = await fetch('/api/sarvam', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'audio/wav',
-      'X-PhirSe': '1',
-      'X-PhirSe-Turn': confirming ? 'confirm' : 'explain',
-    },
-    body: clip.blob,
-    signal: AbortSignal.timeout(35000),
-  })
-  const result = (await res.json()) as { text?: string; error?: string }
-  if (!res.ok || typeof result.text !== 'string' || !result.text.trim())
-    throw new Error(result.error || 'Couldn’t hear that. Try recording again.')
-  if (result.text.length > 480) throw new Error('Try a shorter recording or edit your steps.')
-  return result.text.trim() as string
-}
 function alias() {
   const [a, b] = crypto.getRandomValues(new Uint16Array(2))
   return (
@@ -93,28 +66,6 @@ function alias() {
     ' ' +
     (100 + (b % 900))
   )
-}
-function Picks({ text, value, write }: { text: string; value: string; write: (s: string) => void }) {
-  const choices = heardNumbers(text)
-  return choices.length ? (
-    <div className={styles.choices}>
-      <small>Numbers I heard</small>
-      {choices.map((n) => (
-        <button
-          type="button"
-          aria-pressed={value.split(', ').includes(n)}
-          className="outline"
-          key={n}
-          onClick={() => {
-            const picked = value.split(', ').filter((i) => choices.includes(i))
-            write((picked.includes(n) ? picked.filter((i) => i !== n) : [...picked, n]).join(', '))
-          }}
-        >
-          {n}
-        </button>
-      ))}
-    </div>
-  ) : null
 }
 export function Join({ token, data }: Access) {
   const [nickname, name] = useState(alias),
@@ -293,32 +244,22 @@ export function Join({ token, data }: Access) {
     }
   }
   return (
-    <div className="liveNarrow">
+    <div className="liveNarrow liveQuestion" data-phase={phase}>
       <div className={styles.heading}>
         <h1>{data.title}</h1>
-        <label>
-          <span>Nickname</span>
-          <input
-            aria-label="Nickname"
-            autoComplete="off"
-            disabled={active}
-            maxLength={32}
-            value={nickname}
-            onChange={(e) => name(e.target.value)}
-          />
-          <PencilLine size={15} />
-        </label>
+        <EditableName label="Nickname" value={nickname} onChange={name} disabled={active} maxLength={32} />
       </div>
       <div className="panel livePad liveForm">
         <Question />
         {phase === 'ready' && (
           <>
-            <div>
+            <div className={styles.guide}>
               <h2>Talk me through it</h2>
               <p>Say your answer and your steps in Hindi, English or both. Pause when you’re done.</p>
             </div>
             <div className={styles.voiceStart}>
               <button className="primary" onClick={begin}>
+                <Resonance mode="ready" />
                 <Mic />
                 Start voice
               </button>
@@ -336,7 +277,7 @@ export function Join({ token, data }: Access) {
         {active && (
           <>
             <div role="status" className={styles.stage}>
-              <AudioLines />
+              <VoiceSignal phase={phase} />
               <h2>{messages[phase]}</h2>
             </div>
             {diagnosis && (
@@ -458,155 +399,6 @@ export function Join({ token, data }: Access) {
   )
 }
 
-function SpokenStep({
-  retry = false,
-  busy,
-  commit,
-}: {
-  retry?: boolean
-  busy: boolean
-  commit: (value: string) => void
-}) {
-  const [value, write] = useState(''),
-    [transcript, show] = useState(''),
-    [err, error] = useState('')
-  const [phase, set] = useState<'edit' | 'prompt' | 'listen' | 'wait'>('edit')
-  const generation = useRef(0)
-  function cancel(message = '') {
-    generation.current++
-    stopPrompt()
-    set('edit')
-    error(message)
-  }
-  useEffect(() => {
-    function hide() {
-      if (document.hidden) cancel()
-    }
-    document.addEventListener('visibilitychange', hide)
-    return () => {
-      generation.current++
-      stopPrompt()
-      document.removeEventListener('visibilitychange', hide)
-    }
-  }, [])
-  async function begin() {
-    const n = ++generation.current
-    set('prompt')
-    error('')
-    document.querySelectorAll('audio').forEach((a) => a.pause())
-    try {
-      await playPrompt(retry ? 'retry' : 'followup')
-      if (n === generation.current && !document.hidden) set('listen')
-    } catch {
-      if (n === generation.current) cancel('Could not play the question. Please try again.')
-    }
-  }
-  async function capture(note: Clip) {
-    const n = generation.current
-    set('wait')
-    try {
-      const text = await transcribe(note)
-      if (n !== generation.current) return
-      if (retry) {
-        show(text)
-        const parsed = spokenAnswer(text)
-        write(parsed)
-        if (!parsed)
-          error('Check what I heard. Tap the numbers you meant, try again or type your answer.')
-      } else write(text)
-    } catch (e: any) {
-      if (n === generation.current) error(e.message || 'Try speaking again or type below.')
-    } finally {
-      URL.revokeObjectURL(note.url)
-      if (n === generation.current) set('edit')
-    }
-  }
-  return (
-    <>
-      {phase === 'edit' ? (
-        <>
-          <div className={styles.voiceStart}>
-            <button className="primary" onClick={begin} disabled={busy}>
-              <Mic />
-              {retry ? 'Speak my answer' : 'Speak my next step'}
-            </button>
-            <small>
-              Sarvam transcribes this recording. Only {retry ? 'the numbers' : 'your edited text'} will
-              reach your teacher.
-            </small>
-          </div>
-          {retry && transcript && (
-            <>
-              <p>“{transcript}”</p>
-              <Picks text={transcript} value={value} write={write} />
-            </>
-          )}
-          {retry ? (
-            <label>
-              New answer
-              <input
-                value={value}
-                maxLength={50}
-                placeholder="Separate values with commas"
-                onChange={(e) => write(e.target.value)}
-              />
-            </label>
-          ) : (
-            <label>
-              Your next step
-              <textarea
-                rows={3}
-                value={value}
-                maxLength={480}
-                onChange={(e) => write(e.target.value)}
-                placeholder="I got this value by…"
-              />
-            </label>
-          )}
-          {err && (
-            <p className="error" role="alert">
-              {err}
-            </p>
-          )}
-          <button
-            className={value.trim() ? 'primary' : 'outline'}
-            disabled={busy || !value.trim()}
-            onClick={() => commit(value)}
-          >
-            {retry ? 'Check my retry' : 'Add my explanation'}
-          </button>
-        </>
-      ) : (
-        <>
-          <div role="status" className={styles.stage}>
-            <AudioLines />
-            {phase === 'prompt'
-              ? 'Listen to the question'
-              : phase === 'listen'
-                ? 'Speak now'
-                : 'Transcribing…'}
-          </div>
-          {phase === 'listen' && (
-            <Recorder
-              student
-              autoStop
-              startId={1}
-              change={(note) => {
-                if (note) void capture(note)
-              }}
-              lock={() => {}}
-              onError={() => cancel(micError)}
-            />
-          )}
-          <button className="textBtn" onClick={() => cancel()}>
-            Cancel and type
-          </button>
-        </>
-      )}
-    </>
-  )
-}
-
 export function Student({ token, data, refresh }: Access) {
   const s = data.item
   const { busy, err, run } = useTask()
@@ -635,7 +427,7 @@ export function Student({ token, data, refresh }: Access) {
     })
   }
   return (
-    <div className="liveNarrow">
+    <div className="liveNarrow liveReturn">
       <div className="liveKicker">
         {data.title} · {s.nickname} · {s.id.slice(0, 5)}
       </div>
@@ -660,7 +452,7 @@ export function Student({ token, data, refresh }: Access) {
           {s.spoken === 1 && <Listen token={token} id={s.reply} reply automatic={!s.retry} />}
           <Question retry />
           {s.retry ? (
-            <div role="status">
+            <div role="status" data-retry-result={s.result}>
               <h3>
                 {s.result === 'yes' ? 'Correct on retry' : 'Your teacher can help with the next step'}
               </h3>

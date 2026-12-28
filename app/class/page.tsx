@@ -1,4 +1,6 @@
 'use client'
+import { EditableName } from './editable-name'
+import { Resonance } from './resonance'
 import { useEffect, useState, useRef } from 'react'
 import { ArrowRight, ArrowLeft, LockKeyhole, ScanLine, AudioLines, Send } from 'lucide-react'
 import { Question, api, href, newKey, useRoom, useTask } from './shared'
@@ -13,10 +15,11 @@ function Create() {
     <div className="liveStart">
       <div className="liveIntro">
         <small className="liveKicker">Teacher workspace</small>
-        <h1>Start a live class</h1>
+        <h1>Start a <span><em>live</em> class</span></h1>
         <p>
           Hear how each student solved the same problem, then reply to everyone who took the same step.
         </p>
+        <Resonance mode="poster" />
         <ol>
           {[
             [<ScanLine />, 'Show the QR code', 'Students join on their phones.'],
@@ -45,10 +48,7 @@ function Create() {
         }}
       >
         <h2>Class details</h2>
-        <label>
-          Class name
-          <input required maxLength={60} value={title} onChange={(e) => set(e.target.value)} />
-        </label>
+        <EditableName label="Class name" value={title} maxLength={60} onChange={set} disabled={busy} />
         <Question />
         <p className="line">
           <LockKeyhole />
