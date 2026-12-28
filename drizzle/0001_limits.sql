@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS usage_counter (
+  scope TEXT PRIMARY KEY, period TEXT NOT NULL, daily INTEGER NOT NULL, total INTEGER NOT NULL
+);
