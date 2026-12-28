@@ -1,4 +1,6 @@
 'use client'
+import { ui } from '../locale'
+import { locale } from '../locale'
 import { languages, promptText } from '../languages'
 import { VoiceLanguage, useVoiceLanguage } from './voice-language'
 import { EditableName } from './editable-name'
@@ -99,7 +101,7 @@ export function Join({ token, data }: Access) {
   }
   useEffect(() => {
     function hide() {
-      if (document.hidden && auto.current) leave('Paused. Check your work before sending.')
+      if (document.hidden && auto.current) leave(ui("Paused. Check your work before sending."))
     }
     document.addEventListener('visibilitychange', hide)
     return () => {
@@ -127,7 +129,7 @@ export function Join({ token, data }: Access) {
     repeats.current = 0
     const id = ++generation.current
     listen('question', false, id).catch(() => {
-      if (valid(id)) leave('Audio playback was blocked. You can still record or type.')
+      if (valid(id)) leave(ui("Audio playback was blocked. You can still record or type."))
     })
   }
   async function submit(confirmed = false) {
@@ -155,7 +157,7 @@ export function Join({ token, data }: Access) {
     } catch (e: any) {
       if (valid(id)) {
         set('edit')
-        error(e.message || 'Could not send your answer. Try again.')
+        error(e.message || ui("Could not send your answer. Try again."))
       }
     } finally {
       sending.current = false
@@ -167,7 +169,7 @@ export function Join({ token, data }: Access) {
     write(numerical)
     explain(text)
     if (!numerical) {
-      leave('I couldn’t confirm a new answer. Check the recording or try again.')
+      leave(ui("I couldn’t confirm a new answer. Check the recording or try again."))
       return
     }
     set('diagnose')
@@ -217,13 +219,13 @@ export function Join({ token, data }: Access) {
       write('')
       result(undefined)
       if (response === 'unclear') {
-        leave('I heard “' + text + '”. I need a clear yes. Check your answer before sending.')
+        leave(ui("I heard “") + text + ui("”. I need a clear yes. Check your answer before sending."))
         return
       }
       change(undefined)
       explain('')
       if (++repeats.current > 2) {
-        leave('Check the recording or record one more time.')
+        leave(ui("Check the recording or record one more time."))
         return
       }
       const correction = corrected(text, languages[code])
@@ -232,13 +234,13 @@ export function Join({ token, data }: Access) {
         await prepare(note, correction, id, extracted)
       } else await listen('again', false, id)
     } catch (e: any) {
-      if (valid(id)) leave(e.message || 'Could not hear that. You can check your recording and send it.')
+      if (valid(id)) leave(e.message || ui("Could not hear that. You can check your recording and send it."))
     } finally {
       if (!keep) URL.revokeObjectURL(note.url)
     }
   }
   async function manual(note: Clip) {
-    if (steps.trim() && !window.confirm('Replace your current steps with this transcript?')) return
+    if (steps.trim() && !window.confirm(ui("Replace your current steps with this transcript?"))) return
     const id = ++generation.current
     set('transcribe')
     error('')
@@ -251,7 +253,7 @@ export function Join({ token, data }: Access) {
         result(undefined)
       }
     } catch (e: any) {
-      if (valid(id)) error(e.message || 'Keep the recording or type your steps.')
+      if (valid(id)) error(e.message || ui("Keep the recording or type your steps."))
     } finally {
       if (valid(id)) set('edit')
     }
@@ -260,9 +262,10 @@ export function Join({ token, data }: Access) {
     <div className="liveNarrow liveQuestion" data-phase={phase}>
       <div className={styles.heading}>
         <h1>{data.title}</h1>
-        <EditableName label="Nickname" value={nickname} onChange={name} disabled={active} maxLength={32} />
+        <EditableName label={ui("Nickname")} value={nickname} onChange={name} disabled={active} maxLength={32} />
       </div>
       <div className="panel livePad liveForm">
+        {!active && <VoiceLanguage disabled={recording} />}
         <Question />
         {!active && <InputModes typing={editing} disabled={recording} switchTo={(next) => {
           error('')
@@ -271,23 +274,20 @@ export function Join({ token, data }: Access) {
         {phase === 'ready' && (
           <>
             <div className={styles.guide}>
-              <h2>Talk me through it</h2>
-              <p>Say your answer and your steps. Pause when you’re done.</p>
-              <VoiceLanguage />
+              <h2>{ui("Talk me through it")}</h2>
+              <p>{ui("Say your answer and your steps. Pause when you’re done.")}</p>
             </div>
             <div className={styles.voiceStart}>
               <button className="primary" onClick={begin}>
                 <Resonance mode="ready" />
                 <Mic />
-                Start voice
-              </button>
+                {ui("Start voice")}</button>
               <small>
-                Starting sends your voice to Sarvam for transcription and grouping. After the readback,
-                say “{code === 'hi' ? 'haan' : yes}” to submit or “{code === 'hi' ? 'nahi' : no}” to try again.
+                {ui('The app will send your recording to Sarvam to transcribe and group your answer.')}
+                <br />{ui('To send')} · “{code === 'hi' ? 'हाँ / haan' : yes}” · {ui('To try again')} · “{code === 'hi' ? 'नहीं / nahi' : no}”
               </small>
               {(answer || steps || clip) && <button className="textBtn" onClick={() => set('edit')}>
-                <PencilLine />Review draft
-              </button>}
+                <PencilLine />{ui("Review draft")}</button>}
             </div>
           </>
         )}
@@ -295,13 +295,13 @@ export function Join({ token, data }: Access) {
           <>
             <div role="status" className={styles.stage}>
               <VoiceSignal phase={phase} />
-              <h2>{phase === 'confirm' && code !== 'hi'
-                ? promptText(code, 'confirm') : messages[phase]}</h2>
+              <h2>{phase === 'confirm' && (code !== 'hi' || locale() === 'hi')
+                ? promptText(code, 'confirm') : ui(messages[phase])}</h2>
             </div>
             {diagnosis && (
               <div className={styles.preview}>
-                <strong>{explanation[diagnosis.bucket]}</strong>
-                <p>{answer && 'Answer · ' + answer}</p>
+                <strong>{ui(explanation[diagnosis.bucket])}</strong>
+                <p>{answer && ui("Answer ·") + ' ' + answer}</p>
                 <p lang={code === 'od' ? 'or' : code}>{steps}</p>
               </div>
             )}
@@ -313,7 +313,7 @@ export function Join({ token, data }: Access) {
                 shortTurn={phase === 'confirm'}
                 startId={1}
                 onCancel={() => leave()}
-                onError={() => leave(micError)}
+                onError={() => leave(ui(micError))}
                 change={(note) => {
                   if (note) void turn(note)
                 }}
@@ -321,7 +321,7 @@ export function Join({ token, data }: Access) {
               />
             )}
             {phase === 'prompt' && (
-              <button className="outline" onClick={stopPrompt}><Mic />Speak now</button>
+              <button className="outline" onClick={stopPrompt}><Mic />{ui("Speak now")}</button>
             )}
             {(phase === 'readback' || phase === 'confirm') && (
               <div className={styles.confirmActions}>
@@ -330,39 +330,36 @@ export function Join({ token, data }: Access) {
                   stopPrompt()
                   result(undefined)
                   set('listen')
-                }}>Try again</button>
+                }}>{ui("Try again")}</button>
                 <button className="primary" onClick={() => {
                   if (sending.current) return
                   generation.current++
                   stopPrompt()
                   lock(false)
                   void submit(true)
-                }}><Send />Send answer</button>
+                }}><Send />{ui("Send answer")}</button>
               </div>
             )}
             {phase !== 'send' && (
               <button className="textBtn" onClick={() => leave()}>
                 <PencilLine />
-                Review or type instead
-              </button>
+                {ui("Review or type instead")}</button>
             )}
           </>
         )}
         {editing && (
           <>
             <div>
-              <h2>{clip ? 'Review your answer' : 'Explain your answer'}</h2>
-              {clip && <VoiceLanguage disabled={recording} />}
+              <h2>{clip ? ui("Review your answer") : ui("Explain your answer")}</h2>
               <p>
                 {clip
-                  ? 'Check your steps or send the recording as it is.'
-                  : 'Type your working, or switch to Voice.'}
+                  ? ui("Check your steps or send the recording as it is.")
+                  : ui("Type your working, or switch to Voice.")}
               </p>
             </div>
             <label>
-              Your answer
-              <input
-                placeholder={clip ? 'In recording' : 'Separate values with commas'}
+              {ui("Your answer")}<input
+                placeholder={clip ? ui("In recording") : ui("Separate values with commas")}
                 maxLength={50}
                 value={answer}
                 onChange={(e) => {
@@ -382,12 +379,11 @@ export function Join({ token, data }: Access) {
               />
             )}
             <label>
-              Your steps
-              <textarea
+              {ui("Your steps")}<textarea
                 rows={3}
                 maxLength={480}
                 value={steps}
-                placeholder="I started by…"
+                placeholder={ui("I started by…")}
                 onChange={(e) => {
                   explain(e.target.value)
                   result(undefined)
@@ -407,13 +403,11 @@ export function Join({ token, data }: Access) {
             />
             <label className="consent">
               <input type="checkbox" checked={consent} onChange={(e) => allow(e.target.checked)} />
-              Use Sarvam for transcription and grouping. Optional.
-            </label>
+              {ui("Use Sarvam for transcription and grouping. Optional.")}</label>
             {clip && consent && (
               <button className="outline" disabled={recording} onClick={() => manual(clip)}>
                 <Languages />
-                Transcribe recording
-              </button>
+                {ui("Transcribe recording")}</button>
             )}
             {err && (
               <div role="alert" className="error">
@@ -426,14 +420,12 @@ export function Join({ token, data }: Access) {
               onClick={() => submit()}
             >
               <Send />
-              Submit answer
-            </button>
+              {ui("Submit answer")}</button>
           </>
         )}
         <small>
-          Your teacher gets your answer, steps and any attached voice note until{' '}
-          {dateLabel(data.expires)}. Use an alias and only record your own voice with permission.
-        </small>
+          {ui("Your teacher gets your answer, steps and any attached voice note until")}{' '}
+          {dateLabel(data.expires)}{ui(". Use an alias and only record your own voice with permission.")}</small>
       </div>
     </div>
   )
@@ -468,25 +460,26 @@ export function Student({ token, data, refresh }: Access) {
   }
   return (
     <div className="liveNarrow liveReturn">
+      <VoiceLanguage disabled={busy} />
       <div className="liveKicker">
         {data.title} · {s.nickname} · {s.id.slice(0, 5)}
       </div>
       <div aria-live="polite">
-        <h1>{s.retry ? 'Retry recorded' : s.reply ? 'Your teacher replied' : 'Answer submitted'}</h1>
+        <h1>{s.retry ? ui("Retry recorded") : s.reply ? ui("Your teacher replied") : ui("Answer submitted")}</h1>
       </div>
       {s.clarify === 1 && (
         <div className="panel livePad liveForm">
-          <h2>One more step</h2>
-          <p>What was the last thing you did before writing {s.answer}?</p>
+          <h2>{ui("One more step")}</h2>
+          <p>{ui("What was the last thing you did before writing")} {s.answer}?</p>
           <SpokenStep busy={busy} commit={(v) => act('clarify', v)} />
-          <small>Optional. Your first answer is already with your teacher.</small>
+          <small>{ui("Optional. Your first answer is already with your teacher.")}</small>
         </div>
       )}
       {s.reply ? (
         <div className="panel livePad liveForm" key={s.reply}>
           <h2 className="line">
             <CheckCircle2 />
-            Feedback · {s.lang}
+            {ui("Feedback ·")} {s.lang}
           </h2>
           {s.body && <p className="liveText">{s.body}</p>}
           {s.spoken === 1 && <Listen token={token} id={s.reply} reply automatic={!s.retry} />}
@@ -494,15 +487,15 @@ export function Student({ token, data, refresh }: Access) {
           {s.retry ? (
             <div role="status" data-retry-result={s.result}>
               <h3>
-                {s.result === 'yes' ? 'Correct on retry' : 'Your teacher can help with the next step'}
+                {s.result === 'yes' ? ui("Correct on retry") : ui("Your teacher can help with the next step")}
               </h3>
               <p>
-                You wrote {s.retry}.{' '}
+                {ui("You wrote")} {s.retry}.{' '}
                 {s.result === 'yes'
-                  ? 'Both values satisfy the equation.'
+                  ? ui("Both values satisfy the equation.")
                   : s.result === 'more'
-                    ? 'One solution is missing. Your teacher can see your attempt.'
-                    : 'Check each value in the original equation. Your teacher can see your attempt.'}
+                    ? ui("One solution is missing. Your teacher can see your attempt.")
+                    : ui("Check each value in the original equation. Your teacher can see your attempt.")}
               </p>
             </div>
           ) : (
@@ -513,10 +506,9 @@ export function Student({ token, data, refresh }: Access) {
         <div className="panel livePad liveForm">
           <h2 className="line">
             <Clock3 />
-            Waiting for feedback
-          </h2>
-          <p>This page updates while it’s open. Save your private link to check back later.</p>
-          {s.method === 'manual' && <small>Your teacher will review your steps manually.</small>}
+            {ui("Waiting for feedback")}</h2>
+          <p>{ui("This page updates while it’s open. Save your private link to check back later.")}</p>
+          {s.method === 'manual' && <small>{ui("Your teacher will review your steps manually.")}</small>}
         </div>
       )}
       {err && (
@@ -527,31 +519,29 @@ export function Student({ token, data, refresh }: Access) {
       <div className="livePrivate liveForm">
         <h3 className="line">
           <LockKeyhole />
-          Your private return link
-        </h3>
+          {ui("Your private return link")}</h3>
         <p>
-          Keep this to yourself. Anyone with this link can read or delete your work until{' '}
+          {ui("Keep this to yourself. Anyone with this link can read or delete your work until")}{' '}
           {dateLabel(data.expires)}.
         </p>
-        <CopyLink label="Copy my private link" url={href('answer', token)} />
+        <CopyLink label={ui("Copy my private link")} url={href('answer', token)} />
       </div>
       <details className="panel livePad">
-        <summary>Your answer · {s.answer}</summary>
+        <summary>{ui("Your answer ·")} {s.answer}</summary>
         <div className="liveForm">
           <p className="liveText">
-            {s.explanation || 'Voice note'} {s.extra && ' · ' + s.extra}
+            {s.explanation || ui("Voice note")} {s.extra && ' · ' + s.extra}
           </p>
           {s.recorded === 1 && <Listen token={token} id={s.id} />}
           <button
             className="textBtn danger"
             disabled={busy}
             onClick={() => {
-              if (confirm(withdraw)) act('withdraw')
+              if (confirm(ui(withdraw))) act('withdraw')
             }}
           >
             <Trash2 />
-            Delete my submission
-          </button>
+            {ui("Delete my submission")}</button>
         </div>
       </details>
     </div>

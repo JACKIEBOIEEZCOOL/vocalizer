@@ -1,4 +1,6 @@
 'use client'
+import { suggestion } from '../suggestions'
+import { ui } from '../locale'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import {
   LibraryBig,
@@ -26,8 +28,8 @@ import {
   Layers3,
 } from 'lucide-react'
 import { Brand } from '../home'
-import { VoiceLanguage, preferredLanguage } from '../class/voice-language'
-import { replyLanguages as langOptions } from '../languages'
+import { VoiceLanguage, preferredLanguage, useInterfaceLanguage } from '../class/voice-language'
+import { languages, type Language, replyLanguages as langOptions } from '../languages'
 import { EditableName } from '../class/editable-name'
 import { InputModes, Picks, SpokenStep } from '../class/speech'
 import { Resonance } from '../class/resonance'
@@ -44,6 +46,7 @@ type Entry = {
   name: string
   answer: string
   text: string
+  language?: Language
   en?: string
   quote: string
   suggestion: string
@@ -56,15 +59,24 @@ type Entry = {
   guarded?: boolean
   cue?: number[]
 }
-type Note = { body: string; lang: string; clip?: Clip }
-type Post = { group: string; note: Note }
+type Note = { match?: boolean; body: string; lang: string; clip?: Clip }
+type Post = { group: string; note: Note; delivered: Note }
 type Mode = 'review' | 'respond' | 'preview' | 'student'
 const instructions = ['Review answers', 'Group replies', 'Student preview']
 const modes: Mode[] = ['review', 'respond', 'preview']
 const subtext = 'Record one explanation or edit the draft for these learners.'
-const make = (k: Topic): Note => ({ body: k.body, lang: 'English' })
+const make = (k: Topic): Note => ({ body: k.body, lang: 'English', match: !!k.body })
+function forStudent(note: Note, topic: string, entry: Entry): Note {
+  if (!note.match) return note
+  const lang = languages[entry.language ?? 'en'][1]
+  return { lang, body: suggestion(topic, lang) }
+}
 const initialNotes = () => Object.fromEntries(base.map((k) => [k.id, make(k)])) as Record<string, Note>
-const synth = data as Entry[]
+// Apply the same clarification guard to historical results as to new answers.
+const synth = (data as Entry[]).map(entry => shouldClarify(entry.text, entry.suggestion)
+  ? { ...entry, guarded: true, suggestion: 'ask', quote: '', cue: undefined }
+  : entry)
+const samples = synth.filter((e, i) => synth.findIndex(a => a.language === e.language) === i)
 function Avatar({ i }: { i: number }) {
   const c = i % 6
   const hair = ['#372546', '#303049', '#352246', '#352842', '#4e2b36', '#332345'][c]
@@ -151,7 +163,7 @@ function Dialog({ title, close, children }: { title: string; close: () => void; 
       <div className="dialogBody">
         <div className="line spread">
           <h2>{title}</h2>
-          <button aria-label="Close" className="icon" onClick={close}>
+          <button aria-label={ui("Close")} className="icon" onClick={close}>
             <X />
           </button>
         </div>
@@ -175,9 +187,9 @@ async function sarvam(x: Blob | { answer: string; text: string }) {
   try {
     r = await res.json()
   } catch {
-    throw Error('Service unavailable. Try again or use manual review.')
+    throw Error(ui("Service unavailable. Try again or use manual review."))
   }
-  if (!res.ok || r.error) throw Error(r.error || 'Please try again.')
+  if (!res.ok || r.error) throw Error(r.error || ui("Please try again."))
   return r
 }
 function Highlight({ s, q }: { s: string; q: string }) {
@@ -202,17 +214,17 @@ function Retry({
   const result = value && (
     <p role="status" className={value.code === 'yes' ? 'ok' : 'error'}>
       {value.code === 'yes'
-        ? 'Answered correctly on retry. Both 0 and 7 work.'
+        ? ui("Answered correctly on retry. Both 0 and 7 work.")
         : value.code === 'more'
-          ? 'That root works. Check for another one.'
+          ? ui("That root works. Check for another one.")
           : value.code === 'wrong'
-            ? 'Substitute each value. Do both sides agree?'
-            : 'Enter numbers separated by commas.'}
+            ? ui("Substitute each value. Do both sides agree?")
+            : ui("Enter numbers separated by commas.")}
     </p>
   )
   return (
     <div className="retry sampleStep liveNarrow">
-      <h3>Try a new question</h3>
+      <h3>{ui("Try a new question")}</h3>
       <div className="formula">y² = 7y</div>
       <SpokenStep
         retry
@@ -232,27 +244,29 @@ function ReplyDraft({ body, change, paused }: {
   const [editing, edit] = useState(false)
   return editing ? (
     <textarea
-      aria-label="Group reply"
+      aria-label={ui("Group reply")}
       rows={4}
       autoFocus
       value={body}
       id="msg"
       maxLength={720}
       onChange={(e) => change(e.target.value)}
-      placeholder="Write an explanation or record your own."
+      placeholder={ui("Write an explanation or record your own.")}
     />
   ) : (
     <div className="sampleDraft">
       {body && <p>{body}</p>}
       <button className="textBtn" disabled={paused} onClick={() => edit(true)}>
         <PencilLine />
-        {body ? 'Edit reply' : 'Add text'}
+        {body ? ui("Edit reply") : ui("Add text")}
       </button>
     </div>
   )
 }
 
 export default function Classroom() {
+  useInterfaceLanguage()
+  const [audition, requestPlay] = useState(0)
   const [entries, rows] = useState<Entry[]>(synth),
     [at, focus] = useState(0),
     [mode, screen] = useState<Mode>('review')
@@ -315,6 +329,26 @@ export default function Classroom() {
     if (audio?.url && audio.url !== next?.url) URL.revokeObjectURL(audio.url)
     setAudio(next)
   }
+  const matching = note?.match
+  const drafts = new Map<string, { body: string; names: string[] }>()
+  if (matching) {
+    for (const entry of mapped(group.id)) {
+      const { lang, body } = forStudent(note, group.id, entry)
+      const row = drafts.get(lang) ?? { body, names: [] }
+      row.names.push(entry.name)
+      drafts.set(lang, row)
+    }
+  }
+  const versions = matching && (
+    <div className="replyVersions">
+      {[...drafts].map(([lang, row]) => (
+        <div key={lang}>
+          <strong>{lang} · {row.names.join(', ')}</strong>
+          <p>{row.body}</p>
+        </div>
+      ))}
+    </div>
+  )
   const changeNote = (n: Partial<Note>) => {
     editNotes((p) => ({ ...p, [group.id]: { ...p[group.id], ...n } }))
     notice('')
@@ -327,9 +361,10 @@ export default function Classroom() {
   }, [])
   useEffect(() => {
     document.title =
-      (mode === 'student' ? 'Student practice' : instructions[modes.indexOf(mode)]) + ' | Phir Se'
+      (mode === 'student' ? ui("Student practice") : ui(instructions[modes.indexOf(mode)])) + ' | Phir Se'
   }, [mode])
   function move(i: number, scroll = true) {
+    requestPlay(0)
     focus(i)
     alert('')
     notice('')
@@ -359,7 +394,7 @@ export default function Classroom() {
     alert('')
     notice('')
     if (!note || (!note.body.trim() && !note.clip))
-      return alert('Write a reply or record a voice note first.')
+      return alert(ui("Write a reply or record a voice note first."))
     const n = {
       title: group.title,
       lang: note.lang,
@@ -369,25 +404,25 @@ export default function Classroom() {
     }
     try {
       setClips(await shelf((s) => s.put(n)))
-      notice('Saved on this device. Open Library to reuse this reply.')
+      notice(ui("Saved on this device. Open Library to reuse this reply."))
     } catch {
-      alert('This browser could not save the reply. You can still use it in this class.')
+      alert(ui("This browser could not save the reply. You can still use it in this class."))
     }
   }
   async function removeSaved(id: string) {
     try {
       setClips(await shelf((s) => s.delete(id)))
-      notice('Deleted from this device.')
+      notice(ui("Deleted from this device."))
     } catch {
-      alert('This browser did not allow deletion.')
+      alert(ui("This browser did not allow deletion."))
     }
   }
   async function transcribe() {
     if (!audio?.blob) return
-    if (!consent) return alert('Allow Sarvam processing below, or type your explanation instead.')
+    if (!consent) return alert(ui("Allow Sarvam processing below, or type your explanation instead."))
     if (
       text.trim() &&
-      !window.confirm('Replace the written explanation with a transcript if transcription succeeds?')
+      !window.confirm(ui("Replace the written explanation with a transcript if transcription succeeds?"))
     )
       return
     busy('audio')
@@ -401,10 +436,10 @@ export default function Classroom() {
       const number = typeof d.answer === 'string' ? d.answer : ''
       if (!typing || !answer.trim()) write(number)
       if ((!typing || !answer.trim()) && !number && !heardNumbers(d.text).length) showFields(true)
-      notice('Check the transcript before submitting. You can edit any word.')
+      notice(ui("Check the transcript before submitting. You can edit any word."))
     } catch (ex) {
       showFields(true)
-      alert(ex instanceof Error ? ex.message : 'Transcription failed. Type or try again.')
+      alert(ex instanceof Error ? ex.message : ui("Transcription failed. Type or try again."))
     } finally {
       busy('')
     }
@@ -415,14 +450,14 @@ export default function Classroom() {
     notice('')
     if (code === 'format') {
       showFields(true)
-      alert('Enter a number, or separate multiple values with commas.')
+      alert(ui("Enter a number, or separate multiple values with commas."))
       requestAnimationFrame(() => document.querySelector<HTMLInputElement>('#answer')?.focus())
       return
     }
-    if (!text.trim() && !manual) return alert('Type your method or transcribe a recording first.')
-    if (!consent && !manual) return alert('Allow Sarvam processing or choose manual review.')
-    if (!text.trim() && !audio) return alert('Add your reasoning. If you’re unsure, say so.')
-    if (text.length > 480) return alert('Shorten your explanation to 480 characters.')
+    if (!text.trim() && !manual) return alert(ui("Type your method or transcribe a recording first."))
+    if (!consent && !manual) return alert(ui("Allow Sarvam processing or choose manual review."))
+    if (!text.trim() && !audio) return alert(ui("Add your reasoning. If you’re unsure, say so."))
+    if (text.length > 480) return alert(ui("Shorten your explanation to 480 characters."))
     let label = 'ask',
       quote = '',
       guarded = false
@@ -434,7 +469,7 @@ export default function Classroom() {
         guarded = d.check === 'uncertain'
         quote = d.quote || ''
       } catch (e) {
-        alert(e instanceof Error ? e.message : 'Analysis unavailable. Retry or use manual review.')
+        alert(e instanceof Error ? e.message : ui("Analysis unavailable. Retry or use manual review."))
         return
       } finally {
         busy('')
@@ -452,7 +487,8 @@ export default function Classroom() {
     const id = 'mine-' + Date.now()
     const next: Entry = {
       id,
-      name: name.trim() || 'Guest ' + (entries.length - 4),
+      language: preferredLanguage(),
+      name: name.trim() || 'Guest ' + (entries.length - synth.length + 1),
       answer: answer.trim(),
       text: text.trim(),
       suggestion: label,
@@ -460,7 +496,7 @@ export default function Classroom() {
       guarded,
       cue: audio ? cueFor(timing, text.trim(), quote, audio.duration) : undefined,
       mine: true,
-      method: manual ? 'Manual review' : 'Live Sarvam',
+      method: manual ? ui("Manual review") : ui("Live Sarvam"),
       correct: code === 'yes',
       ...(audio || {}),
     }
@@ -476,7 +512,10 @@ export default function Classroom() {
   }
   function send() {
     const updates: Record<string, Post> = {}
-    for (const entry of mapped(group.id)) updates[entry.id] = { group: group.id, note: notes[group.id] }
+    for (const entry of mapped(group.id)) {
+      const draft = notes[group.id]
+      updates[entry.id] = { group: group.id, note: draft, delivered: forStudent(draft, group.id, entry) }
+    }
     publish((p) => ({ ...p, ...updates }))
     show('')
     const next = groups.find(
@@ -490,7 +529,7 @@ export default function Classroom() {
       chooseGroup(next.id)
       window.scrollTo({ top: 0 })
       notice(
-        'Reply sent to ' +
+        ui("Reply sent to") + ' ' +
           mapped(group.id)
             .map((x) => x.name)
             .join(', ') +
@@ -543,7 +582,7 @@ export default function Classroom() {
     <aside className="panel roster">
       <label className="smallSwitch">
         <UsersRound />
-        <span>Learner</span>
+        <span>{ui("Learner")}</span>
         <select
           value={item.id}
           onChange={(e) =>
@@ -555,14 +594,14 @@ export default function Classroom() {
         >
           {entries.map((e) => (
             <option value={e.id} key={e.id}>
-              {e.name} · {published[e.id] ? 'Reply ready' : 'Waiting'}
+              {e.name} · {published[e.id] ? ui("Reply ready") : ui("Waiting")}
             </option>
           ))}
         </select>
         <ChevronDown />
       </label>
       <div className="line spread listhead">
-        <h2>{entries.length === 1 ? 'Answer' : 'Answers'}</h2>
+        <h2>{entries.length === 1 ? ui("Answer") : ui("Answers")}</h2>
         <span className="total">{entries.length}</span>
       </div>
       <div className="rosterlist">
@@ -580,10 +619,10 @@ export default function Classroom() {
               <small>
                 {previewing
                   ? published[e.id]
-                    ? 'Reply ready'
-                    : 'Waiting'
+                    ? ui("Reply ready")
+                    : ui("Waiting")
                   : choices[e.id]
-                    ? get(choices[e.id])?.tag
+                    ? ui(get(choices[e.id])?.tag ?? '')
                     : 'x = ' + e.answer}
               </small>
             </span>
@@ -609,8 +648,7 @@ export default function Classroom() {
           }}
         >
           <Plus />
-          Add an answer
-        </button>
+          {ui("Add an answer")}</button>
       </div>
     </aside>
   )
@@ -620,9 +658,8 @@ export default function Classroom() {
         <Avatar i={entries.indexOf(active)} />
         <div>
           <h2 id="active-person" tabIndex={-1}>
-            {active.name}’s feedback
-          </h2>
-          <small>Answer &nbsp; x = {active.answer}</small>
+            {active.name}{ui("’s feedback")}</h2>
+          <small>{ui("Answer")} · x = {active.answer}</small>
         </div>
       </div>
       {received ? (
@@ -630,19 +667,18 @@ export default function Classroom() {
           <div className="message">
             <div className="line">
               <MessageSquareText />
-              <b>{received.group === 'ask' ? 'Your teacher has a question' : 'From your teacher'}</b>
-              <small>{received.note.lang}</small>
+              <b>{received.group === 'ask' ? ui("Your teacher has a question") : ui("From your teacher")}</b>
+              <small>{received.delivered.lang}</small>
             </div>
-            {received.note.body && <p>{received.note.body}</p>}
-            {received.note.clip && <Voice clip={received.note.clip} name="teacher reply" />}
+            {received.delivered.body && <p>{received.delivered.body}</p>}
+            {received.delivered.clip && <Voice clip={received.delivered.clip} name={ui("teacher reply")} />}
           </div>
           {received.group === 'ask' ? (
             <div className="stack">
               {followups[active.id] ? (
                 <div className="notice">
                   <Check />
-                  Extra detail added. Review it in the teacher view.
-                </div>
+                  {ui("Extra detail added. Review it in the teacher view.")}</div>
               ) : (
                 <div className="sampleStep liveNarrow">
                   <SpokenStep
@@ -658,7 +694,7 @@ export default function Classroom() {
                         return a
                       })
                       go('review', entries.indexOf(active))
-                      notice('Follow-up added. Check which group fits now.')
+                      notice(ui("Follow-up added. Check which group fits now."))
                     }}
                   />
                 </div>
@@ -675,13 +711,11 @@ export default function Classroom() {
       ) : (
         <div className="notice">
           <Info />
-          Your answer is in the teacher’s queue. Review it in this tab to send feedback.
-        </div>
+          {ui("Your answer is in the teacher’s queue. Review it in this tab to send feedback.")}</div>
       )}
       <div className="line spread wrap">
         <button className="outline" onClick={() => go('review', entries.indexOf(active))}>
-          Review as teacher
-        </button>
+          {ui("Review as teacher")}</button>
         {mode === 'student' && (
           <button
             className="textBtn"
@@ -691,13 +725,11 @@ export default function Classroom() {
               notice('')
             }}
           >
-            Try another answer
-          </button>
+            {ui("Try another answer")}</button>
         )}
         {mode === 'preview' && (
           <button className="textBtn" onClick={() => move((at + 1) % entries.length)}>
-            Next learner
-          </button>
+            {ui("Next learner")}</button>
         )}
       </div>
       {smallFeedback}
@@ -744,7 +776,7 @@ export default function Classroom() {
     close()
     if (window.innerWidth < 760)
       document.querySelector('.listenHeading')?.scrollIntoView({ block: 'start' })
-    notice('Moved ' + item.name + ' to ' + (get(k)?.title || newname.trim()) + '.')
+    notice(ui("Moved") + ' ' + item.name + ' ' + ui("to") + ' ' + (get(k)?.title || newname.trim()) + '.')
   }
   function approve() {
     if (held) {
@@ -759,7 +791,7 @@ export default function Classroom() {
     const pending = entries.find((e) => !next[e.id])
     if (pending) {
       switchTo(pending)
-      notice(section.title + ' approved.')
+      notice(section.title + ' ' + ui("approved."))
     } else {
       const waiting = queue.find((id) =>
         bucket(id).some((e) => published[e.id]?.group !== id || published[e.id]?.note !== notes[id]),
@@ -770,7 +802,7 @@ export default function Classroom() {
   }
   function newGroup() {
     const title = newname.trim()
-    if (!title) return alert('Enter a name for this group.')
+    if (!title) return alert(ui("Enter a name for this group."))
     const old = topics.find((t) => t.title.toLowerCase() === title.toLowerCase())
     const k = old?.id || 'custom-' + Date.now()
     if (!old) {
@@ -781,7 +813,10 @@ export default function Classroom() {
     moveHere(k)
     rename('')
   }
-  const groupTitle = (id: string) => (id === 'ask' ? 'Needs clarification' : get(id)?.title)
+  const groupTitle = (id: string) => {
+    const name = get(id)?.title ?? ''
+    return id.startsWith('custom-') ? name : ui(name)
+  }
   const glyph = (id: string) =>
     id === 'divide' ? (
       <Divide />
@@ -814,11 +849,11 @@ export default function Classroom() {
                 onClick={() => switchTo(e)}
               >
                 <Avatar i={order(e)} />
-                <span>{e.name}</span>
+                <span>{e.name}{e.language && <small className="rosterLanguage">{languages[e.language][1]}</small>}</span>
                 {flag(e) ? (
-                  <span className="warning" title="Check this explanation">
+                  <span className="warning" title={ui("Check this explanation")}>
                     <TriangleAlert />
-                    <span className="sr">Check this explanation</span>
+                    <span className="sr">{ui("Check this explanation")}</span>
                   </span>
                 ) : choices[e.id] ? (
                   <Check className="accepted" />
@@ -838,8 +873,8 @@ export default function Classroom() {
     <div className="deskSplit" id="workspace" tabIndex={-1}>
       <aside className="queuePane">
         <div className="queueHead">
-          <h2>Answer groups</h2>
-          <span>{entries.length} learners</span>
+          <h2>{ui("Answer groups")}</h2>
+          <span>{entries.length} {ui("learners")}</span>
         </div>
         {memberList}
         <button
@@ -849,15 +884,25 @@ export default function Classroom() {
             go('student')
           }}
         >
-          <Plus /> Add an answer
-        </button>
+          <Plus /> {ui("Add an answer")}</button>
       </aside>
       <section className="workPane">
         <button className="phonePicker" onClick={() => open('queue')}>
           <UsersRound />
-          {queue.length} groups, {entries.length} learners
-          <ChevronDown />
+          {queue.length} {ui("groups,")} {entries.length} {ui("learners")}<ChevronDown />
         </button>
+        <div className="sampleVoices" role="group" aria-label={ui("Demo voice")}>
+          {samples.map(e => (
+            <button key={e.id} disabled={paused} aria-pressed={!item.mine && item.language === e.language}
+              aria-label={ui("Play") + ' ' + languages[e.language!][1]}
+              onClick={() => {
+                move(order(e), false)
+                requestPlay(audition + 1)
+              }}>
+              <Volume2 aria-hidden />{e.language === 'hi' ? 'Hinglish' : languages[e.language!][1]}
+            </button>
+          ))}
+        </div>
         <div className="line spread listenHeading">
           <div className="who line">
             <Avatar i={at} />
@@ -866,9 +911,11 @@ export default function Classroom() {
                 {item.name}
               </h2>
               <div className="whoDetails">
-                {item.mine ? item.method : 'Hinglish · Demo voice'}
+                {item.mine ? item.method : <>
+                  {item.language === 'hi' ? 'Hinglish' : languages[item.language ?? 'hi'][1]} · {ui("Demo voice")}
+                </>}
                 <span>
-                  Answered <b>x = {item.answer}</b>
+                  {ui("Answered")} <b>x = {item.answer}</b>
                 </span>
               </div>
             </div>
@@ -877,13 +924,13 @@ export default function Classroom() {
             <button className="outline" onClick={() => open('move')}>
               <ArrowLeftRight />
               <span>
-                Move<span> learner</span>
+                {ui("Move")}<span> {ui("learner")}</span>
               </span>
             </button>
             {item.mine && (
               <button
-                title="Delete answer"
-                aria-label="Delete answer"
+                title={ui("Delete answer")}
+                aria-label={ui("Delete answer")}
                 className="icon danger"
                 onClick={() => open('delete')}
               >
@@ -895,54 +942,51 @@ export default function Classroom() {
         <div className="recordDetail">
           {item.url && (
             <Voice
-              key={item.id}
+              key={item.id + '-' + audition}
+              automatic={audition > 0}
               clip={item as Clip}
-              name={item.name + '’s explanation'}
+              name={item.name + ui("’s explanation")}
               cue={item.cue}
             />
           )}
           <div className="transcript">
             <div className="line spread">
-              <h3>{item.url ? (item.text ? 'Transcript' : 'Voice note') : 'Written explanation'}</h3>
-              {item.quote && <span className="keyWords">Words Sarvam picked</span>}
+              <h3>{item.url ? (item.text ? ui("Transcript") : ui("Voice note")) : ui("Written explanation")}</h3>
+              {item.quote && <span className="keyWords">{ui("Words Sarvam picked")}</span>}
             </div>
             {item.text ? (
-              <p className="original">
+              <p className="original" lang={item.language === 'od' ? 'or' : item.language}>
                 <Highlight s={item.text} q={item.quote} />
               </p>
             ) : (
-              <p>Listen to the recording to review this answer.</p>
+              <p>{ui("Listen to the recording to review this answer.")}</p>
             )}
-            {item.en && <p className="meaning">{item.en}</p>}
+            {item.en && <p className="meaning">{ui(item.en)}</p>}
             {item.mine && (
               <small>
-                {item.correct ? 'Both roots are present.' : 'The answer is incomplete or incorrect.'}{' '}
-                Check the reasoning separately.
-              </small>
+                {item.correct ? ui("Both roots are present.") : ui("The answer is incomplete or incorrect.")}{' '}
+                {ui("Check the reasoning separately.")}</small>
             )}
             {followups[item.id] && (
               <p className="extra">
-                <b>Follow-up</b> {followups[item.id]}
+                <b>{ui("Follow-up")}</b> {followups[item.id]}
               </p>
             )}
           </div>
           {item.guarded && (
-            <p className="extra">This may describe an intention. Confirm which step the learner took.</p>
+            <p className="extra">{ui("This may describe an intention. Confirm which step the learner took.")}</p>
           )}
           {flag(item) && (
             <div className="hold">
               <b>
                 <TriangleAlert />
-                Check the change of method
-              </b>
-              <p>Did the learner divide by x or only consider it? Listen to what they did next.</p>
+                {ui("Check the change of method")}</b>
+              <p>{ui("Did the learner divide by x or only consider it? Listen to what they did next.")}</p>
               <div className="line wrap">
                 <button className="outline" onClick={() => moveHere('ask')}>
-                  Ask a follow-up
-                </button>
+                  {ui("Ask a follow-up")}</button>
                 <button className="textBtn" onClick={() => resolveFlag({ ...okFlag, [item.id]: true })}>
-                  Keep in group
-                </button>
+                  {ui("Keep in group")}</button>
               </div>
             </div>
           )}
@@ -952,9 +996,9 @@ export default function Classroom() {
             <div className={'sign ' + type}>{glyph(type)}</div>
             <div>
               <h3>{groupTitle(type)}</h3>
-              <p>{section.description}</p>
+              <p>{ui(section.description)}</p>
             </div>
-            <button className="reasonEdit" aria-label="Change group" onClick={() => open('move')}>
+            <button className="reasonEdit" aria-label={ui("Change group")} onClick={() => open('move')}>
               <PencilLine />
             </button>
           </div>
@@ -966,42 +1010,39 @@ export default function Classroom() {
                     className={e.id === item.id ? 'same' : ''}
                     key={e.id}
                     onClick={() => switchTo(e)}
-                    aria-label={'Listen to ' + e.name}
+                    aria-label={ui("Listen to") + ' ' + e.name}
                   >
                     <Avatar i={order(e)} />
                   </button>
                 ))}
               </div>
               <small>
-                {peers.length <= 3 ? peers.map((e) => e.name).join(', ') : peers.length + ' learners'}
-                {held && held !== item ? ' · Check ' + held.name + ' first' : ''}
+                {peers.length <= 3 ? peers.map((e) => e.name).join(', ') : peers.length + ' ' + ui("learners")}
+                {held && held !== item ? ' ' + ui("· Check") + ' ' + held.name + ' ' + ui("first") : ''}
               </small>
             </div>
             {held === item ? (
               <button className="outline" onClick={() => open('move')}>
-                Choose another group
-              </button>
+                {ui("Choose another group")}</button>
             ) : (
               <button className="primary" onClick={approve}>
                 {held ? (
                   <>
                     <TriangleAlert />
-                    Review {held.name}
+                    {ui("Review")} {held.name}
                   </>
                 ) : completed && done ? (
                   <>
                     <MessageSquareText />
-                    Open replies
-                  </>
+                    {ui("Open replies")}</>
                 ) : completed ? (
                   <>
                     <Check />
-                    Next group
-                  </>
+                    {ui("Next group")}</>
                 ) : (
                   <>
                     <Check />
-                    Approve group ({peers.length})
+                    {ui("Approve group (")}{peers.length})
                   </>
                 )}
               </button>
@@ -1013,8 +1054,8 @@ export default function Classroom() {
     </div>
   )
   const moveDialog = (
-    <Dialog title={'Move ' + item.name} close={close}>
-      <p>Choose the group that matches the learner’s steps. If you’re unsure, ask a follow-up.</p>
+    <Dialog title={ui("Move") + ' ' + item.name} close={close}>
+      <p>{ui("Choose the group that matches the learner’s steps. If you’re unsure, ask a follow-up.")}</p>
       <div className="moveList">
         {topics
           .filter((t) => t.id !== 'correct' || item.correct)
@@ -1026,8 +1067,8 @@ export default function Classroom() {
             >
               <span className={'sign ' + t.id}>{glyph(t.id)}</span>
               <span>
-                <b>{t.title}</b>
-                <small>{t.description}</small>
+                <b>{groupTitle(t.id)}</b>
+                <small>{ui(t.description)}</small>
               </span>
               {type === t.id && <Check />}
             </button>
@@ -1039,16 +1080,16 @@ export default function Classroom() {
           newGroup()
         }}
       >
-        <label htmlFor="newtopic">None of these? Name a new group</label>
+        <label htmlFor="newtopic">{ui("None of these? Name a new group")}</label>
         <input
           id="newtopic"
           value={newname}
           maxLength={54}
           onChange={(e) => rename(e.target.value)}
-          placeholder="Describe the mistake"
+          placeholder={ui("Describe the mistake")}
         />
         {smallFeedback}
-        <button className="primary">Create & move</button>
+        <button className="primary">{ui("Create & move")}</button>
       </form>
     </Dialog>
   )
@@ -1056,13 +1097,12 @@ export default function Classroom() {
   return (
     <>
       <a href="#workspace" className="skip">
-        Skip to classroom
-      </a>
+        {ui("Skip to classroom")}</a>
 
       <header>
         <div className="shell topbar">
           <Brand />
-          <nav className="navline" aria-label="Teacher workspace">
+          <nav className="navline" aria-label={ui("Teacher workspace")}>
             {modes.map((m, j) => (
               <button
                 key={m}
@@ -1078,7 +1118,7 @@ export default function Classroom() {
                     <GraduationCap key="preview" />,
                   ][j]
                 }
-                {['Review', 'Replies', 'Preview'][j]}
+                {[ui("Review"), ui("Replies"), ui("Feedback")][j]}
               </button>
             ))}
           </nav>
@@ -1087,15 +1127,15 @@ export default function Classroom() {
               className="libbtn"
               disabled={paused}
               onClick={() => open('library')}
-              aria-label="Library"
+              aria-label={ui("Library")}
             >
               <LibraryBig />
-              <span>Library</span>
+              <span>{ui("Library")}</span>
             </button>
             <button
               className="icon"
-              aria-label="How it works"
-              title="How it works"
+              aria-label={ui("How it works")}
+              title={ui("How it works")}
               disabled={paused}
               onClick={() => open('help')}
             >
@@ -1119,13 +1159,11 @@ export default function Classroom() {
               {mode === 'student' ? (
                 <>
                   <ClipboardList />
-                  Teacher view
-                </>
+                  {ui("Teacher view")}</>
               ) : (
                 <>
                   <GraduationCap />
-                  Student view
-                </>
+                  {ui("Try answering")}</>
               )}
             </button>
           </div>
@@ -1133,34 +1171,33 @@ export default function Classroom() {
       </header>
       <main className="shell" ref={mainRef} tabIndex={-1}>
         <div className="liveBanner">
-          <span>Demo · Synthetic recordings</span>
+          <VoiceLanguage disabled={paused} />
           <a href="/class">
             <UsersRound size={18} />
-            Start a live class
-          </a>
+            {ui("Start a live class")}</a>
         </div>
         <div className="titleLine">
           <div>
             <h1>
               {mode === 'student'
-                ? 'Student practice'
+                ? ui("Student practice")
                 : mode === 'respond'
-                  ? 'Group replies'
+                  ? ui("Group replies")
                   : mode === 'preview'
-                    ? 'Student preview'
-                    : 'Review answers'}
+                    ? ui("Feedback")
+                    : ui("Review answers")}
             </h1>
             <div className="problem">
-              <span>Class 10 maths</span>
+              <span>{ui("Class 10 maths")}</span>
               <span>
-                Find all real solutions to <b>x² = 3x</b>
+                {ui("Find all real solutions to")} <b>x² = 3x</b>
               </span>
             </div>
           </div>
           {mode !== 'student' ? (
             <div className="meter">
               <div className="line spread">
-                <span>{mode === 'review' ? 'Groups approved' : 'Replies delivered'}</span>
+                <span>{mode === 'review' ? ui("Groups approved") : ui("Replies delivered")}</span>
                 <b>
                   {mode === 'review'
                     ? completeGroups + ' / ' + queue.length
@@ -1169,7 +1206,7 @@ export default function Classroom() {
               </div>
               <progress
                 key={mode}
-                aria-label={mode === 'review' ? 'Groups approved' : 'Replies delivered'}
+                aria-label={mode === 'review' ? ui("Groups approved") : ui("Replies delivered")}
                 max={mode === 'review' ? queue.length : entries.length}
                 value={mode === 'review' ? completeGroups : Object.keys(published).length}
               />
@@ -1177,8 +1214,7 @@ export default function Classroom() {
           ) : (
             <span className="classType">
               <UsersRound />
-              Demo class
-            </span>
+              {ui("Demo class")}</span>
           )}
         </div>
         {mode === 'review' ? (
@@ -1195,7 +1231,7 @@ export default function Classroom() {
             <aside className="panel roster">
               <label className="smallSwitch">
                 <Layers3 />
-                <span>Group</span>
+                <span>{ui("Group")}</span>
                 <select
                   disabled={paused}
                   value={group.id}
@@ -1207,14 +1243,14 @@ export default function Classroom() {
                 >
                   {groups.map((g) => (
                     <option value={g.id} key={g.id}>
-                      {g.title} ({mapped(g.id).length})
+                      {groupTitle(g.id)} ({mapped(g.id).length})
                     </option>
                   ))}
                 </select>
                 <ChevronDown />
               </label>
               <div className="line spread listhead">
-                <h2>Groups</h2>
+                <h2>{ui("Groups")}</h2>
                 <span className="total">{groups.length}</span>
               </div>
               <div className="grouplist">
@@ -1232,7 +1268,7 @@ export default function Classroom() {
                   >
                     <UsersRound />
                     <span>
-                      <strong>{g.title}</strong>
+                      <strong>{groupTitle(g.id)}</strong>
                       <small>
                         {mapped(g.id)
                           .map((x) => x.name)
@@ -1248,14 +1284,13 @@ export default function Classroom() {
               <div className="asideBottom">
                 <button className="textBtn" disabled={paused} onClick={() => go('review')}>
                   <PencilLine />
-                  Edit groups
-                </button>
+                  {ui("Edit groups")}</button>
               </div>
             </aside>
             <section className="panel desk feedback" key={group.id}>
-              <h2>{group.title}</h2>
+              <h2>{groupTitle(group.id)}</h2>
               <p>
-                {group.id === 'ask' ? 'Ask for the missing step before you suggest a method.' : subtext}
+                {group.id === 'ask' ? ui("Ask for the missing step before you suggest a method.") : ui(subtext)}
               </p>
               <div className="recipients">
                 {mapped(group.id).map((e) => (
@@ -1264,7 +1299,7 @@ export default function Classroom() {
                     key={e.id}
                     disabled={paused}
                     onClick={() => go('review', entries.indexOf(e))}
-                    title={'Review ' + e.name + ' or move group'}
+                    title={ui("Review") + ' ' + e.name + ' ' + ui("or move group")}
                   >
                     <Avatar i={entries.indexOf(e)} />
                     {e.name}
@@ -1273,10 +1308,22 @@ export default function Classroom() {
                 ))}
               </div>
               <div className="line spread wrap">
-                <strong>Group reply</strong>
+                <strong>{ui("Group reply")}</strong>
                 <label className="selectwrap">
-                  <span className="sr">Reply language</span>
-                  <select value={note.lang} onChange={(e) => changeNote({ lang: e.target.value })}>
+                  <span className="sr">{ui("Reply language")}</span>
+                  <select disabled={paused} value={matching ? 'match' : note.lang} onChange={(e) => {
+                    const lang = e.target.value
+                    if (lang === 'match') {
+                      if (!note.clip && (!note.body || note.body === suggestion(group.id, note.lang)))
+                        changeNote(make(group))
+                      return
+                    }
+                    const generated = matching || note.body === suggestion(group.id, note.lang)
+                    changeNote({ lang, match: false, ...(generated && lang !== 'Other' ? { body: suggestion(group.id, lang) } : {}) })
+                  }}>
+                    {group.body && <option value="match" disabled={!!note.clip || (!matching && !!note.body && note.body !== suggestion(group.id, note.lang))}>
+                      {ui("Match learners")}
+                    </option>}
                     {langOptions.map((x) => (
                       <option key={x}>{x}</option>
                     ))}
@@ -1284,32 +1331,39 @@ export default function Classroom() {
                   <ChevronDown />
                 </label>
               </div>
-              <Recorder clip={note.clip} change={(clip) => changeNote({ clip })} lock={lock} />
-              <ReplyDraft body={note.body} change={(body) => changeNote({ body })} paused={paused} />
-              <div className="line wrap tools">
-                <button className="textBtn" disabled={paused} onClick={storeNote}>
-                  <Bookmark />
-                  Save to library
+              <Recorder clip={note.clip} change={(clip) => changeNote(matching
+                ? { match: false, lang: languages[preferredLanguage()][1], clip, body: '' }
+                : { clip })} lock={lock} />
+              {matching ? <>
+                {versions}
+                <button className="textBtn" disabled={paused} onClick={() => {
+                  const lang = languages[preferredLanguage()][1]
+                  changeNote({ match: false, lang, body: suggestion(group.id, lang) })
+                }}>
+                  <PencilLine />{ui("Edit reply")}
                 </button>
+              </> : <ReplyDraft body={note.body} change={(body) => changeNote({ body })} paused={paused} />}
+              <div className="line wrap tools">
+                <button className="textBtn" disabled={paused} onClick={storeNote} hidden={matching}>
+                  <Bookmark />
+                  {ui("Save to library")}</button>
                 <button className="textBtn" disabled={paused} onClick={() => open('library')}>
                   <FolderOpen />
-                  Reuse a reply
-                </button>
+                  {ui("Reuse a reply")}</button>
               </div>
               {smallFeedback}
               <div className="line spread actionrow">
-                <small>Only the previews in this tab will change.</small>
+                <small>{ui("Only the previews in this tab will change.")}</small>
                 <button
                   className="primary"
                   disabled={paused}
                   onClick={() => {
-                    if (!note.body.trim() && !note.clip) return alert('Record or write a reply first.')
+                    if (!note.body.trim() && !note.clip) return alert(ui("Record or write a reply first."))
                     open('send')
                   }}
                 >
                   <Send />
-                  Preview & send
-                </button>
+                  {ui("Preview & send")}</button>
               </div>
             </section>
           </div>
@@ -1319,12 +1373,11 @@ export default function Classroom() {
               learnerReply
             ) : (
               <section className="panel desk practice">
-                <h2>Explain your answer</h2>
+                <h2>{ui("Explain your answer")}</h2>
                 <InputModes typing={typing} disabled={paused || locked} switchTo={showFields} />
-                {!typing && <VoiceLanguage disabled={paused || locked} />}
                 <EditableName
-                  label="Nickname"
-                  placeholder="Guest"
+                  label={ui("Nickname")}
+                  placeholder={ui("Guest")}
                   maxLength={32}
                   value={name}
                   onChange={naming}
@@ -1345,10 +1398,9 @@ export default function Classroom() {
                 {typing ? (
                   <div className="practiceFields">
                     <label>
-                      Answer to x² = 3x
-                      <input
+                      {ui("Answer to x² = 3x")}<input
                         id="answer"
-                        placeholder="Separate roots with commas"
+                        placeholder={ui("Separate roots with commas")}
                         value={answer}
                         maxLength={50}
                         disabled={paused}
@@ -1356,12 +1408,12 @@ export default function Classroom() {
                       />
                     </label>
                     {text && timing && <Picks text={timing.text} value={answer} write={write} />}
-                    <label htmlFor="explanation">How did you get there?</label>
+                    <label htmlFor="explanation">{ui("How did you get there?")}</label>
                     <textarea
                       id="explanation"
                       rows={3}
                       maxLength={480}
-                      placeholder="Write your steps here."
+                      placeholder={ui("Write your steps here.")}
                       value={text}
                       disabled={!!working}
                       onChange={(e) => describe(e.target.value)}
@@ -1373,8 +1425,8 @@ export default function Classroom() {
                       <>
                         <p>{text}</p>
                         {!answer && <Picks text={text} value={answer} write={write} />}
-                        {answer ? <strong role="status">Answer · {answer}</strong> : (
-                          <small role="status">Tap the numbers you meant, try again or type your answer.</small>
+                        {answer ? <strong role="status">{ui("Answer ·")} {answer}</strong> : (
+                          <small role="status">{ui("Tap the numbers you meant, try again or type your answer.")}</small>
                         )}
                       </>
                     )}
@@ -1386,8 +1438,7 @@ export default function Classroom() {
                         requestAnimationFrame(() => document.querySelector<HTMLInputElement>('#answer')?.focus())
                       }}
                     >
-                      <PencilLine />Edit
-                    </button>}
+                      <PencilLine />{ui("Edit")}</button>}
                   </div>
                 )}
                 <label className="consent">
@@ -1401,69 +1452,62 @@ export default function Classroom() {
                     }}
                   />
                   <span>
-                    Allow Sarvam to process this explanation. Transcribing sends audio. Analysis sends
-                    the answer and edited text. Use a made-up example without personal details.
-                  </span>
+                    {ui("Allow Sarvam to process this explanation. Transcribing sends audio. Analysis sends the answer and edited text. Use a made-up example without personal details.")}</span>
                 </label>
                 {audio && (!timing || typing) && (
                   <button disabled={paused} className={text ? "outline" : "primary"} onClick={transcribe}>
                     <AudioLines />
-                    {working === 'audio' ? 'Transcribing…' : 'Transcribe & edit'}
+                    {working === 'audio' ? ui("Transcribing…") : ui("Transcribe & edit")}
                   </button>
                 )}
                 {smallFeedback}
                 {(typing || audio || text) && <div className="line spread actionrow wrap">
                   <button disabled={paused} className="textBtn" onClick={() => add(true)}>
-                    Use manual review
-                  </button>
+                    {ui("Use manual review")}</button>
                   {(typing || text) && <button disabled={paused || (!typing && !answer)} onClick={() => add()} className="primary">
                     <Send />
-                    {working === 'text' ? 'Analysing…' : 'Analyse with Sarvam'}
+                    {working === 'text' ? ui("Analysing…") : ui("Analyse with Sarvam")}
                   </button>}
                 </div>}
                 <small>
-                  Manual review keeps audio and text in this tab. Open Teacher view to see your answer.
-                </small>
+                  {ui("Manual review keeps audio and text in this tab. Open Teacher view to see your answer.")}</small>
               </section>
             )}
           </div>
         )}
       </main>
       <footer className="shell line spread wrap">
-        <span>Demo class · Five synthetic answers</span>
+        <span>{ui("Demo · Synthetic recordings")}</span>
         <button onClick={() => open('help')} className="textBtn" disabled={paused}>
           <ShieldCheck />
-          How this demo works
-        </button>
+          {ui("How this demo works")}</button>
       </footer>
 
       {modal === 'move' && moveDialog}
       {modal === 'queue' && (
-        <Dialog title="Answer groups" close={close}>
+        <Dialog title={ui("Answer groups")} close={close}>
           {memberList}
         </Dialog>
       )}
       {modal === 'library' && (
-        <Dialog title="Reply library" close={close}>
+        <Dialog title={ui("Reply library")} close={close}>
           <p>
-            Replies you save stay in this browser on this device. Delete a saved clip here to remove it
-            from the library.
-          </p>
+            {ui("Replies you save stay in this browser on this device. Delete a saved clip here to remove it from the library.")}</p>
           {clips.length > 0 ? (
             <>
               <label className="selectwrap">
-                <span className="sr">Filter by language</span>
+                <span className="sr">{ui("Filter by language")}</span>
                 <select value={tabLang} onChange={(e) => language(e.target.value)}>
                   {['All', ...langOptions].map((l) => (
                     <option key={l} value={l}>
-                      {l === 'All' ? 'All languages' : l}
+                      {l === 'All' ? ui("All languages") : l}
                     </option>
                   ))}
                 </select>
                 <ChevronDown />
               </label>
               {clips.filter((c) => tabLang === 'All' || c.lang === tabLang).length === 0 && (
-                <p>No replies in this language.</p>
+                <p>{ui("No replies in this language.")}</p>
               )}
               {clips
                 .filter((c) => tabLang === 'All' || c.lang === tabLang)
@@ -1476,9 +1520,9 @@ export default function Classroom() {
                     <div className="line spread">
                       <button
                         className="icon danger"
-                        aria-label={'Delete saved reply for ' + c.title}
+                        aria-label={ui("Delete saved reply for") + ' ' + c.title}
                         onClick={() => {
-                          if (window.confirm('Delete this copy from the library?')) removeSaved(c.id)
+                          if (window.confirm(ui("Delete this copy from the library?"))) removeSaved(c.id)
                         }}
                       >
                         <Trash2 />
@@ -1487,9 +1531,10 @@ export default function Classroom() {
                         <button
                           className="outline"
                           onClick={() => {
-                            if (!window.confirm('Replace this group’s draft with the saved reply?'))
+                            if (!window.confirm(ui("Replace this group’s draft with the saved reply?")))
                               return
                             changeNote({
+                              match: false,
                               lang: c.lang,
                               body: c.body,
                               clip: c.blob
@@ -1504,27 +1549,26 @@ export default function Classroom() {
                             close()
                           }}
                         >
-                          Use for {group.title}
+                          {ui("Use for")} {groupTitle(group.id)}
                         </button>
                       )}
                     </div>
                   </article>
                 ))}
-              {mode !== 'respond' && <small>Open Replies to use a saved reply.</small>}
+              {mode !== 'respond' && <small>{ui("Open Replies to use a saved reply.")}</small>}
             </>
           ) : (
             <div className="notice">
               <Bookmark />
-              Review the answers, then save a group reply to reuse it here.
-            </div>
+              {ui("Review the answers, then save a group reply to reuse it here.")}</div>
           )}
           {smallFeedback}
         </Dialog>
       )}
       {modal === 'send' && note && (
-        <Dialog title="Confirm group reply" close={close}>
+        <Dialog title={ui("Confirm group reply")} close={close}>
           <p>
-            {group.title} · {note.lang}
+            {groupTitle(group.id)} · {matching ? ui('Match learners') : note.lang}
           </p>
           <div className="recipients">
             {mapped(group.id).map((e) => (
@@ -1535,75 +1579,56 @@ export default function Classroom() {
             ))}
           </div>
           <div className="message">
-            {note.body && <p>{note.body}</p>}
+            {matching ? versions : note.body && <p>{note.body}</p>}
             {note.clip && <Voice clip={note.clip} name="group recording" />}
           </div>
           <small>
-            This updates the student previews in this tab. Nobody outside the demo receives a message.
-          </small>
+            {ui("This updates the student previews in this tab. Nobody outside the demo receives a message.")}</small>
           <div className="line spread">
             <button className="outline" onClick={close}>
-              Edit
-            </button>
+              {ui("Edit")}</button>
             <button className="primary" onClick={send}>
               <Send />
-              Send to {mapped(group.id).length} {mapped(group.id).length === 1 ? 'learner' : 'learners'}
+              {ui("Send to")} {mapped(group.id).length} {mapped(group.id).length === 1 ? ui("learner") : ui("learners")}
             </button>
           </div>
         </Dialog>
       )}
       {modal === 'help' && (
-        <Dialog title="How to use Phir Se" close={close}>
+        <Dialog title={ui("How to use Phir Se")} close={close}>
           <p>
-            <b>As a teacher,</b> listen to a sample from each suggested group. Play the highlighted
-            phrase in its original context. Move a learner if the suggestion is wrong. Resolve any
-            flagged answers before you approve the group.
-          </p>
+            <b>{ui("As a teacher,")}</b> {ui("listen to a sample from each suggested group. Play the highlighted phrase in its original context. Move a learner if the suggestion is wrong. Resolve any flagged answers before you approve the group.")}</p>
           <p>
-            <b>Record one reply per group.</b> Review the names, then send it to their previews. Select
-            any learner to try the next problem.
-          </p>
+            <b>{ui("Record one reply per group.")}</b> {ui("Review the names, then send it to their previews. Select any learner to try the next problem.")}</p>
           <p>
-            <b>To try a new answer,</b> open Student view. Submit text or record, transcribe and correct
-            it. Return to Teacher in the same tab. Manual review needs no API.
-          </p>
+            {ui("Try answering")} · {ui("Manual review keeps audio and text in this tab. Open Teacher view to see your answer.")}</p>
           <p>
-            Five sample answers use one synthetic Bulbul v3 voice. The original Hindi and English
-            transcripts and suggestions are saved Saaras v4 and Sarvam 105B results. English paraphrases
-            are provided for readability. New submissions can use live analysis with permission. A
-            wording check can route uncertain suggestions to a follow-up. It may miss unfamiliar wording.
-          </p>
+            {ui("Demo voices are synthetic. The transcripts and suggestions come from earlier Sarvam tests.")}</p>
           <p>
-            Each visitor gets a separate practice class. Reloading clears it. Only explicitly saved
-            replies persist on this device. The server counts requests for a shared limit of 60 per day
-            and 180 total. Do not enter personal information.
-          </p>
+            {ui("Each visitor gets a separate practice class. Reloading clears it. Only explicitly saved replies persist on this device. The server counts requests for a shared limit of 60 per day and 180 total. Do not enter personal information.")}</p>
           <div className="line spread">
             <button className="outline" onClick={() => open('reset')}>
-              Reset class
-            </button>
+              {ui("Reset class")}</button>
             <button className="primary" onClick={close}>
-              Got it
-            </button>
+              {ui("Got it")}</button>
           </div>
         </Dialog>
       )}
       {(modal === 'reset' || modal === 'delete') && (
-        <Dialog title={modal === 'reset' ? 'Reset this class?' : 'Delete this answer?'} close={close}>
+        <Dialog title={modal === 'reset' ? ui("Reset this class?") : ui("Delete this answer?")} close={close}>
           <p>
             {modal === 'reset'
-              ? 'This clears the current class, including new student work and unsaved recordings. Replies saved to your library stay on this device.'
-              : 'The answer, recording and retry will be removed from this class. Any earlier group reply stays with the other learners.'}
+              ? ui("This clears the current class, including new student work and unsaved recordings. Replies saved to your library stay on this device.")
+              : ui("The answer, recording and retry will be removed from this class. Any earlier group reply stays with the other learners.")}
           </p>
           <div className="line spread">
             <button className="outline" onClick={close}>
-              Cancel
-            </button>
+              {ui("Cancel")}</button>
             <button
               className="primary"
               onClick={() => (modal === 'reset' ? window.location.reload() : drop())}
             >
-              {modal === 'reset' ? 'Reset class' : 'Delete answer'}
+              {modal === 'reset' ? ui("Reset class") : ui("Delete answer")}
             </button>
           </div>
         </Dialog>

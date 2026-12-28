@@ -1,6 +1,7 @@
 'use client'
+import { ui } from './locale'
 import { turnEnd } from './class/turn-end'
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useLayoutEffect } from 'react'
 import { Mic, Pause, Play, Square, Trash2, RotateCcw } from 'lucide-react'
 
 export type Clip = { url: string; duration: number; bars: number[]; blob?: Blob }
@@ -17,56 +18,66 @@ export function Voice({
   automatic?: boolean
 }) {
   const excerpt = useRef(false)
+  // The static host can ignore byte ranges. Load once and seek on a stable
+  // blob, never replace the source while the student is already playing.
+  const sample = clip.url.startsWith('/examples/')
   const [cached, setCached] = useState<{ original: string; url: string }>()
-  const src = cached?.original === clip.url ? cached.url : clip.url
-  const localCue = !!cue && clip.url.startsWith('/examples/')
-  useEffect(() => {
-    if (!localCue) return
-    let url = '',
-      alive = true
-    // Some static hosts ignore byte range requests. A short local Blob keeps phrase seeking reliable.
-    void fetch(clip.url)
-      .then((r) => {
-        if (!r.ok) throw Error()
-        return r.blob()
-      })
-      .then((b) => {
-        if (!alive) return
-        url = URL.createObjectURL(b)
-        setCached({ original: clip.url, url })
-      })
-      .catch(() => {})
-    return () => {
-      alive = false
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [clip.url, localCue])
+  const [attempt, retry] = useState(0)
+  const src = sample ? (cached?.original === clip.url ? cached.url : undefined) : clip.url
   const el = useRef<HTMLAudioElement>(null)
   const attempted = useRef('')
   const [pos, time] = useState(0),
     [on, playing] = useState(false),
     [speed, rate] = useState(1),
     [fail, error] = useState(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const audio = el.current
+    excerpt.current = false
     time(0)
     rate(1)
     playing(false)
     error(false)
+    return () => { audio?.pause() }
   }, [clip.url])
   useEffect(() => {
-    if (!automatic || attempted.current === clip.url) return
+    if (!sample) return
+    const controller = new AbortController()
+    let url = ''
+    const timer = window.setTimeout(() => controller.abort(), 15000)
+    let alive = true
+    void fetch(clip.url, { signal: controller.signal, cache: attempt ? 'reload' : 'default' })
+      .then(async (response) => {
+        if (!response.ok) throw Error()
+        const blob = await response.blob()
+        if (!alive) return
+        url = URL.createObjectURL(blob)
+        setCached({ original: clip.url, url })
+      })
+      .catch(() => { if (alive) error(true) })
+      .finally(() => clearTimeout(timer))
+    return () => {
+      alive = false
+      clearTimeout(timer)
+      controller.abort()
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [clip.url, sample, attempt])
+  useEffect(() => {
+    if (!src || !automatic || attempted.current === clip.url) return
     attempted.current = clip.url
     const audio = el.current
     if (!audio || !audio.paused || document.hidden || document.querySelector('[data-recording]')) return
     if (Array.from(document.querySelectorAll('audio')).some((a) => !a.paused)) return
     // Mobile browsers may require a fresh tap. Leave Play available without showing a false error.
     void audio.play().catch(() => {})
-  }, [automatic, clip.url])
+  }, [automatic, clip.url, src])
   const zoom = (position: number, part = false) => {
     const a = el.current!
     excerpt.current = part
     a.currentTime = position
-    a.play().catch(() => error(true))
+    void a.play().catch((e) => {
+      if (el.current === a && e.name !== 'AbortError') error(true)
+    })
   }
   return (
     <div className="track">
@@ -74,13 +85,14 @@ export function Voice({
         <audio
           key={clip.url}
           ref={el}
-          preload="metadata"
+          preload={sample ? 'auto' : 'metadata'}
           src={src}
           onError={() => error(true)}
           onPlay={(e) => {
             document.querySelectorAll('audio').forEach((a) => {
               if (a !== e.currentTarget) a.pause()
             })
+            error(false)
             playing(true)
           }}
           onPause={() => playing(false)}
@@ -89,6 +101,7 @@ export function Voice({
             if (excerpt.current && cue && e.currentTarget.currentTime > cue[1] + 0.08) {
               excerpt.current = false
               e.currentTarget.pause()
+              e.currentTarget.currentTime = 0
             }
           }}
           onEnded={() => {
@@ -99,15 +112,23 @@ export function Voice({
         <button
           type="button"
           className="play"
-          aria-label={(on ? 'Pause ' : 'Play ') + name}
+          disabled={!src && !fail}
+          aria-label={fail ? ui("Retry playback") : !src ? ui("Loading audio…") : (on ? ui("Pause") + ' ' : ui("Play") + ' ') + name}
           onClick={() => {
             const a = el.current!
             excerpt.current = false
-            if (on) a.pause()
-            else a.play().catch(() => error(true))
+            if (fail && sample) {
+              error(false)
+              setCached(undefined)
+              retry((n) => n + 1)
+            } else if (!a.paused) a.pause()
+            else {
+              if (fail) a.load()
+              zoom(a.ended ? 0 : a.currentTime)
+            }
           }}
         >
-          {on ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+          {fail ? <RotateCcw /> : on ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
         </button>
         <div className="wave">
           <svg viewBox="0 0 472 66" preserveAspectRatio="none" aria-hidden="true">
@@ -132,13 +153,14 @@ export function Voice({
             ))}
           </svg>
           <input
+            disabled={!src || fail}
             type="range"
             min={0}
             max={clip.duration}
             step=".01"
             value={pos}
-            aria-label={'Seek ' + name}
-            aria-valuetext={clock(pos) + ' of ' + clock(Math.ceil(clip.duration))}
+            aria-label={ui("Seek") + ' ' + name}
+            aria-valuetext={clock(pos) + ' ' + ui("of") + ' ' + clock(Math.ceil(clip.duration))}
             onChange={(e) => {
               excerpt.current = false
               el.current!.currentTime = Number(e.target.value)
@@ -147,12 +169,13 @@ export function Voice({
           />
         </div>
         <span className="time">
-          {fail ? 'Unavailable' : clock(pos) + ' / ' + clock(Math.ceil(clip.duration))}
+          {fail ? ui("Unavailable") : clock(pos) + ' / ' + clock(Math.ceil(clip.duration))}
         </span>
         <button
           type="button"
+          disabled={!src || fail}
           className="speed"
-          aria-label={'Playback speed ' + speed + ' times'}
+          aria-label={ui("Playback speed") + ' ' + speed + ' ' + ui("times")}
           onClick={() => {
             const n = speed === 1 ? 1.25 : speed === 1.25 ? 1.5 : speed === 1.5 ? 2 : 1
             el.current!.playbackRate = n
@@ -163,10 +186,9 @@ export function Voice({
         </button>
       </div>
       {cue && (
-        <button type="button" className="excerpt" onClick={() => zoom(Math.max(0, cue[0] - 0.12), true)}>
+        <button type="button" className="excerpt" disabled={!src || fail} onClick={() => zoom(Math.max(0, cue[0] - 0.12), true)}>
           <Play />
-          Play highlighted words
-        </button>
+          {ui("Play highlighted words")}</button>
       )}
     </div>
   )
@@ -176,7 +198,7 @@ async function makeWav(blob: Blob, max: number): Promise<Clip> {
   try {
     const a = await ctx.decodeAudioData(await blob.arrayBuffer())
     const n = Math.min(16000 * max, Math.floor(16000 * a.duration))
-    if (n < 5000) throw Error('Please record for at least one second.')
+    if (n < 5000) throw Error(ui("Please record for at least one second."))
     const off = new OfflineAudioContext(1, n, 16000),
       src = off.createBufferSource()
     src.buffer = a
@@ -357,7 +379,7 @@ export function Recorder({
         end()
         set('')
         lock(false)
-        msg('Recording stopped. You can retry or keep typing.')
+        msg(ui("Recording stopped. You can retry or keep typing."))
         onError?.()
       }
       r.onstop = async () => {
@@ -370,7 +392,7 @@ export function Recorder({
           else URL.revokeObjectURL(ready.url)
         } catch {
           if (gen.current === id) {
-            msg('Couldn’t read this recording. Try again for at least a second or use text.')
+            msg(ui("Couldn’t read this recording. Try again for at least a second or use text."))
             onError?.()
           }
         } finally {
@@ -396,7 +418,7 @@ export function Recorder({
       stream?.getTracks().forEach((t) => t.stop())
       if (id === gen.current) {
         end()
-        msg('Microphone unavailable. Retry or use the text field. Your work is still here.')
+        msg(ui("Microphone unavailable. Retry or use the text field. Your work is still here."))
         lock(false)
         set('')
         onError?.()
@@ -405,7 +427,7 @@ export function Recorder({
   }
   return (
     <div ref={host} className="recorder" data-recording={state === 'on' || state === 'wait' ? 'true' : undefined}>
-      {clip && <Voice clip={clip} name={student ? 'your explanation' : 'teacher recording'} />}
+      {clip && <Voice clip={clip} name={student ? ui("your explanation") : ui("teacher recording")} />}
       <div className="line wrap">
         <button
           type="button"
@@ -415,25 +437,24 @@ export function Recorder({
         >
           {state === 'on' ? <Square fill="currentColor" /> : clip ? <RotateCcw /> : <Mic />}
           {state === 'on'
-            ? 'Stop recording ' + clock(sec)
+            ? ui("Stop recording") + ' ' + clock(sec)
             : state === 'wait'
-              ? 'Cancel microphone request'
+              ? ui("Cancel microphone request")
               : state === 'saving'
-                ? 'Processing…'
+                ? ui("Processing…")
                 : clip
-                  ? 'Record again'
+                  ? ui("Record again")
                   : student
-                    ? 'Record explanation'
-                    : 'Record reply'}
+                    ? ui("Record explanation")
+                    : ui("Record reply")}
         </button>
         {!state && clip && (
           <button type="button" className="textBtn danger" onClick={() => change(undefined)}>
             <Trash2 />
-            Remove audio
-          </button>
+            {ui("Remove audio")}</button>
         )}
-        {!state && !clip && <small>Up to {max} seconds</small>}
-        {state === 'on' && autoStop && silence.current && <small>Pause to finish or tap Stop.</small>}
+        {!state && !clip && <small>{ui("Up to")} {max} {ui("seconds")}</small>}
+        {state === 'on' && autoStop && silence.current && <small>{ui("Pause to finish or tap Stop.")}</small>}
       </div>
       {err && (
         <p role="alert" className="error">

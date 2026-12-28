@@ -1,4 +1,6 @@
 'use client'
+import { ui } from '../locale'
+import { locale } from '../locale'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Copy, Check, Volume2 } from 'lucide-react'
 import { Voice, type Clip } from '../audio'
@@ -39,7 +41,7 @@ export function newKey() {
 }
 export const href = (role: string, key: string) => location.origin + '/class#' + role + '=' + key
 export const dateLabel = (n: number) =>
-  new Date(n).toLocaleDateString(undefined, {
+  new Date(n).toLocaleDateString((locale() === 'od' ? 'or' : locale()) + '-IN', {
     day: 'numeric',
     month: 'short',
     hour: 'numeric',
@@ -66,7 +68,7 @@ export async function api(op: string, key: string, fields: Fields = {}, signal?:
   })
   if (!res.ok) {
     const data = (await res.json().catch(() => null)) as { error?: string } | null
-    throw Object.assign(new Error(data?.error || 'Connection failed. Try again.'), {
+    throw Object.assign(new Error(data?.error || ui("Connection failed. Try again.")), {
       status: res.status,
     })
   }
@@ -88,7 +90,7 @@ export function useRoom(op: ReadOp, token: string) {
     } catch (e: any) {
       if (n === seq.current) {
         if (e.status === 404) set(undefined)
-        error(e.message || 'Could not connect.')
+        error(e.message || ui("Could not connect."))
       }
     }
   }, [op, token])
@@ -126,7 +128,7 @@ export function useTask() {
     try {
       await fn()
     } catch (e: any) {
-      error(e.message || 'Try again.')
+      error(e.message || ui("Try again."))
     } finally {
       working(false)
       lock.current = false
@@ -161,7 +163,7 @@ export function CopyLink({
         }}
       >
         {done ? <Check /> : <Copy />}
-        {done ? 'Copied' : label}
+        {done ? ui("Copied") : label}
       </button>
       {manual && <input readOnly aria-label={label} onFocus={(e) => e.target.select()} value={url} />}
     </>
@@ -184,7 +186,7 @@ export async function encode(clip?: Clip) {
   return new Promise<string>((ok, no) => {
     const reader = new FileReader()
     reader.onload = () => ok(String(reader.result).split(',')[1])
-    reader.onerror = () => no(new Error('Could not read this recording.'))
+    reader.onerror = () => no(new Error(ui("Could not read this recording.")))
     reader.readAsDataURL(blob)
   })
 }
@@ -197,7 +199,7 @@ function Recording({ id, token, teacher = false, reply = false, automatic = fals
     [err, error] = useState(''),
     [attempt, retry] = useState(0)
   const placeholder = useRef<HTMLDivElement>(null)
-  const label = reply ? 'teacher reply' : 'student recording'
+  const label = reply ? ui("teacher reply") : ui("student recording")
   useEffect(() => {
     let active = true,
       url: string | undefined,
@@ -228,7 +230,7 @@ function Recording({ id, token, teacher = false, reply = false, automatic = fals
           blob,
         })
       } catch {
-        if (active) error('Could not load the recording.')
+        if (active) error(ui("Could not load the recording."))
       }
     }
     // Fetch a student's feedback immediately. A roster can contain up to sixty clips.
@@ -264,13 +266,13 @@ function Recording({ id, token, teacher = false, reply = false, automatic = fals
             }}
           >
             <Volume2 />
-            Retry {label}
+            {ui("Retry")} {label}
           </button>
         </div>
       ) : (
         <small className="line">
           <Volume2 />
-          Loading {label}…
+          {ui("Loading")} {label}…
         </small>
       )}
     </div>
@@ -280,10 +282,10 @@ export function Question({ retry = false }: { retry?: boolean }) {
   return (
     <div className="liveEquation">
       <div>
-        <small>{retry ? 'Try a new equation' : 'Quadratic equations'}</small>
+        <small>{retry ? ui("Try a new equation") : ui("Quadratic equations")}</small>
         <strong>{retry ? 'y² = 7y' : 'x² = 3x'}</strong>
       </div>
-      <p>Find all real solutions.</p>
+      <p>{ui("Find all real solutions.")}</p>
     </div>
   )
 }

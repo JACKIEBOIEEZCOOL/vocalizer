@@ -1,4 +1,5 @@
 'use client'
+import { ui } from '../locale'
 import { replyLanguages } from '../languages'
 import { useState } from 'react'
 import { Check, Mic } from 'lucide-react'
@@ -32,38 +33,36 @@ export function Prepared({ token, data, refresh }: Access) {
         if (recording && !e.currentTarget.open) e.currentTarget.open = true
       }}
     >
-      <summary>Instant voice replies · {ready.length ? ready.length + ' approved' : 'Optional'}</summary>
+      <summary>{ui("Instant voice replies ·")} {ready.length ? ready.length + ' ' + ui("approved") : ui("Optional")}</summary>
       <div className="liveForm">
         <p>
-          Pre-approve a recording for future students who confirm the same mistake aloud. Other answers
-          wait for you. Leave out names and personal details.
-        </p>
+          {ui("Pre-approve a recording for future students who confirm the same mistake aloud. Other answers wait for you. Leave out names and personal details.")}</p>
         <div className="line wrap">
           <select
-            aria-label="Mistake for instant feedback"
+            aria-label={ui("Mistake for instant feedback")}
             disabled={locked}
             value={bucket}
             onChange={(e) => {
-              if (clip && !confirm('Discard your unsaved recording?')) return
+              if (clip && !confirm(ui("Discard your unsaved recording?"))) return
               change(undefined)
               choose(e.target.value)
             }}
           >
             {options.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.title}
-                {ready.some((x) => x.bucket === t.id) ? ' · Approved' : ''}
+                {ui(t.title)}
+                {ready.some((x) => x.bucket === t.id) ? ' ' + ui("· Approved") : ''}
               </option>
             ))}
           </select>
           {existing ? (
             <strong className="line">
               <Check />
-              Approved · {existing.lang}
+              {ui("Approved ·")} {existing.lang}
             </strong>
           ) : (
             <select
-              aria-label="Instant reply language"
+              aria-label={ui("Instant reply language")}
               disabled={locked}
               value={lang}
               onChange={(e) => setLang(e.target.value)}
@@ -74,14 +73,13 @@ export function Prepared({ token, data, refresh }: Access) {
             </select>
           )}
         </div>
-        <p>{options.find((t) => t.id === bucket)?.description}</p>
+        <p>{ui(options.find((t) => t.id === bucket)?.description ?? '')}</p>
         {existing ? (
           <>
             <Listen teacher reply token={token} id={existing.id} />
-            <small>Stopping this reply keeps feedback already delivered.</small>
+            <small>{ui("Stopping this reply keeps feedback already delivered.")}</small>
             <button className="outline" disabled={busy} onClick={update}>
-              Stop instant replies for this group
-            </button>
+              {ui("Stop instant replies for this group")}</button>
           </>
         ) : (
           <>
@@ -91,8 +89,7 @@ export function Prepared({ token, data, refresh }: Access) {
             {clip && (
               <button className="primary" disabled={locked} onClick={update}>
                 <Mic />
-                Approve for future matches
-              </button>
+                {ui("Approve for future matches")}</button>
             )}
           </>
         )}

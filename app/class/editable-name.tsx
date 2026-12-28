@@ -1,4 +1,5 @@
 'use client'
+import { ui } from '../locale'
 import { useRef, useState } from 'react'
 import { PencilLine } from 'lucide-react'
 
@@ -50,7 +51,7 @@ export function EditableName({
           ref={trigger}
           type="button"
           className="textBtn"
-          aria-label={'Edit ' + label.toLowerCase() + ', ' + (value || placeholder)}
+          aria-label={ui("Edit") + ' ' + label.toLowerCase() + ', ' + (value || placeholder)}
           onClick={() => {
             previous.current = value
             edit(true)

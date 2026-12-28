@@ -52,15 +52,18 @@ def sample(browser):
     page.route('**/api/sarvam', speech)
     try:
         page.goto(ROOT + '/demo', wait_until='networkidle')
-        page.locator('.decision .primary').click()
-        click('Review Tara')
-        page.locator('.hold .outline').click()
-        for _ in range(2):
+        tara = page.locator('.directoryBlock').filter(has_text='Tara')
+        expect(tara.locator('.directoryTitle')).to_contain_text('Ask a follow-up')
+        for _ in range(3):
             page.locator('.decision .primary').click()
+        languages=set()
         for _ in range(3):
             no_fields()
             click('Preview & send')
+            for text in page.locator('dialog .replyVersions strong').all_text_contents():
+                languages.add(text.split(' · ')[0])
             page.locator('dialog .primary').click()
+        assert len(languages)==10, languages
         page.locator('.retry').wait_for()
         assert not calls and not PROMPTS, 'Preview should never spend speech credits'
         speak('Speak my answer', '0, 7')
@@ -73,7 +76,7 @@ def sample(browser):
         see(page, follow)
         assert [name for _, name in PROMPTS] == ['retry', 'followup']
         print('PASS spoken follow-up visible to teacher')
-        click('Student view')
+        click('Try answering')
         no_fields()
         axe(page, 'sample microphone')
         click('Record explanation')

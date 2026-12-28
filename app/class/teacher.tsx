@@ -1,5 +1,8 @@
 'use client'
-import { replyLanguages } from '../languages'
+import { ui } from '../locale'
+import { suggestion } from '../suggestions'
+import { preferredLanguage } from './voice-language'
+import { languages, replyLanguages } from '../languages'
 import { Resonance } from './resonance'
 import './teacher.css'
 import { useState, useEffect } from 'react'
@@ -35,12 +38,12 @@ const titleOf = (bucket: string) =>
 const tag = (s: Entry) => s.nickname + ' · ' + s.id.slice(0, 5)
 const state = (s: Entry) =>
   s.result === 'yes'
-    ? 'Correct on retry'
+    ? ui("Correct on retry")
     : s.result
-      ? 'Needs help'
+      ? ui("Needs help")
       : s.reply
-        ? 'Awaiting retry'
-        : 'To review'
+        ? ui("Awaiting retry")
+        : ui("To review")
 function Evidence({ s }: { s: Entry }) {
   const i = s.quote ? s.explanation.indexOf(s.quote) : -1
   return (
@@ -60,7 +63,7 @@ function Evidence({ s }: { s: Entry }) {
       )}
       {s.extra && (
         <p className="liveText">
-          <strong>Follow-up</strong> · {s.extra}
+          <strong>{ui("Follow-up")}</strong> · {s.extra}
         </p>
       )}
     </>
@@ -82,16 +85,16 @@ function Group({
   buckets: string[]
   notify: (s: string) => void
 }) {
-  const title = titleOf(bucket),
-    draft = base.find((b) => b.id === bucket)?.body
+  const title = titleOf(bucket)
   const [selected, pick] = useState<Record<string, number>>({}),
     [body, write] = useState(''),
-    [lang, language] = useState('Hinglish'),
+    [lang, language] = useState<string>(() => languages[preferredLanguage()][1]),
     [library, librarySet] = useState<Saved[]>([]),
     [saved, save] = useState(false),
     [showText, edit] = useState(false)
   const { clip, change, lock, recording } = useClip(),
     { busy, run, err } = useTask()
+  const draft = suggestion(bucket, lang)
   const chosen = students.filter((s) => selected[s.id] === s.rev)
   const stale = chosen.length !== Object.keys(selected).length
   const locked = recording || busy
@@ -110,7 +113,7 @@ function Group({
   }
   function move(s: Entry, next: string) {
     if (next === 'new') {
-      const name = window.prompt('Name this group in up to 40 characters')?.trim()
+      const name = window.prompt(ui("Name this group in up to 40 characters"))?.trim()
       if (!name) return
       next = 'custom:' + name
     }
@@ -121,7 +124,7 @@ function Group({
         const copy = { ...selected }
         delete copy[s.id]
         pick(copy)
-        notify(tag(s) + ' moved to ' + titleOf(next) + '.')
+        notify(tag(s) + ' ' + ui("moved to") + ' ' + titleOf(next) + '.')
       } finally {
         await refresh()
       }
@@ -140,7 +143,7 @@ function Group({
         change(undefined)
         save(false)
         edit(false)
-        notify('Feedback sent to ' + chosen.map(tag).join(', ') + '.')
+        notify(ui("Feedback sent to") + ' ' + chosen.map(tag).join(', ') + '.')
       } finally {
         await refresh()
         if (!delivered) pick({})
@@ -150,11 +153,11 @@ function Group({
   return (
     <section data-group={bucket} className="panel liveGroup">
       <div className="liveGroupHead">
-        <h2>{title} <small>· {students.length}</small></h2>
+        <h2>{bucket.startsWith('custom:') ? title : ui(title)} <small>· {students.length}</small></h2>
         <p>
           {bucket === 'manual'
-            ? 'Listen or read, then choose a group or reply here.'
-            : base.find((b) => b.id === bucket)?.description || 'Group created by the teacher.'}
+            ? ui("Listen or read, then choose a group or reply here.")
+            : ui(base.find((b) => b.id === bucket)?.description ?? '') || ui("Group created by the teacher.")}
         </p>
       </div>
       {students.map((s) => {
@@ -169,7 +172,7 @@ function Group({
               <label>
                 <input
                   disabled={locked}
-                  aria-label={'Include ' + tag(s)}
+                  aria-label={ui("Include") + ' ' + tag(s)}
                   type="checkbox"
                   checked={included}
                   onChange={() => select(s)}
@@ -179,11 +182,11 @@ function Group({
               </label>
               <span className="liveAnswer">
                 {s.answer === 'In recording'
-                  ? 'Voice answer'
+                  ? ui("Voice answer")
                   : 'x = ' + s.answer.replace(/^x\s*=\s*/i, '')}
               </span>
               <small className={s.result === 'yes' ? 'liveDone' : s.result ? 'danger' : ''}>
-                {s.instant === 1 ? 'Instant reply · ' : ''}
+                {s.instant === 1 ? ui("Instant reply ·") + ' ' : ''}
                 {state(s)}
                 {s.retry ? ' · ' + s.retry : ''}
               </small>
@@ -193,27 +196,27 @@ function Group({
             {!s.reply ? (
               <select
                 className="groupAction"
-                aria-label={'Move ' + tag(s)}
+                aria-label={ui("Move") + ' ' + tag(s)}
                 disabled={locked}
                 value={bucket}
                 onChange={(e) => move(s, e.target.value)}
               >
                 {buckets.map((b) => (
                   <option key={b} value={b}>
-                    {titleOf(b)}
+                    {b.startsWith('custom:') ? titleOf(b) : ui(titleOf(b))}
                   </option>
                 ))}
-                <option value="new">None of these · New group</option>
+                <option value="new">{ui("None of these · New group")}</option>
               </select>
             ) : (
               <button className="textBtn groupAction" disabled={locked} onClick={() => select(s)}>
                 <MessageCircleReply />
-                {included ? 'Remove from reply' : 'Reply again'}
+                {included ? ui("Remove from reply") : ui("Reply again")}
               </button>
             )}
             {s.reply && (
               <details>
-                <summary>Previous feedback · {s.lang}</summary>
+                <summary>{ui("Previous feedback ·")} {s.lang}</summary>
                 {s.body && <p>{s.body}</p>}
                 {s.spoken === 1 && <Listen key={s.reply} token={token} teacher id={s.reply} reply />}
               </details>
@@ -223,24 +226,28 @@ function Group({
       })}
       {stale && (
         <div className="livePad error" role="alert">
-          An answer changed.{' '}
+          {ui("An answer changed.")}{' '}
           <button className="textBtn" onClick={() => pick({})}>
-            Clear selection and review
-          </button>
+            {ui("Clear selection and review")}</button>
         </div>
       )}
       {(chosen.length > 0 || !!clip || !!body || recording) && (
         <div className="liveComposer liveForm">
           <div className="line spread wrap replyHead">
             <div>
-              <h3>Reply to {chosen.length}</h3>
-              <p>{chosen.map(tag).join(', ') || 'Select a learner above.'}</p>
+              <h3>{ui("Reply to")} {chosen.length}</h3>
+              <p>{chosen.map(tag).join(', ') || ui("Select a learner above.")}</p>
             </div>
             <select
-              aria-label="Reply language"
+              aria-label={ui("Reply language")}
               value={lang}
               disabled={locked}
-              onChange={(e) => language(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value
+                if (draft && body === draft && next !== 'Other') write(suggestion(bucket, next))
+                language(next)
+                save(false)
+              }}
             >
               {replyLanguages.map((l) => (
                 <option key={l}>{l}</option>
@@ -249,12 +256,11 @@ function Group({
           </div>
           {chosen.some((s) => s.reply) && (
             <small>
-              This replaces earlier feedback and starts a new retry for the selected learners.
-            </small>
+              {ui("This replaces earlier feedback and starts a new retry for the selected learners.")}</small>
           )}
           {suggested.length > 0 && (
             <select
-              aria-label="Suggested replies"
+              aria-label={ui("Suggested replies")}
               disabled={locked}
               value=""
               onChange={(e) => {
@@ -276,10 +282,10 @@ function Group({
                 )
               }}
             >
-              <option value="">Use a saved reply for {title}</option>
+              <option value="">{ui("Use a saved reply for")} {bucket.startsWith('custom:') ? title : ui(title)}</option>
               {suggested.map((s, i) => (
                 <option value={s.id} key={s.id}>
-                  {s.lang} · {s.body.slice(0, 44) || 'Voice note ' + (i + 1)}
+                  {s.lang} · {s.body.slice(0, 44) || ui("Voice note") + ' ' + (i + 1)}
                 </option>
               ))}
             </select>
@@ -296,8 +302,7 @@ function Group({
             <div className="line wrap">
               {!showText && (
                 <button className="textBtn" onClick={() => edit(true)}>
-                  Add text
-                </button>
+                  {ui("Add text")}</button>
               )}
               {draft && !body && (
                 <button
@@ -307,17 +312,14 @@ function Group({
                     write(draft)
                     edit(true)
                     save(false)
-                    language('English')
                   }}
                 >
-                  Use written suggestion
-                </button>
+                  {ui("Use written suggestion")}</button>
               )}
             </div>
             {showText && (
               <label>
-                Written reply (optional)
-                <textarea
+                {ui("Written reply (optional)")}<textarea
                   maxLength={1000}
                   rows={3}
                   value={body}
@@ -350,11 +352,11 @@ function Group({
               }
             >
               {saved ? <Check /> : <Bookmark />}
-              {saved ? 'Saved on this device' : 'Save on this device'}
+              {saved ? ui("Saved on this device") : ui("Save on this device")}
             </button>
             <button className="primary" onClick={send} disabled={!canSend}>
               <Send />
-              Approve &amp; send to {chosen.length}
+              {ui("Approve & send to")} {chosen.length}
             </button>
           </div>
         </div>
@@ -377,7 +379,7 @@ function AnswerCounts({ items }: { items: Entry[] }) {
   return (
     <div className="liveCounts" aria-live="polite" aria-atomic="true">
       {counts.map(([count, label]) => (
-        <span key={label}><b key={count}>{count}</b> {label}</span>
+        <span key={label}><b key={count}>{count}</b> {ui(label)}</span>
       ))}
     </div>
   )
@@ -387,10 +389,9 @@ function Waiting() {
   return (
     <div className="panel liveWait">
       <Resonance mode="waiting" />
-      <h2>Waiting for the first answer</h2>
+      <h2>{ui("Waiting for the first answer")}</h2>
       <p>
-        Have a student scan the code and explain their answer aloud. It’ll appear here automatically.
-      </p>
+        {ui("Have a student scan the code and explain their answer aloud. It’ll appear here automatically.")}</p>
     </div>
   )
 }
@@ -417,27 +418,26 @@ export function Teacher({ token, data, refresh }: Access) {
         <div>
           <h1>{data.title}</h1>
           <p>
-            Find all real solutions to <strong>x² = 3x</strong>
+            {ui("Find all real solutions to")} <strong>x² = 3x</strong>
           </p>
         </div>
-        <span className="liveSync">Auto-refresh on</span>
+        <span className="liveSync">{ui("Auto-refresh on")}</span>
       </div>
       <div className="liveDesk">
         <aside className="liveRail">
           <div className="panel livePad">
-            <h2>Invite students</h2>
+            <h2>{ui("Invite students")}</h2>
             <QRCodeSVG
               value={invite}
               size={210}
               level="M"
               marginSize={4}
-              title="Scan on a phone to join"
+              title={ui("Scan on a phone to join")}
               fgColor="#20221f"
             />
-            <CopyLink label="Copy student link" url={invite} primary />
+            <CopyLink label={ui("Copy student link")} url={invite} primary />
             <a href={invite} target="_blank" rel="noopener noreferrer">
-              Open student page
-              <ArrowUpRight size={16} />
+              {ui("Open student page")}<ArrowUpRight size={16} />
             </a>
           </div>
         </aside>
@@ -450,7 +450,7 @@ export function Teacher({ token, data, refresh }: Access) {
           {!items.length ? (
             <Waiting />
           ) : (
-            <p>Check each explanation. Tick the students who should hear the same reply.</p>
+            <p>{ui("Check each explanation. Tick the students who should hear the same reply.")}</p>
           )}
           <Prepared token={token} data={data} refresh={refresh} />
           {Array.from(groups, ([bucket, students]) => (
@@ -460,18 +460,17 @@ export function Teacher({ token, data, refresh }: Access) {
         <aside className="liveSecurity">
           <h3 className="line">
             <LockKeyhole />
-            Save your teacher link
-          </h3>
-          <p>Anyone with it can manage this class. Share only the student link.</p>
-          <CopyLink label="Copy private teacher link" url={href('teach', token)} />
-          <small>Links expire {dateLabel(data.expires)}.</small>
+            {ui("Save your teacher link")}</h3>
+          <p>{ui("Anyone with it can manage this class. Share only the student link.")}</p>
+          <CopyLink label={ui("Copy private teacher link")} url={href('teach', token)} />
+          <small>{ui("Links expire")} {dateLabel(data.expires)}.</small>
           <button
             className="textBtn danger"
             disabled={busy}
             onClick={() => {
               if (
                 confirm(
-                  'Delete this class, all its submissions and feedback permanently? Saved library copies on this device stay.',
+                  ui("Delete this class, all its submissions and feedback permanently? Saved library copies on this device stay."),
                 )
               )
                 run(async () => {
@@ -481,8 +480,7 @@ export function Teacher({ token, data, refresh }: Access) {
             }}
           >
             <Trash2 />
-            Delete class
-          </button>
+            {ui("Delete class")}</button>
           {err && (
             <p className="error" role="alert">
               {err}

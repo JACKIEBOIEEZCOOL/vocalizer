@@ -1,4 +1,6 @@
 'use client'
+import { ui } from '../locale'
+import { VoiceLanguage, useInterfaceLanguage } from './voice-language'
 import { Brand } from '../home'
 import { EditableName } from './editable-name'
 import { Resonance } from './resonance'
@@ -11,16 +13,16 @@ import { Join, Student } from './student'
 import { Teacher } from './teacher'
 
 function Create() {
-  const [title, set] = useState('Class 10 maths'),
+  const [customTitle, set] = useState<string>(),
     key = useRef(''),
     { busy, err, run } = useTask()
+  const title = customTitle ?? ui("Class 10 maths")
   return (
     <div className="station">
       <div className="studioPoster">
-        <h1>Start a live class</h1>
+        <h1>{ui("Start a live class")}</h1>
         <p>
-          Hear how each student solved the same problem, then reply to everyone who took the same step.
-        </p>
+          {ui("Hear how each student solved the same problem, then reply to everyone who took the same step.")}</p>
         <Resonance mode="poster" />
       </div>
       <form
@@ -35,22 +37,21 @@ function Create() {
         }}
       >
         <Question />
-        <h2>Class details</h2>
-        <EditableName label="Class name" value={title} maxLength={60} onChange={set} disabled={busy} />
+        <h2>{ui("Class details")}</h2>
+        <EditableName label={ui("Class name")} value={title} maxLength={60} onChange={set} disabled={busy} />
         <p className="line">
           <LockKeyhole />
-          Keep your teacher link private. Anyone with it can manage the class.
-        </p>
+          {ui("Keep your teacher link private. Anyone with it can manage the class.")}</p>
         {err && (
           <p className="error" role="alert">
             {err}
           </p>
         )}
         <button className="primary" disabled={busy || !title.trim()}>
-          {busy ? 'Creating…' : 'Create class'}
+          {busy ? ui("Creating…") : ui("Create class")}
           <ArrowRight />
         </button>
-        <small>One question · Up to 60 learners · Links expire in 7 days</small>
+        <small>{ui("One question · Up to 60 learners · Links expire in 7 days")}</small>
       </form>
       <ClassSequence />
     </div>
@@ -62,7 +63,7 @@ function Active({ hash }: { hash: string }) {
   const { data, err, refresh } = useRoom(op, token)
   useEffect(() => {
     document.title =
-      (role === 'teach' ? 'Teacher' : data?.item?.reply ? 'Feedback received' : 'Student') + ' · Phir Se'
+      (role === 'teach' ? ui("Teacher") : data?.item?.reply ? ui("Feedback received") : ui("Student")) + ' · Phir Se'
   }, [data, role])
   return (
     <>
@@ -70,12 +71,11 @@ function Active({ hash }: { hash: string }) {
         <div className="line wrap error" role="alert">
           {err}
           <button className="textBtn" onClick={refresh}>
-            Try again
-          </button>
+            {ui("Try again")}</button>
         </div>
       )}
       {!data ? (
-        !err && <p role="status">Opening class…</p>
+        !err && <p role="status">{ui("Opening class…")}</p>
       ) : role === 'teach' ? (
         <Teacher {...{ token, data, refresh }} />
       ) : role === 'join' ? (
@@ -87,6 +87,7 @@ function Active({ hash }: { hash: string }) {
   )
 }
 export default function LiveClass() {
+  useInterfaceLanguage()
   const [hash, set] = useState<string>()
   useEffect(() => {
     function read() {
@@ -103,32 +104,32 @@ export default function LiveClass() {
         <div className="shell line spread liveBar">
           <div className="line">
             <Brand />
-            {!hash && <span className="studioRole">Teacher workspace</span>}
+            {!hash && <span className="studioRole">{ui("Teacher workspace")}</span>}
           </div>
+          {!hash?.startsWith('#join=') && !hash?.startsWith('#answer=') && <VoiceLanguage />}
           {!hash ? (
             <a href="/demo">
               <ArrowLeft size={17} />
-              Try sample class
-            </a>
+              {ui("Try sample class")}</a>
           ) : (
-            <span>{hash.startsWith('#teach=') ? 'Teacher' : 'Student'}</span>
+            <span>{hash.startsWith('#teach=') ? ui("Teacher") : ui("Student")}</span>
           )}
         </div>
       </header>
       <main className="shell liveRoot">
         {hash === undefined ? (
-          <p>Opening class…</p>
+          <p>{ui("Opening class…")}</p>
         ) : !hash ? (
           <Create />
         ) : /^#(teach|join|answer)=[a-f0-9]{64}$/.test(hash) ? (
           <Active hash={hash} key={hash} />
         ) : (
           <div className="panel livePad">
-            <h2>{hash === '#removed' ? 'Deleted' : 'Link unavailable'}</h2>
+            <h2>{hash === '#removed' ? ui("Deleted") : ui("Link unavailable")}</h2>
             <p>
               {hash === '#removed'
-                ? 'You can close this tab.'
-                : 'Open the full link you saved or ask your teacher for a new invitation.'}
+                ? ui("You can close this tab.")
+                : ui("Open the full link you saved or ask your teacher for a new invitation.")}
             </p>
           </div>
         )}

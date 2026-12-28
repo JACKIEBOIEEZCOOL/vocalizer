@@ -43,17 +43,19 @@ with sync_playwright() as p:
         else: route.abort()
     page.route('**/api/**',handle)
     page.goto(origin+'/class#join='+'a'*64)
-    select=page.get_by_role('combobox',name='Voice language')
+    select=page.locator('.languagePicker select')
     expect(select).to_be_visible()
-    assert select.locator('option').count()==len(codes)
+    assert select.locator('option:not([disabled])').count()==len(codes)
     for code in codes:
         select.select_option(code)
+        expect(page.locator('html')).to_have_attribute('lang', 'or' if code=='od' else code)
+        assert (page.locator('.liveQuestion h2').inner_text()=='Talk me through it') == (code=='en')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert select.bounding_box()['height']>=44
     select.select_option('te')
     page.reload()
     expect(select).to_have_value('te')
-    page.get_by_role('button',name='Start voice').click()
+    page.get_by_role('button',name='మాట్లాడటం ప్రారంభించండి').click()
     expect(page.get_by_text('నా సమాధానం',exact=False)).to_be_visible(timeout=20000)
     expect(page.get_by_text('Test complete')).to_be_visible(timeout=20000)
     assert events==[('prompt','te','question'),('speech','te','explain'),('prompt','te','divide'),
