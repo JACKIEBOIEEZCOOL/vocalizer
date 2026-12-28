@@ -29,6 +29,25 @@ Bulbul v3 narrates a fixed set of Hindi prompts, cached server-side. Browser spe
 - Maximum 60 submissions per class and 250 active rooms. Public demo quotas are shared. There is no production identity or per-user abuse protection.
 - The demo measures an answer on a fresh question. It does not establish learning impact, time savings or model accuracy on classroom speech.
 
+## Deploy directly to Cloudflare
+
+The Cloudflare deployment uses the existing React pages and API handlers with a D1 database. The web build is shared with Render. No Postgres instance is needed for this deployment.
+
+Run these commands from the repository root with Node 24. For an existing deployment reuse its database ID and skip creation. Use a unique service name and database for a separate installation. The generated config is ignored by Git.
+
+```sh
+npm ci
+npm --prefix render ci
+npm --prefix render run build
+npx wrangler login --scopes account:read user:read workers_scripts:write d1:write
+npx wrangler d1 create phir-se-classroom --location apac
+node cloudflare/config.mjs YOUR_D1_UUID
+npx wrangler d1 migrations apply DB --remote --config cloudflare/wrangler.json
+npx wrangler deploy --config cloudflare/wrangler.json --secrets-file /path/to/voice.env
+```
+
+Keep the secrets file outside the repo with only `SARVAM_API_KEY`. Later deploys can omit `--secrets-file` to preserve the existing secret. The classroom, sample and database readiness routes are `/class`, `/demo` and `/healthz`. Run migrations with `--local` instead of `--remote` for isolated testing, then use `npx wrangler dev --config cloudflare/wrangler.json --local --port 8896` and `node scripts/classroom.test.mjs http://127.0.0.1:8896`.
+
 ## Deploy to Render
 
 [Deploy Phir Se to Render](https://render.com/deploy?repo=https://github.com/JACKIEBOIEEZCOOL/vocalizer)
