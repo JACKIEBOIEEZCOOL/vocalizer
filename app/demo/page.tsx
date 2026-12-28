@@ -26,6 +26,7 @@ import {
   CheckCircle2,
   Layers3,
 } from 'lucide-react'
+import '../studio.css'
 import { VoiceLanguage, preferredLanguage } from '../class/voice-language'
 import { replyLanguages as langOptions } from '../languages'
 import { EditableName } from '../class/editable-name'

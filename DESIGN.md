@@ -1,10 +1,11 @@
 # Classroom listening desk
 
-A tutor needs to see the exceptions and hear an exact phrase quickly. Use a grouped directory with one adjacent detail view. Under narrow widths keep the current group and learner visible and offer a separate chooser. Keep frequently used controls beside the media player.
+The question and a single recording action lead the student view. Keep the maths visible during listening, readback and confirmation. Keep transcript correction and the typing fallback reachable. The setup illustration must never disclose the roots.
 
-White paper, mist #f3f6f5, ink #152e30, petrol #103b3d, pine #056b57 and citron #d1f68e. Set the navigation and work in Figtree, retain a proper Devanagari face and use mathematical type only for equations. Reserve the darkest field for the sound waveform. Match each highlight to measured timestamps where available. Keep the class name, progress and maths question concise. Use plain descriptions, count learners, and distinguish suggestions, approvals and actual demo replies.
+Use Bricolage for display headings, Figtree for controls and body text, Deva for Devanagari and maths type for equations. The equation and player share a dark field (#20231f), warm white text and amber markers. Pair orange actions (#ff6937) with dark text. Selected student rows need a checked control as well as a colour change.
 
-Keyboard users can operate the player, choose groups, open the move dialog, edit feedback and return. Motion is limited to the player and control response. Preserve a visible fallback for recording and recognition errors.
+The setup waveform settles after four seconds and can follow a pointer. During a voice turn, the listening bars follow the microphone level. Separate icons and text identify recording, speech, processing and failure even with motion off. Respect reduced motion and suspend drawing when hidden.
 
-The live phone experience keeps the equation visible and reserves the main action for a single spoken answer and its reasoning. A speech illustration avoids disclosing the roots. Use the graph only on the teacher setup screen. On desktop the QR is adjacent to the live inbox, with selections and the recording in one place. Never hide selected names or silently pick new recipients during refresh.
+On a laptop keep the QR and sharing controls beside the review queue. On phones stack them above the queue. Keep each learner’s quote, player and grouping control together. Never hide selected names or silently pick new recipients during refresh. Distinguish suggestions, approvals and sent feedback.
 
+In the sample class keep the group directory beside one detail view. On narrow screens use the chooser. Keyboard users must be able to operate the player, choose groups, open the move dialog, edit feedback and return.

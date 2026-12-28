@@ -63,8 +63,8 @@
   width: 90px;
   height: 90px;
   padding: 24px;
-  color: white;
-  background: var(--pine);
+  color: var(--ink);
+  background: var(--signal);
   border-radius: 50%;
   stroke-width: 1.8;
   transition:
@@ -244,7 +244,7 @@
 .stage { padding-top: 18px; gap: 22px; }
 .guide p { max-width: 34ch; }
 .voiceStart small { text-wrap: pretty; }
-:global(.liveQuestion) .voiceStart button:first-child:hover svg { background: var(--accent); }
+:global(.liveQuestion) .voiceStart button:first-child:hover svg { background: var(--accent); color: white; }
 :global(.liveQuestion) .voiceStart button:first-child:hover { background: transparent; color: var(--accent); }
 @media (max-width: 580px) {
   .signal :global(.coil), .voiceStart :global(.coil) { width: 100vw; }

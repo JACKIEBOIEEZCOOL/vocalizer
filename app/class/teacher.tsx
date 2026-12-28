@@ -1,6 +1,7 @@
 'use client'
 import { replyLanguages } from '../languages'
 import { Resonance } from './resonance'
+import { AnswerCounts } from './station'
 import { useState, useEffect } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -11,7 +12,6 @@ import {
   Send,
   Trash2,
   Bookmark,
-  UsersRound,
   CheckCircle2,
 } from 'lucide-react'
 import { shelf, Recorder, type Saved } from '../audio'
@@ -420,7 +420,7 @@ export function Teacher({ token, data, refresh }: Access) {
               level="M"
               marginSize={4}
               title="Scan on a phone to join"
-              fgColor="#191983"
+              fgColor="#20221f"
             />
             <CopyLink label="Copy student link" url={invite} primary />
             <a href={invite} target="_blank" rel="noopener noreferrer">
@@ -461,15 +461,12 @@ export function Teacher({ token, data, refresh }: Access) {
           </div>
         </aside>
         <div className="liveInbox">
-          <div className="line wrap liveCounts" aria-live="polite">
-            <strong>
-              <UsersRound />
-              {items.length} {items.length === 1 ? 'answer' : 'answers'}
-            </strong>
-            <span>{todo} to review</span>
-            <span>{items.filter((s) => s.reply && !s.retry).length} awaiting retry</span>
-            <span className={help ? 'danger' : ''}>{help} need help</span>
-          </div>
+          <AnswerCounts
+            total={items.length}
+            pending={todo}
+            waiting={items.filter((s) => s.reply && !s.retry).length}
+            help={help}
+          />
           {notice && (
             <div className="notice line" role="status">
               <CheckCircle2 />

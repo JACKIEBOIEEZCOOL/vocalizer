@@ -2,7 +2,9 @@
 import { EditableName } from './editable-name'
 import { Resonance } from './resonance'
 import { useEffect, useState, useRef } from 'react'
-import { ArrowRight, ArrowLeft, LockKeyhole, ScanLine, AudioLines, Send } from 'lucide-react'
+import { ArrowRight, ArrowLeft, LockKeyhole } from 'lucide-react'
+import { ClassSequence } from './station'
+import '../studio.css'
 import { Question, api, href, newKey, useRoom, useTask } from './shared'
 import { Join, Student } from './student'
 import { Teacher } from './teacher'
@@ -12,32 +14,16 @@ function Create() {
     key = useRef(''),
     { busy, err, run } = useTask()
   return (
-    <div className="liveStart">
-      <div className="liveIntro">
-        <small className="liveKicker">Teacher workspace</small>
-        <h1>Start a <span><em>live</em> class</span></h1>
+    <div className="station">
+      <div className="studioPoster">
+        <h1>Start a live class</h1>
         <p>
           Hear how each student solved the same problem, then reply to everyone who took the same step.
         </p>
         <Resonance mode="poster" />
-        <ol>
-          {[
-            [<ScanLine />, 'Show the QR code', 'Students join on their phones.'],
-            [<AudioLines />, 'Review their reasoning', 'Listen or read, then confirm the groups.'],
-            [<Send />, 'Send one reply per group', 'See who gets the next question right.'],
-          ].map(([icon, head, body], i) => (
-            <li key={i}>
-              <span>{icon}</span>
-              <div>
-                <strong>{head}</strong>
-                <p>{body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </div>
       <form
-        className="panel livePad liveForm"
+        className="stationDesk liveForm"
         onSubmit={(e) => {
           e.preventDefault()
           run(async () => {
@@ -47,9 +33,9 @@ function Create() {
           })
         }}
       >
+        <Question />
         <h2>Class details</h2>
         <EditableName label="Class name" value={title} maxLength={60} onChange={set} disabled={busy} />
-        <Question />
         <p className="line">
           <LockKeyhole />
           Keep your teacher link private. Anyone with it can manage the class.
@@ -65,6 +51,7 @@ function Create() {
         </button>
         <small>One question · Up to 60 learners · Links expire in 7 days</small>
       </form>
+      <ClassSequence />
     </div>
   )
 }
@@ -116,6 +103,7 @@ export default function LiveClass() {
           <div className="brand">
             <img width="36" height="36" alt="" src="/favicon.svg" />
             Phir Se
+            {!hash && <span className="studioRole">Teacher workspace</span>}
           </div>
           {!hash ? (
             <a href="/demo">
