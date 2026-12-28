@@ -16,6 +16,30 @@ export function Voice({
   automatic?: boolean
 }) {
   const excerpt = useRef(false)
+  const [cached, setCached] = useState<{ original: string; url: string }>()
+  const src = cached?.original === clip.url ? cached.url : clip.url
+  const localCue = !!cue && clip.url.startsWith('/examples/')
+  useEffect(() => {
+    if (!localCue) return
+    let url = '',
+      alive = true
+    // Some static hosts ignore byte range requests. A short local Blob keeps phrase seeking reliable.
+    void fetch(clip.url)
+      .then((r) => {
+        if (!r.ok) throw Error()
+        return r.blob()
+      })
+      .then((b) => {
+        if (!alive) return
+        url = URL.createObjectURL(b)
+        setCached({ original: clip.url, url })
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [clip.url, localCue])
   const el = useRef<HTMLAudioElement>(null)
   const attempted = useRef('')
   const [pos, time] = useState(0),
@@ -50,7 +74,7 @@ export function Voice({
           key={clip.url}
           ref={el}
           preload="metadata"
-          src={clip.url}
+          src={src}
           onError={() => error(true)}
           onPlay={(e) => {
             document.querySelectorAll('audio').forEach((a) => {
@@ -194,7 +218,7 @@ async function makeWav(blob: Blob, max: number): Promise<Clip> {
 // An energy gate, not a speech recognizer. Wait for sustained sound followed by
 // 2.2 quiet seconds. With a noisy or unsupported mic, the manual stop and time
 // limit still work. The analyser never routes a microphone to the speakers.
-function stopAfterPause(stream: MediaStream, stop: () => void) {
+function stopAfterPause(stream: MediaStream, stop: () => void, shortTurn: boolean) {
   let context: AudioContext | undefined
   let timer = 0
   const release = () => {
@@ -212,21 +236,24 @@ function stopAfterPause(stream: MediaStream, stop: () => void) {
     let loud = 0,
       quiet = 0,
       peak = 0
-    timer = window.setInterval(() => {
-      if (ctx.state !== 'running') return
-      analyser.getFloatTimeDomainData(samples)
-      let energy = 0
-      for (const s of samples) energy += s * s
-      const rms = Math.sqrt(energy / samples.length)
-      peak = Math.max(peak, rms)
-      if (loud < 3) {
-        loud = rms > 0.012 ? loud + 1 : Math.max(0, loud - 1)
-        return
-      }
-      const threshold = Math.min(0.012, Math.max(0.004, peak * 0.07))
-      quiet = rms < threshold ? quiet + 1 : 0
-      if (quiet >= 22) stop()
-    }, 100)
+    timer = window.setInterval(
+      () => {
+        if (ctx.state !== 'running') return
+        analyser.getFloatTimeDomainData(samples)
+        let energy = 0
+        for (const s of samples) energy += s * s
+        const rms = Math.sqrt(energy / samples.length)
+        peak = Math.max(peak, rms)
+        if (loud < (shortTurn ? 2 : 3)) {
+          loud = rms > 0.012 ? loud + 1 : Math.max(0, loud - 1)
+          return
+        }
+        const threshold = Math.min(0.012, Math.max(0.004, peak * 0.07))
+        quiet = rms < threshold ? quiet + 1 : 0
+        if (quiet >= (shortTurn ? 44 : 22)) stop()
+      },
+      shortTurn ? 50 : 100,
+    )
     return release
   } catch {
     release()
@@ -239,6 +266,7 @@ export function Recorder({
   student = false,
   lock,
   autoStop = false,
+  shortTurn = false,
   startId = 0,
   onError,
 }: {
@@ -247,6 +275,7 @@ export function Recorder({
   student?: boolean
   lock: (s: boolean) => void
   autoStop?: boolean
+  shortTurn?: boolean
   startId?: number
   onError?: () => void
 }) {
@@ -356,7 +385,7 @@ export function Recorder({
       r.start()
       set('on')
       const t = Date.now()
-      if (autoStop) silence.current = stopAfterPause(stream, end)
+      if (autoStop) silence.current = stopAfterPause(stream, end, shortTurn)
       interval.current = window.setInterval(() => {
         const elapsed = Math.floor((Date.now() - t) / 1000)
         count(elapsed)

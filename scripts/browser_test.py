@@ -20,7 +20,7 @@ import numpy as np
 from playwright.sync_api import sync_playwright, expect
 
 DEST = Path(__file__).resolve().parents[1] / 'work' / 'check-ui'
-DEST.mkdir(exist_ok=True)
+DEST.mkdir(parents=True, exist_ok=True)
 URL = urlsplit(sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8871')
 assert URL.scheme == 'http' and URL.hostname in ('127.0.0.1','localhost') and not URL.password and not URL.username
 ROOT = f'{URL.scheme}://{URL.netloc}'
@@ -490,5 +490,6 @@ if __name__=='__main__':
     except Exception:
         print(safe(traceback.format_exc())[-1600:],flush=True)
         sys.exit(1)
+
 
 

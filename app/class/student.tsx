@@ -69,10 +69,14 @@ const micError = 'Microphone unavailable. Type your steps or try recording again
 // Ephemeral flag for the current tab only. Never persist access tokens.
 let announceAfterSend = false
 const withdraw = 'Permanently delete your answer, voice note and access to feedback?'
-async function transcribe(clip: Clip) {
+async function transcribe(clip: Clip, confirming = false) {
   const res = await fetch('/api/sarvam', {
     method: 'POST',
-    headers: { 'Content-Type': 'audio/wav', 'X-PhirSe': '1' },
+    headers: {
+      'Content-Type': 'audio/wav',
+      'X-PhirSe': '1',
+      'X-PhirSe-Turn': confirming ? 'confirm' : 'explain',
+    },
     body: clip.blob,
     signal: AbortSignal.timeout(35000),
   })
@@ -240,7 +244,7 @@ export function Join({ token, data }: Access) {
         result(undefined)
       }
       set(yesNo ? 'checking' : 'transcribe')
-      const text = await transcribe(note)
+      const text = await transcribe(note, yesNo)
       if (!valid(id)) return
       if (!yesNo) {
         await prepare(note, text, id)
@@ -252,7 +256,7 @@ export function Join({ token, data }: Access) {
         return
       }
       if (response === 'unclear') {
-        leave('I didn’t hear a clear yes. Check your answer before sending.')
+        leave('I heard “' + text + '”. I need a clear yes. Check your answer before sending.')
         return
       }
       if (++repeats.current > 2) {
@@ -347,6 +351,7 @@ export function Join({ token, data }: Access) {
                 <Recorder
                   student
                   autoStop
+                  shortTurn={phase === 'confirm'}
                   startId={startId}
                   onError={() => leave(micError)}
                   change={(note) => {

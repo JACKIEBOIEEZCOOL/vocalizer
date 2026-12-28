@@ -74,7 +74,10 @@ export async function processSarvam(request: Request) {
       form.append('file', new Blob([data], { type: 'audio/wav' }), 'answer.wav')
       form.append('model', 'saaras:v4')
       form.append('mode', 'codemix')
-      form.append('language_code', 'unknown')
+      // A short standalone "haan" is too little context for language detection.
+      // Keep the long, mixed-language reasoning turn in codemix with automatic detection.
+      const confirmation = request.headers.get('x-phirse-turn') === 'confirm'
+      form.append('language_code', confirmation && data.byteLength <= 160044 ? 'hi-IN' : 'unknown')
       form.append('timestamp_granularity', 'word')
       body = form
     } else {
