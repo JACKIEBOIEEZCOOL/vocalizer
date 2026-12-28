@@ -4,13 +4,13 @@ A voice-first maths classroom for a phone and a laptop. Two learners can both an
 
 ## Run a class
 
-1. Open [the live classroom](https://phir-se-classroom.amogh-kondip-1726.chatgpt.site/class) on a laptop. Select **Create class** and save the private teacher link. No account or password recovery is available.
+1. Open [the live classroom](https://phir-se-classroom.jackieboieezcool.workers.dev/class) on a laptop. Select **Create class** and save the private teacher link. No account or password recovery is available.
 2. Scan the QR on another device or share only the student link. A fresh student page gets a random, editable alias. Try **Start voice**, allow the mic and say “Teen. Dono side se x cancel kiya.” Pause for just over two seconds. Check the transcript and spoken summary. Say “haan” to submit or “nahi” and explain the correction. Typing and manual recording are available under **Type instead**.
 3. The teacher sees each answer, the transcript when available, an evidence quote when one matched, and any recording. Move a learner, make a new group or tick individual recipients. Record or type once and approve the send. A newly arrived learner is never silently added to an existing selection.
 4. Optional **Instant voice replies** lets the teacher pre-approve a recording for a specific mistake in this room. It applies to future voice confirmations of a verified prediction for cancelled x, rejected zero or a single checked value. Use generic feedback with no names. Stop a rule to prevent future matches. Manual, unclear and unconfirmed answers still need individual review.
 5. Keep the phone page open or save its private return link. Visible pages poll every five seconds. The student can speak or type the retry for **y² = 7y**. The teacher sees who answered correctly on retry and can send a different explanation to someone who needs help. A new reply replaces earlier feedback and resets that student's retry.
 
-The [separate demo](https://phir-se-classroom.amogh-kondip-1726.chatgpt.site/demo) uses five fictional names, synthetic Bulbul recordings and previously captured Sarvam transcripts and classifications. It runs in one tab. Its submissions never enter live classrooms.
+The [separate demo](https://phir-se-classroom.jackieboieezcool.workers.dev/demo) uses five fictional names, synthetic Bulbul recordings and previously captured Sarvam transcripts and classifications. It runs in one tab. Its submissions never enter live classrooms.
 
 ## How voice works
 

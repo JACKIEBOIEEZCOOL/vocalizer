@@ -107,7 +107,7 @@ export async function processSarvam(request: Request) {
       method: 'POST',
       headers,
       body,
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(25000),
     })
     if (!response.ok) return failed()

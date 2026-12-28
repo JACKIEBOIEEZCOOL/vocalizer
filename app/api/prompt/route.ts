@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     if (!write.meta.changes || !(await reserveCall())) return fail()
     const res = await fetch('https://api.sarvam.ai/text-to-speech', {
       method: 'POST',
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(12000),
       headers: { 'api-subscription-key': env.SARVAM_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
