@@ -1,12 +1,17 @@
-import { narration, type PromptName } from '../narration'
+import type { PromptName } from '../narration'
+import { promptText } from '../languages'
+import { preferredLanguage } from './voice-language'
 let active: (() => void) | undefined
 let player: HTMLAudioElement | undefined
 const clips = new Map<string, Blob>()
 export function stopPrompt() {
   active?.()
 }
-export function playPrompt(name: PromptName, fallback?: string): Promise<void> {
+export function playPrompt(name: PromptName): Promise<void> {
   stopPrompt()
+  const code = preferredLanguage()
+  const phrase = promptText(code, name)
+  const key = code + ':' + phrase
   return new Promise((resolve) => {
     let done = false,
       src = '',
@@ -35,24 +40,24 @@ export function playPrompt(name: PromptName, fallback?: string): Promise<void> {
         return
       }
       speaking = true
-      const utterance = new SpeechSynthesisUtterance(fallback || narration[name])
-      utterance.lang = fallback && !/[\u0900-\u097F]/.test(fallback) ? 'en-IN' : 'hi-IN'
+      const utterance = new SpeechSynthesisUtterance(phrase)
+      utterance.lang = (code === 'od' ? 'or' : code) + '-IN'
       utterance.onend = utterance.onerror = finish
       window.speechSynthesis.speak(utterance)
     }
     async function play() {
       player ??= new Audio()
-      let blob = clips.get(name)
+      let blob = clips.get(key)
       if (!blob) {
         const response = await fetch('/api/prompt', {
           method: 'POST',
-          headers: { 'X-PhirSe': '1' },
+          headers: { 'X-PhirSe': '1', 'X-PhirSe-Language': code },
           body: name,
           signal: abort.signal,
         })
         if (!response.ok) throw Error()
         blob = await response.blob()
-        clips.set(name, blob)
+        clips.set(key, blob)
       }
       if (done) return
       src = URL.createObjectURL(blob)

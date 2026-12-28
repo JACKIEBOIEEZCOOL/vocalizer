@@ -4,6 +4,7 @@ import { AudioLines, Hourglass, Keyboard, Mic, PencilLine, Send, Volume2 } from 
 import { Recorder, type Clip } from '../audio'
 import { playPrompt, stopPrompt } from './prompts'
 import { Resonance } from './resonance'
+import { VoiceLanguage, preferredLanguage } from './voice-language'
 import { heardNumbers } from './voice'
 import styles from './voice.module.css'
 
@@ -28,6 +29,7 @@ export async function transcribe(clip: Clip, turn: 'confirm' | 'explain' | 'retr
       'Content-Type': 'audio/wav',
       'X-PhirSe': '1',
       'X-PhirSe-Turn': turn,
+      'X-PhirSe-Language': preferredLanguage(),
       ...(turn === 'confirm' && previous ? { 'X-PhirSe-Previous': previous } : {}),
     },
     body: clip.blob,
@@ -170,6 +172,7 @@ export function SpokenStep({
     <>
       {phase === 'edit' ? (
         <>
+          <VoiceLanguage disabled={busy} />
           <div className={styles.voiceStart}>
             <button className={value.trim() ? 'outline' : 'primary'} onClick={begin} disabled={busy}>
               <Mic />

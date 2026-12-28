@@ -1,3 +1,4 @@
+import { languageOf, translated } from '../../languages'
 import { extractAnswer } from './extract'
 import { reserveCall } from './limit'
 import { shouldClarify } from '../../evidence'
@@ -74,12 +75,15 @@ export async function processSarvam(request: Request) {
       const form = new FormData()
       form.append('file', new Blob([data], { type: 'audio/wav' }), 'answer.wav')
       form.append('model', 'saaras:v4')
-      form.append('mode', 'codemix')
+      const code = languageOf(request.headers.get('x-phirse-language'))
+      form.append('mode', translated(code) ? 'translate' : 'codemix')
       // A short standalone "haan" is too little context for language detection.
       // Keep the long, mixed-language reasoning turn in codemix with automatic detection.
       const confirmation = request.headers.get('x-phirse-turn') === 'confirm'
-      form.append('language_code', confirmation && data.byteLength <= 160044 ? 'hi-IN' : 'unknown')
-      form.append('timestamp_granularity', 'word')
+      const auto = code === 'hi' && !(confirmation && data.byteLength <= 160044)
+      form.append('language_code', auto ? 'unknown' : code + '-IN')
+      // Saaras rejects word timestamps for speech translated to English.
+      if (!translated(code)) form.append('timestamp_granularity', 'word')
       body = form
     } else {
       const raw = await request.text()

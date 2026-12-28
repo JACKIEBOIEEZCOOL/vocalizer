@@ -12,6 +12,12 @@ A voice-first maths classroom for a phone and a laptop. Two learners can both an
 
 The [separate demo](https://phir-se-classroom.jackieboieezcool.workers.dev/demo) uses five fictional names, synthetic Bulbul recordings and previously captured Sarvam transcripts and classifications. It runs in one tab. Its submissions never enter live classrooms.
 
+## Voice languages
+
+Choose **Voice language** before recording. Spoken questions, confirmations, follow-ups and retries support Hindi/Hinglish, English, Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia. The selection persists in the same browser tab. Teacher recordings play in their original language. The interface is in English.
+
+Saaras translates the nine regional options other than Hindi into English for review and grouping. Check the translation before confirming. One synthetic Marathi test changed x to “one” even though the final number was correct. See [voice tests and limitations](scripts/voice-results.md).
+
 ## How voice works
 
 The browser records mono 16 kHz WAV files. A local energy detector looks for sustained sound followed by roughly 2.2 seconds of quiet. Manual stop and a 20-second student limit remain available. Teacher clips last up to 30 seconds. This is turn-based speech, not streaming.
@@ -25,7 +31,7 @@ Bulbul v3 narrates a fixed set of Hindi prompts, cached server-side. Browser spe
 - Hackathon prototype. One equation and one retry. Use fictional names and consenting testers. Do not put sensitive or identifiable school records here. No voice identification, accounts, email or push notifications.
 - Teacher, join and per-submission links are different bearer credentials. Anyone holding a private link has its privileges. The invitation cannot read the roster. Links use URL fragments. Treat screenshots, browser history and clipboard as sensitive.
 - D1 stores room state, submissions, attached audio, feedback, retries and usage counters. Student withdrawal and teacher deletion are available. Access expires after seven days. Expired classroom rows are cleared on later room creation. Explicitly saved library copies remain in that browser's IndexedDB until removed through the demo Library. Avoid saving clips on shared devices.
-- Opt-in live transcription sends audio to Sarvam. Extraction sends the transcript and, for corrections, the previous number. Live diagnosis sends the answer and explanation. Fixed prompts contain no user data. The configured demo budget is shared across visitors at 60 provider calls per IST day and 180 total. A standard voice turn uses two transcriptions, one extraction and one diagnosis, plus uncached narration. Spoken retries add a transcription and extraction. Plain confirmations and free-form follow-ups skip extraction. No provider key is needed for manual review.
+- Opt-in live transcription sends audio to Sarvam. Extraction sends the transcript. For corrections with new numbers it can also receive the previous value. Otherwise the model sees only whether a previous answer exists. Live diagnosis sends the answer and explanation. Fixed prompts contain no user data. The configured demo budget is shared across visitors at 60 provider calls per IST day and 180 total. A standard voice turn uses two transcriptions, one extraction and one diagnosis, plus uncached narration. Spoken retries add a transcription and extraction. Plain confirmations and free-form follow-ups skip extraction. No provider key is needed for manual review.
 - Maximum 60 submissions per class and 250 active rooms. Public demo quotas are shared. There is no production identity or per-user abuse protection.
 - The demo measures an answer on a fresh question. It does not establish learning impact, time savings or model accuracy on classroom speech.
 

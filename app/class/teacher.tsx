@@ -1,4 +1,5 @@
 'use client'
+import { replyLanguages } from '../languages'
 import { Resonance } from './resonance'
 import { useState, useEffect } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -246,7 +247,7 @@ function Group({
               disabled={locked}
               onChange={(e) => language(e.target.value)}
             >
-              {['Hinglish', 'Hindi', 'English', 'Telugu', 'Other'].map((l) => (
+              {replyLanguages.map((l) => (
                 <option key={l}>{l}</option>
               ))}
             </select>

@@ -1,4 +1,5 @@
 'use client'
+import { replyLanguages } from '../languages'
 import { useState } from 'react'
 import { Check, Mic } from 'lucide-react'
 import { Recorder } from '../audio'
@@ -67,7 +68,7 @@ export function Prepared({ token, data, refresh }: Access) {
               value={lang}
               onChange={(e) => setLang(e.target.value)}
             >
-              {['Hinglish', 'Hindi', 'English', 'Telugu', 'Other'].map((l) => (
+              {replyLanguages.map((l) => (
                 <option key={l}>{l}</option>
               ))}
             </select>

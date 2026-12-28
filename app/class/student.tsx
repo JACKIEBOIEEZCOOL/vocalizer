@@ -1,4 +1,6 @@
 'use client'
+import { languages, translated, promptText } from '../languages'
+import { VoiceLanguage, useVoiceLanguage } from './voice-language'
 import { EditableName } from './editable-name'
 import { Picks, SpokenStep, VoiceSignal, micError, transcribe, type Phase } from './speech'
 import { Resonance } from './resonance'
@@ -68,6 +70,8 @@ function alias() {
   )
 }
 export function Join({ token, data }: Access) {
+  const code = useVoiceLanguage()
+  const [, , yes, no] = languages[code]
   const [nickname, name] = useState(alias),
     [answer, write] = useState(''),
     [steps, explain] = useState(''),
@@ -264,7 +268,8 @@ export function Join({ token, data }: Access) {
           <>
             <div className={styles.guide}>
               <h2>Talk me through it</h2>
-              <p>Say your answer and your steps in Hindi, English or both. Pause when you’re done.</p>
+              <p>Say your answer and your steps. Pause when you’re done.</p>
+              <VoiceLanguage />
             </div>
             <div className={styles.voiceStart}>
               <button className="primary" onClick={begin}>
@@ -273,8 +278,8 @@ export function Join({ token, data }: Access) {
                 Start voice
               </button>
               <small>
-                Starting sends your voice to Sarvam for transcription and grouping. After the Hindi
-                readback, say “haan” to submit or “nahi” to try again.
+                Starting sends your voice to Sarvam for transcription and grouping. After the readback,
+                say “{code === 'hi' ? 'haan' : yes}” to submit or “{code === 'hi' ? 'nahi' : no}” to try again.
               </small>
               <button className="textBtn" onClick={() => set('edit')}>
                 <Keyboard />
@@ -287,13 +292,14 @@ export function Join({ token, data }: Access) {
           <>
             <div role="status" className={styles.stage}>
               <VoiceSignal phase={phase} />
-              <h2>{messages[phase]}</h2>
+              <h2>{phase === 'confirm' && code !== 'hi'
+                ? promptText(code, 'confirm') : messages[phase]}</h2>
             </div>
             {diagnosis && (
               <div className={styles.preview}>
                 <strong>{explanation[diagnosis.bucket]}</strong>
                 <p>{answer && 'Answer · ' + answer}</p>
-                <p>{steps}</p>
+                <p>{translated(code) && <small>English translation · </small>}{steps}</p>
               </div>
             )}
             {auto.current && (
@@ -323,6 +329,7 @@ export function Join({ token, data }: Access) {
           <>
             <div>
               <h2>{clip ? 'Review your answer' : 'Explain your answer'}</h2>
+              <VoiceLanguage disabled={recording} />
               <p>
                 {clip
                   ? 'Check your steps or send the recording as it is.'

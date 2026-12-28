@@ -26,6 +26,8 @@ import {
   CheckCircle2,
   Layers3,
 } from 'lucide-react'
+import { VoiceLanguage, preferredLanguage } from '../class/voice-language'
+import { replyLanguages as langOptions } from '../languages'
 import { EditableName } from '../class/editable-name'
 import { Picks, SpokenStep } from '../class/speech'
 import { Resonance } from '../class/resonance'
@@ -59,7 +61,6 @@ type Post = { group: string; note: Note }
 type Mode = 'review' | 'respond' | 'preview' | 'student'
 const instructions = ['Review answers', 'Group replies', 'Student preview']
 const modes: Mode[] = ['review', 'respond', 'preview']
-const langOptions = ['English', 'Hindi', 'Hinglish', 'Telugu', 'Other']
 const subtext = 'Record one explanation or edit the draft for these learners.'
 const make = (k: Topic): Note => ({ body: k.body, lang: 'English' })
 const initialNotes = () => Object.fromEntries(base.map((k) => [k.id, make(k)])) as Record<string, Note>
@@ -165,7 +166,7 @@ async function sarvam(x: Blob | { answer: string; text: string }) {
     headers: {
       'Content-Type': x instanceof Blob ? 'audio/wav' : 'application/json',
       'X-PhirSe': '1',
-      ...(x instanceof Blob ? { 'X-PhirSe-Turn': 'explain' } : {}),
+      ...(x instanceof Blob ? { 'X-PhirSe-Turn': 'explain', 'X-PhirSe-Language': preferredLanguage() } : {}),
     },
     body: x instanceof Blob ? x : JSON.stringify(x),
     signal: AbortSignal.timeout(35000),
@@ -1322,7 +1323,7 @@ export default function Classroom() {
             ) : (
               <section className="panel desk practice">
                 <h2>Explain your answer</h2>
-                <p>Explain your steps in Hindi, English or a mix. A partial answer is fine.</p>
+                <VoiceLanguage disabled={paused || locked} />
                 <EditableName
                   label="Nickname"
                   placeholder="Guest"
