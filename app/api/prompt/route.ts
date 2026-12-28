@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     if (!env.SARVAM_API_KEY) return fail()
     const now = Date.now()
     const write = await env.DB.prepare(
-      'INSERT INTO classroom_prompts(name,reserved) VALUES(?,?) ON CONFLICT(name) DO UPDATE SET reserved=excluded.reserved WHERE wav IS NULL AND reserved<?',
+      'INSERT INTO classroom_prompts(name,reserved) VALUES(?,?) ON CONFLICT(name) DO UPDATE SET reserved=excluded.reserved WHERE classroom_prompts.wav IS NULL AND classroom_prompts.reserved<?',
     )
       .bind(phrase, now, now - 120000)
       .run()

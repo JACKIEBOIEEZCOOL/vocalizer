@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: phir-se-classroom
+    runtime: node
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm --prefix render ci && npm --prefix render run build
+    startCommand: npm --prefix render start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: phir-se-db
+          property: connectionString
+      - key: SARVAM_API_KEY
+        sync: false
+
+databases:
+  - name: phir-se-db
+    region: singapore
+    plan: free
+    ipAllowList: []

@@ -29,7 +29,19 @@ Bulbul v3 narrates a fixed set of Hindi prompts, cached server-side. Browser spe
 - Maximum 60 submissions per class and 250 active rooms. Public demo quotas are shared. There is no production identity or per-user abuse protection.
 - The demo measures an answer on a fresh question. It does not establish learning impact, time savings or model accuracy on classroom speech.
 
-## Local setup
+## Deploy to Render
+
+[Deploy Phir Se to Render](https://render.com/deploy?repo=https://github.com/JACKIEBOIEEZCOOL/vocalizer)
+
+The Blueprint provisions a free Node web service and a free Postgres database in Singapore. Enter `SARVAM_API_KEY` as a secret when prompted. Keep the database URL internal. Use `/class` for a live classroom or `/demo` for the separate practice session. The health check is `/healthz`.
+
+- Render starts with an empty database and an independent 60/day and 180 lifetime provider budget. The original Site keeps its rooms, private links and counters. Creating another deployment with the same provider key increases potential usage.
+- [Free Render Postgres expires after 30 days](https://render.com/docs/free). The free web service sleeps after 15 idle minutes, so allow time for a cold start before sharing the QR. Automatic deploys are off. Deploy a newer commit manually when ready.
+- The Render build uses the React pages and API handlers in `app/`. The Node process adapts the D1 query calls to Postgres. Only client assets are served. Persistent audio, feedback and counters live in Postgres. The server applies the existing schema at startup.
+- For local testing, set `DATABASE_URL` to a dedicated local Postgres database. From the repository root with Node 24, run `npm --prefix render ci`, `npm --prefix render run build`, then `npm --prefix render start`. The default local port is 10000. The API key is optional for manual review.
+- Run `npm --prefix render test` against local Postgres, then `node scripts/classroom.test.mjs http://127.0.0.1:10000` with the server running. For browser checks pass that URL to both Python tests in `scripts/`.
+
+## Local Cloudflare setup
 
 Use Node 22.13+ and npm. The app runs on Vinext, React, Cloudflare Workers and a D1 binding named DB. The public source omits the hosted project's ID. For your own deployment configure a new hosting project and DB. Keep any SARVAM_API_KEY in a server secret.
 
