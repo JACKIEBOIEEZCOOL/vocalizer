@@ -4,6 +4,12 @@ const hindiChange = /(?:करने|करना|करूँ|करूंग�
 const denied = /(?:divide|cancel|कैंसल|डिवाइड|भाग|हटाया|काटा).{0,22}?(?:नहीं|नही|nahi|nahin|nhi|mat kiya)|(?:नहीं|नही|nahi|nahin|nhi).{0,13}?(?:divide|cancel|कैंसल|डिवाइड|भाग|हटाया|काटा)/i
 export function shouldClarify(text:string,label:string){
   const s=text.normalize('NFC').replace(/\s+/g,' ')
+  // A claim about substitution needs evidence of a calculation beyond
+  // repeating the same answer. Otherwise ask for the missing step.
+  if (label === 'checked') {
+    const values = s.match(/[-−]?\p{Nd}+(?:\.\p{Nd}+)?/gu) ?? []
+    return new Set(values).size < 2
+  }
   if(label!=='divide'&&label!=='reject')return false
   if(label==='divide'&&(change.test(s)||hindiChange.test(s)||denied.test(s)))return true
   if(label==='reject'){

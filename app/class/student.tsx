@@ -1,5 +1,5 @@
 'use client'
-import { languages, translated, promptText } from '../languages'
+import { languages, promptText } from '../languages'
 import { VoiceLanguage, useVoiceLanguage } from './voice-language'
 import { EditableName } from './editable-name'
 import { Picks, SpokenStep, VoiceSignal, micError, transcribe, type Phase } from './speech'
@@ -208,7 +208,7 @@ export function Join({ token, data }: Access) {
         await prepare(note, text, id, extracted)
         return
       }
-      const response = confirmation(text)
+      const response = confirmation(text, languages[code])
       if (response === 'yes') {
         await submit(true)
         return
@@ -227,7 +227,7 @@ export function Join({ token, data }: Access) {
         leave('Check the recording or record one more time.')
         return
       }
-      const correction = corrected(text)
+      const correction = corrected(text, languages[code])
       if (correction) {
         keep = true
         await prepare(note, correction, id, extracted)
@@ -299,7 +299,7 @@ export function Join({ token, data }: Access) {
               <div className={styles.preview}>
                 <strong>{explanation[diagnosis.bucket]}</strong>
                 <p>{answer && 'Answer · ' + answer}</p>
-                <p>{translated(code) && <small>English translation · </small>}{steps}</p>
+                <p lang={code === 'od' ? 'or' : code}>{steps}</p>
               </div>
             )}
             {auto.current && (

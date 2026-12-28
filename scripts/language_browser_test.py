@@ -38,8 +38,8 @@ with sync_playwright() as p:
         elif r.url.endswith('/sarvam'):
             turn=r.headers.get('x-phirse-turn')
             events.append(('speech',code,turn))
-            route.fulfill(json={'text':'Yes.','answer':''} if turn=='confirm' else
-                          {'text':'My answer is three. I cancelled x.','answer':'3'})
+            route.fulfill(json={'text':'అవును.','answer':''} if turn=='confirm' else
+                          {'text':'నా సమాధానం 3. నేను రెండు వైపుల X-ను తీసేశాను.','answer':'3'})
         else: route.abort()
     page.route('**/api/**',handle)
     page.goto(origin+'/class#join='+'a'*64)
@@ -54,10 +54,9 @@ with sync_playwright() as p:
     page.reload()
     expect(select).to_have_value('te')
     page.get_by_role('button',name='Start voice').click()
-    expect(page.get_by_text('English translation',exact=False)).to_be_visible(timeout=20000)
+    expect(page.get_by_text('నా సమాధానం',exact=False)).to_be_visible(timeout=20000)
     expect(page.get_by_text('Test complete')).to_be_visible(timeout=20000)
     assert events==[('prompt','te','question'),('speech','te','explain'),('prompt','te','divide'),
                     ('speech','te','confirm'),('submit','3',True)],events
     print('PASS 11 voice choices, 390px fit, selection survives reload, Telugu prompts and confirmation protocol')
     browser.close()
-

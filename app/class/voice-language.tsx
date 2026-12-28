@@ -1,6 +1,6 @@
 'use client'
 import { useSyncExternalStore } from 'react'
-import { languageCodes, languages, languageOf, translated, type Language } from '../languages'
+import { languageCodes, languages, languageOf, type Language } from '../languages'
 import styles from './voice.module.css'
 
 // A preference for the current tab, shared between the invitation and return page.
@@ -30,7 +30,6 @@ export function VoiceLanguage({ disabled = false }: { disabled?: boolean }) {
           {languageCodes.map(c => <option key={c} value={c} lang={c === 'od' ? 'or' : c}>{languages[c][0]}</option>)}
         </select>
       </label>
-      {translated(code) && <small>Sarvam translates your speech into English for review.</small>}
     </div>
   )
 }

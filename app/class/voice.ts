@@ -94,7 +94,23 @@ export function heardNumbers(raw: string): string[] {
   const found = normalize(raw).match(new RegExp(number, 'g')) ?? []
   return Array.from(new Set(found.filter((n) => n.length <= 10))).slice(0, 6)
 }
-export function confirmation(raw: string) {
+// Use the words the selected voice actually prompts for. Keep qualifiers and
+// question marks, since only a whole affirmative utterance can authorize send.
+type Commands = readonly [string, string, string, string]
+function command(raw: string, words: Commands) {
+  const clean = (s: string) => s.normalize('NFC').trim().toLowerCase()
+  const text = raw.normalize('NFC').trim()
+  const head = text.match(/^[^\s,.!।]+/u)?.[0] ?? ''
+  const rest = text.slice(head.length).replace(/^[\s,.!।]+/u, '')
+  if (!rest && clean(head) === clean(words[2])) return { intent: 'yes', rest } as const
+  if (clean(head) === clean(words[3])) return { intent: 'no', rest } as const
+  return { intent: 'unclear', rest: text } as const
+}
+export function confirmation(raw: string, words?: Commands) {
+  if (words) {
+    const { intent } = command(raw, words)
+    if (intent !== 'unclear') return intent
+  }
   const text = raw
     .normalize('NFC')
     .toLowerCase()
@@ -111,16 +127,30 @@ export function confirmation(raw: string) {
   if (/^(?:nahi|nahin|nhi|no|nope|नहीं|नही|गलत|galat|wrong|नो)(?:\s|$)/u.test(text)) return 'no'
   return 'unclear'
 }
-export const corrected = (raw: string) =>
-  raw.replace(/^\s*(?:nahi|nahin|nhi|no|nope|नहीं|नही|गलत|galat|wrong|नो)[\s,.!।]*/iu, '').trim()
+export function corrected(raw: string, words?: Commands) {
+  if (words) {
+    const turn = command(raw, words)
+    if (turn.intent === 'no') return turn.rest
+  }
+  return raw.replace(/^\s*(?:nahi|nahin|nhi|no|nope|नहीं|नही|गलत|galat|wrong|नो)[\s,.!।]*/iu, '').trim()
+}
+
+export function withheld(text: string) {
+  const full = normalize(text)
+  if (/\b(?:crossed (?:it |that |them |[\d.]+ )?out|erased|withdrew|no answer|changed my mind|maybe|perhaps)\b|शायद|मिटा दिया|काट दिया था/u.test(full))
+    return true
+  // "I tried 3 and got 9" is a check. An explicit final declaration can follow it.
+  if (/\b(?:tried|tested|checked|substituted|plugged in)\b|डाला|जाँचा|जांचा/iu.test(full) &&
+      !/\b(?:answers?|wrote|solutions?|roots?)\b|जवाब|उत्तर|आंसर|लिखा/iu.test(full)) return true
+  return false
+}
 
 // Sarvam selects the phrase. The local parser can convert only its verbatim words.
 // Keep the full utterance in scope so a clipped quote can't hide a retraction.
 export function quotedAnswer(text: string, quote: string, previous = ''): string {
   if (!quote || quote === '?') return ''
   const full = normalize(text)
-  if (/\b(?:crossed (?:it |that |them |[\d.]+ )?out|erased|withdrew|no answer|changed my mind|maybe|perhaps)\b|शायद|मिटा दिया|काट दिया था/u.test(full))
-    return ''
+  if (withheld(text)) return ''
   if (quote === 'KEEP') {
     // A bare "no" or an unclear correction must never resurrect an old answer.
     return /^(?:i )?(?:factored|factorised|factorized|divided by x|cancelled x|canceled x)(?: instead)?$|^(?:मैंने |maine )?(?:factor|फैक्टर) (?:किया|kiya)$/u.test(normalize(corrected(text)))
@@ -132,9 +162,6 @@ export function quotedAnswer(text: string, quote: string, previous = ''): string
   const after = text.slice(index + quote.length)
   if (/[\p{Letter}\p{Mark}\d.−-]$|(?:\bminus|\bnegative|माइनस|ऋण|−|-)\s*$/iu.test(before) ||
       /^[\p{Letter}\p{Mark}\d]|^\.\d/u.test(after)) return ''
-  // "I tried 3 and got 9" is a check. An explicit final declaration can follow it.
-  if (/\b(?:tried|tested|checked|substituted|plugged in)\b|डाला|जाँचा|जांचा/iu.test(full) &&
-      !/\b(?:answers?|wrote|solutions?|roots?)\b|जवाब|उत्तर|आंसर|लिखा/iu.test(full)) return ''
   const phrase = quote.replace(/[।.!]+$/u, '')
   let parsed = /^(?:half|one half|आधा|aadha)$/iu.test(phrase) ? '0.5' : spokenAnswer(phrase)
   // Some exact quotes include trailing prose. Only trim it when the quote
@@ -150,9 +177,13 @@ export function quotedAnswer(text: string, quote: string, previous = ''): string
   if (!parsed || parsed.length > 50) return ''
   const numbers = parsed.split(', ').map(Number)
   if (numbers.length > 5 || numbers.some(n => !Number.isFinite(n) || Math.abs(n) > Number.MAX_SAFE_INTEGER)) return ''
-  // Do not let the model drop a root from a clearly spoken list.
-  const declared = direct.exec(normalize(corrected(text)))?.[1].match(new RegExp(number, 'g'))
-  if (declared?.some(n => !numbers.includes(Number(n)))) return ''
+  if (dropsValue(text, numbers)) return ''
   const result = [...new Set(numbers)].sort((a,b) => a-b).join(', ')
   return result.length <= 50 && !result.includes('e') ? result : ''
+}
+
+// Do not silently drop a root from a clearly spoken list.
+export function dropsValue(text: string, numbers: number[]) {
+  const declared = direct.exec(normalize(corrected(text)))?.[1].match(new RegExp(number, 'g'))
+  return declared?.some(n => !numbers.includes(Number(n))) ?? false
 }

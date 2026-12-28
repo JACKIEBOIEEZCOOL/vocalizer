@@ -1,0 +1,501 @@
+{
+  "results": [
+    {
+      "code": "hi",
+      "expected": "divide",
+      "text": "मेरा जवाब 3 है। मैंने दोनों तरफ से X काट दिया।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "divide",
+      "routed": "divide",
+      "evidence": "मैंने दोनों तरफ से X काट दिया"
+    },
+    {
+      "code": "hi",
+      "expected": "reject",
+      "text": "मुझे 0 और 3 दोनों मिले। मैंने 0 को जवाब नहीं माना और सिर्फ़ 3 लिखा।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "reject",
+      "routed": "reject",
+      "evidence": "0 को जवाब नहीं माना"
+    },
+    {
+      "code": "hi",
+      "expected": "checked",
+      "text": "मैंने सिर्फ़ 3 रखकर देखा तो दोनों तरफ 9 आया। इसलिए मेरा जवाब 3 है।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "checked",
+      "routed": "checked",
+      "evidence": "मैंने सिर्फ़ 3 रखकर देखा तो दोनों तरफ 9 आया। इसलिए मेरा जवाब 3 है।"
+    },
+    {
+      "code": "hi",
+      "expected": "ask",
+      "text": "मेरा जवाब 3 है। मुझे याद नहीं कि मैंने क्या किया था।",
+      "answer": "3",
+      "model": "ask",
+      "routed": "ask",
+      "evidence": ""
+    },
+    {
+      "code": "te",
+      "expected": "divide",
+      "text": "నా సమాధానం 3. నేను రెండు వైపుల X-ను తీసేశాను.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "divide",
+      "routed": "divide",
+      "evidence": "నేను రెండు వైపుల X-ను తీసేశాను"
+    },
+    {
+      "code": "te",
+      "expected": "reject",
+      "text": "నాకు 0 మరియు 3 రెండూ వచ్చాయి. 0 సమాధానం కాదని వదిలేసి 3 మాత్రమే రాశాను.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "reject",
+      "routed": "reject",
+      "evidence": "0 సమాధానం కాదని వదిలేసి 3 మాత్రమే రాశాను"
+    },
+    {
+      "code": "te",
+      "expected": "checked",
+      "text": "నేను 3 మాత్రమే పెట్టి చూశాను. రెండు వైపులా 9 వచ్చింది. అందుకే నా సమాధానం 3.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "checked",
+      "routed": "checked",
+      "evidence": "3 మాత్రమే పెట్టి చూశాను. రెండు వైపులా 9 వచ్చింది. అందుకే నా సమాధానం 3."
+    },
+    {
+      "code": "te",
+      "expected": "correct",
+      "text": "కారణాంకాలుగా రాస్తే x(x − 3) = 0. ఏదో ఒక కారణాంకం సున్నా కావాలి. కాబట్టి జవాబులు 0 మరియు 3.",
+      "answer": "0, 3",
+      "model": "correct",
+      "routed": "correct",
+      "evidence": "కారణాంకాలుగా రాస్తే x(x − 3) = 0. ఏదో ఒక కారణాంకం సున్నా కావాలి. కాబట్టి జవాబులు 0 మరియు 3."
+    },
+    {
+      "code": "ta",
+      "expected": "divide",
+      "text": "என் பதில் 3. 2 பக்கங்களும் X-ஐ நீக்கினேன்.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "divide",
+      "routed": "divide",
+      "evidence": "2 பக்கங்களும் X-ஐ நீக்கினேன்"
+    },
+    {
+      "code": "ta",
+      "expected": "reject",
+      "text": "எனக்கு 0 மற்றும் 3 இரண்டும் கிடைத்தன. 0 விடை இல்லை என்று அதை விட்டுவிட்டு 3 மட்டும் எழுதினேன்.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "reject",
+      "routed": "reject",
+      "evidence": "0 விடை இல்லை என்று அதை விட்டுவிட்டு 3 மட்டும் எழுதினேன்"
+    },
+    {
+      "code": "ta",
+      "expected": "checked",
+      "text": "நான் 3 மட்டும் போட்டுப் பார்த்தேன். இரண்டு பக்கமும் 9 வந்தது. அதனால் என் விடை 3.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "checked",
+      "routed": "checked",
+      "evidence": "நான் 3 மட்டும் போட்டுப் பார்த்தேன். இரண்டு பக்கமும் 9 வந்தது. அதனால் என் விடை 3."
+    },
+    {
+      "code": "ta",
+      "expected": "ask",
+      "text": "என் விடை 3. எப்படி வந்தது என்று நினைவில்லை.",
+      "answer": "3",
+      "model": "ask",
+      "routed": "ask",
+      "evidence": ""
+    },
+    {
+      "code": "kn",
+      "expected": "divide",
+      "text": "ನನ್ನ ಉತ್ತರ 3. ನಾನು ಎರಡೂ ಕಡೆ X ತೆಗೆದು ಹಾಕಿದೆ.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "divide",
+      "routed": "divide",
+      "evidence": "ಎರಡೂ ಕಡೆ X ತೆಗೆದು ಹಾಕಿದೆ"
+    },
+    {
+      "code": "kn",
+      "expected": "reject",
+      "text": "ನನಗೆ 0 ಮತ್ತು 3 ಎರಡೂ ಸಿಕ್ಕವು. 0 ಉತ್ತರವಲ್ಲ ಎಂದು ತೆಗೆದುಹಾಕಿ 3 ಮಾತ್ರ ಬರೆದೆ.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "reject",
+      "routed": "reject",
+      "evidence": "0 ಉತ್ತರವಲ್ಲ ಎಂದು ತೆಗೆದುಹಾಕಿ 3 ಮಾತ್ರ ಬರೆದೆ"
+    },
+    {
+      "code": "kn",
+      "expected": "checked",
+      "text": "ನಾನು 3 ಮಾತ್ರ ಹಾಕಿ ನೋಡಿದೆ. ಎರಡೂ ಕಡೆ 9 ಬಂತು. ಆದ್ದರಿಂದ ನನ್ನ ಉತ್ತರ 3.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "checked",
+      "routed": "checked",
+      "evidence": "ನಾನು 3 ಮಾತ್ರ ಹಾಕಿ ನೋಡಿದೆ. ಎರಡೂ ಕಡೆ 9 ಬಂತು. ಆದ್ದರಿಂದ ನನ್ನ ಉತ್ತರ 3."
+    },
+    {
+      "code": "kn",
+      "expected": "correct",
+      "text": "ಅಪವರ್ತಿಸಿದಾಗ x(x − 3) = 0 ಸಿಕ್ಕಿತು. ಒಂದು ಅಪವರ್ತನ ಶೂನ್ಯವಾಗಬೇಕು. ಆದ್ದರಿಂದ ಉತ್ತರಗಳು 0 ಮತ್ತು 3.",
+      "answer": "0, 3",
+      "model": "correct",
+      "routed": "correct",
+      "evidence": "ಒಂದು ಅಪವರ್ತನ ಶೂನ್ಯವಾಗಬೇಕು. ಆದ್ದರಿಂದ ಉತ್ತರಗಳು 0 ಮತ್ತು 3."
+    },
+    {
+      "code": "ml",
+      "expected": "divide",
+      "text": "എൻ്റെ ഉത്തരം 3 ആണ്. ഞാൻ ഇരുവശത്തും X ഒഴിവാക്കി.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "divide",
+      "routed": "divide",
+      "evidence": "ഇരുവശത്തും X ഒഴിവാക്കി"
+    },
+    {
+      "code": "ml",
+      "expected": "reject",
+      "text": "എനിക്ക് 0 ഉം 3 ഉം കിട്ടി. 0 ഉത്തരമല്ലെന്ന് കരുതി അത് ഒഴിവാക്കി 3 മാത്രം എഴുതി.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "reject",
+      "routed": "reject",
+      "evidence": "0 ഉത്തരമല്ലെന്ന് കരുതി അത് ഒഴിവാക്കി 3 മാത്രം എഴുതി"
+    },
+    {
+      "code": "ml",
+      "expected": "checked",
+      "text": "ഞാൻ 3 മാത്രം ഇട്ടു നോക്കി. രണ്ടുവശത്തും 9 കിട്ടി. അതുകൊണ്ട് എന്റെ ഉത്തരം 3 ആണ്.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "checked",
+      "routed": "checked",
+      "evidence": "ഞാൻ 3 മാത്രം ഇട്ടു നോക്കി. രണ്ടുവശത്തും 9 കിട്ടി."
+    },
+    {
+      "code": "ml",
+      "expected": "ask",
+      "text": "എന്റെ ഉത്തരം 3 ആണ്. എങ്ങനെ കിട്ടിയെന്ന് ഓർമ്മയില്ല.",
+      "answer": "3",
+      "model": "checked",
+      "routed": "ask",
+      "evidence": "എന്റെ ഉത്തരം 3 ആണ്. എങ്ങനെ കിട്ടിയെന്ന് ഓർമ്മയില്ല."
+    },
+    {
+      "code": "bn",
+      "expected": "divide",
+      "text": "আমার উত্তর 3। আমি 2 দিক থেকে X কেটে দিয়েছি।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "divide",
+      "routed": "divide",
+      "evidence": "আমি 2 দিক থেকে X কেটে দিয়েছি"
+    },
+    {
+      "code": "bn",
+      "expected": "reject",
+      "text": "আমি 0 আর 3 দুটোই পেয়েছি। 0 কে উত্তর বলে মানিনি, তাই শুধু 3 লিখেছি।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "reject",
+      "routed": "reject",
+      "evidence": "0 কে উত্তর বলে মানিনি, তাই শুধু 3 লিখেছি।"
+    },
+    {
+      "code": "bn",
+      "expected": "checked",
+      "text": "আমি শুধু 3 বসিয়ে দেখলাম দুই দিকেই 9 হয়। তাই আমার উত্তর 3।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "checked",
+      "routed": "checked",
+      "evidence": "আমি শুধু 3 বসিয়ে দেখলাম দুই দিকেই 9 হয়। তাই আমার উত্তর 3।"
+    },
+    {
+      "code": "bn",
+      "expected": "correct",
+      "text": "উৎপাদকে বিশ্লেষণ করে পেলাম x(x − 3) = 0। যেকোনো একটি উৎপাদক শূন্য হবে। তাই উত্তর 0 আর 3।",
+      "answer": "0, 3",
+      "model": "correct",
+      "routed": "correct",
+      "evidence": "উৎপাদকে বিশ্লেষণ করে পেলাম x(x − 3) = 0। যেকোনো একটি উৎপাদক শূন্য হবে। তাই উত্তর 0 আর 3।"
+    },
+    {
+      "code": "mr",
+      "expected": "divide",
+      "text": "माझं उत्तर 3 आहे. मी दोन्ही बाजूंनी x काढून टाकला.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "divide",
+      "routed": "divide",
+      "evidence": "मी दोन्ही बाजूंनी x काढून टाकला"
+    },
+    {
+      "code": "mr",
+      "expected": "reject",
+      "text": "मला 0 आणि 3 दोन्ही मिळाले. 0 हे उत्तर नाही असे समजून मी फक्त 3 लिहिले.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "reject",
+      "routed": "reject",
+      "evidence": "0 हे उत्तर नाही असे समजून मी फक्त 3 लिहिले"
+    },
+    {
+      "code": "mr",
+      "expected": "checked",
+      "text": "मी फक्त 3 घालून पाहिले. दोन्ही बाजूंना 9 आले. म्हणून माझे उत्तर 3 आहे.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "checked",
+      "routed": "checked",
+      "evidence": "मी फक्त 3 घालून पाहिले. दोन्ही बाजूंना 9 आले. म्हणून माझे उत्तर 3 आहे."
+    },
+    {
+      "code": "mr",
+      "expected": "ask",
+      "text": "माझे उत्तर 3 आहे. ते कसे मिळाले हे मला आठवत नाही.",
+      "answer": "3",
+      "model": "checked",
+      "routed": "ask",
+      "evidence": "माझे उत्तर 3 आहे. ते कसे मिळाले हे मला आठवत नाही."
+    },
+    {
+      "code": "gu",
+      "expected": "divide",
+      "text": "મારો જવાબ 3 છે. મેં બંને બાજુથી X કાઢી નાખ્યો.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "divide",
+      "routed": "divide",
+      "evidence": "મેં બંને બાજુથી X કાઢી નાખ્યો"
+    },
+    {
+      "code": "gu",
+      "expected": "reject",
+      "text": "મને 0 અને 3 બંને મળ્યા. 0 જવાબ નથી એવું માનીને મેં ફક્ત 3 લખ્યો.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "reject",
+      "routed": "reject",
+      "evidence": "0 જવાબ નથી એવું માનીને મેં ફક્ત 3 લખ્યો"
+    },
+    {
+      "code": "gu",
+      "expected": "checked",
+      "text": "મેં ફક્ત 3 મૂકીને જોયું. બંને બાજુ 9 મળ્યા. એટલે મારો જવાબ 3 છે.",
+      "answer": "3",
+      "extracted": "3",
+      "model": "checked",
+      "routed": "checked",
+      "evidence": "મેં ફક્ત 3 મૂકીને જોયું."
+    },
+    {
+      "code": "gu",
+      "expected": "correct",
+      "text": "અવયવ પાડતાં x(x − 3) = 0 મળ્યું. બેમાંથી એક અવયવ શૂન્ય હોવો જોઈએ. એટલે જવાબ 0 અને 3 છે.",
+      "answer": "0, 3",
+      "model": "correct",
+      "routed": "correct",
+      "evidence": "અવયવ પાડતાં x(x − 3) = 0 મળ્યું. બેમાંથી એક અવયવ શૂન્ય હોવો જોઈએ. એટલે જવાબ 0 અને 3 છે."
+    },
+    {
+      "code": "pa",
+      "expected": "divide",
+      "text": "ਮੇਰਾ ਜਵਾਬ 3 ਹੈ, ਮੈਂ ਦੋਵੇਂ ਪਾਸਿਆਂ ਤੋਂ X ਕੱਟ ਦਿੱਤਾ।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "divide",
+      "routed": "divide",
+      "evidence": "ਮੈਂ ਦੋਵੇਂ ਪਾਸਿਆਂ ਤੋਂ X ਕੱਟ ਦਿੱਤਾ"
+    },
+    {
+      "code": "pa",
+      "expected": "reject",
+      "text": "ਮੈਨੂੰ 0 ਅਤੇ 3 ਦੋਵੇਂ ਮਿਲੇ। ਮੈਂ 0 ਨੂੰ ਜਵਾਬ ਨਹੀਂ ਮੰਨਿਆ ਤੇ ਸਿਰਫ਼ 3 ਲਿਖਿਆ।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "reject",
+      "routed": "reject",
+      "evidence": "ਮੈਂ 0 ਨੂੰ ਜਵਾਬ ਨਹੀਂ ਮੰਨਿਆ ਤੇ ਸਿਰਫ਼ 3 ਲਿਖਿਆ।"
+    },
+    {
+      "code": "pa",
+      "expected": "checked",
+      "text": "ਮੈਂ ਸਿਰਫ਼ 3 ਪਾ ਕੇ ਦੇਖਿਆ। ਦੋਵੇਂ ਪਾਸੇ 9 ਆਇਆ। ਇਸ ਲਈ ਮੇਰਾ ਜਵਾਬ 3 ਹੈ।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "checked",
+      "routed": "checked",
+      "evidence": "ਮੈਂ ਸਿਰਫ਼ 3 ਪਾ ਕੇ ਦੇਖਿਆ। ਦੋਵੇਂ ਪਾਸੇ 9 ਆਇਆ। ਇਸ ਲਈ ਮੇਰਾ ਜਵਾਬ 3 ਹੈ।"
+    },
+    {
+      "code": "pa",
+      "expected": "ask",
+      "text": "ਮੇਰਾ ਜਵਾਬ 3 ਹੈ। ਮੈਨੂੰ ਯਾਦ ਨਹੀਂ ਕਿ ਇਹ ਕਿਵੇਂ ਆਇਆ।",
+      "answer": "3",
+      "model": "ask",
+      "routed": "ask",
+      "evidence": ""
+    },
+    {
+      "code": "od",
+      "expected": "divide",
+      "text": "ମୋର ଉତ୍ତର 3, ମୁଁ ଉଭୟ ପଟରୁ x କାଟିଦେଲି।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "divide",
+      "routed": "divide",
+      "evidence": "ମୁଁ ଉଭୟ ପଟରୁ x କାଟିଦେଲି।"
+    },
+    {
+      "code": "od",
+      "expected": "reject",
+      "text": "ମୋତେ 0 ଓ 3 ଦୁଇଟି ମିଳିଲା। 0 କୁ ଉତ୍ତର ବୋଲି ମାନିଲି ନାହିଁ ତେଣୁ କେବଳ 3 ଲେଖିଲି।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "reject",
+      "routed": "reject",
+      "evidence": "0 କୁ ଉତ୍ତର ବୋଲି ମାନିଲି ନାହିଁ ତେଣୁ କେବଳ 3 ଲେଖିଲି"
+    },
+    {
+      "code": "od",
+      "expected": "checked",
+      "text": "ମୁଁ କେବଳ 3 ରଖି ଦେଖିଲି। ଉଭୟ ପକ୍ଷରେ 9 ଆସିଲା। ତେଣୁ ମୋର ଉତ୍ତର 3।",
+      "answer": "3",
+      "extracted": "3",
+      "model": "checked",
+      "routed": "checked",
+      "evidence": "ମୁଁ କେବଳ 3 ରଖି ଦେଖିଲି। ଉଭୟ ପକ୍ଷରେ 9 ଆସିଲା। ତେଣୁ ମୋର ଉତ୍ତର 3।"
+    },
+    {
+      "code": "od",
+      "expected": "correct",
+      "text": "ଗୁଣନୀୟକ କଲେ x(x − 3) = 0 ହୁଏ। ଗୋଟିଏ ଗୁଣନୀୟକ ଶୂନ ହେବ। ତେଣୁ ଉତ୍ତର 0 ଓ 3।",
+      "answer": "0, 3",
+      "model": "correct",
+      "routed": "correct",
+      "evidence": "ଗୁଣନୀୟକ କଲେ x(x − 3) = 0 ହୁଏ। ଗୋଟିଏ ଗୁଣନୀୟକ ଶୂନ ହେବ। ତେଣୁ ଉତ୍ତର 0 ଓ 3।"
+    }
+  ],
+  "commands": [
+    {
+      "code": "hi",
+      "intent": "yes",
+      "text": "हाँ",
+      "heard": "हाँ।",
+      "result": "yes"
+    },
+    {
+      "code": "hi",
+      "intent": "no",
+      "text": "नहीं",
+      "heard": "नहीं।",
+      "result": "no"
+    },
+    {
+      "code": "te",
+      "intent": "yes",
+      "text": "అవును",
+      "heard": "అవును.",
+      "result": "yes"
+    },
+    {
+      "code": "ta",
+      "intent": "yes",
+      "text": "ஆம்",
+      "heard": "ஆம்.",
+      "result": "yes"
+    },
+    {
+      "code": "ta",
+      "intent": "no",
+      "text": "இல்லை",
+      "heard": "இல்லை.",
+      "result": "no"
+    },
+    {
+      "code": "kn",
+      "intent": "yes",
+      "text": "ಹೌದು",
+      "heard": "ಹೌದು.",
+      "result": "yes"
+    },
+    {
+      "code": "ml",
+      "intent": "yes",
+      "text": "അതെ",
+      "heard": "അതെ.",
+      "result": "yes"
+    },
+    {
+      "code": "ml",
+      "intent": "no",
+      "text": "ഇല്ല",
+      "heard": "ഇല്ല.",
+      "result": "no"
+    },
+    {
+      "code": "bn",
+      "intent": "yes",
+      "text": "হ্যাঁ",
+      "heard": "হ্যাঁ।",
+      "result": "yes"
+    },
+    {
+      "code": "mr",
+      "intent": "yes",
+      "text": "हो",
+      "heard": "हो.",
+      "result": "yes"
+    },
+    {
+      "code": "mr",
+      "intent": "no",
+      "text": "नाही",
+      "heard": "नाही.",
+      "result": "no"
+    },
+    {
+      "code": "gu",
+      "intent": "yes",
+      "text": "હા",
+      "heard": "હા.",
+      "result": "yes"
+    },
+    {
+      "code": "pa",
+      "intent": "yes",
+      "text": "ਹਾਂ",
+      "heard": "ਹਾਂ।",
+      "result": "yes"
+    },
+    {
+      "code": "pa",
+      "intent": "no",
+      "text": "ਨਹੀਂ",
+      "heard": "ਨਹੀਂ।",
+      "result": "no"
+    },
+    {
+      "code": "od",
+      "intent": "yes",
+      "text": "ହଁ",
+      "heard": "ହଁ।",
+      "result": "yes"
+    }
+  ]
+}
