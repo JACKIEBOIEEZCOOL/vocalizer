@@ -28,7 +28,7 @@ import {
   Question,
   useTask,
 } from './shared'
-import { confirmation, corrected, heardNumbers, spokenAnswer } from './voice'
+import { confirmation, corrected, spokenAnswer } from './voice'
 import { playPrompt, stopPrompt } from './prompts'
 import styles from './voice.module.css'
 
@@ -159,9 +159,13 @@ export function Join({ token, data }: Access) {
   async function prepare(note: Clip, text: string, id: number, correction = false) {
     change(note)
     result(undefined)
-    const numerical = spokenAnswer(text) || (correction && !heardNumbers(text).length ? answer : '')
+    const numerical = spokenAnswer(text)
     write(numerical)
     explain(text)
+    if (!numerical && (correction || repeats.current > 0)) {
+      leave('I couldn’t confirm a new answer. Check the recording or try again.')
+      return
+    }
     set('diagnose')
     ticket.current ||= newKey()
     let next: Diagnosis = { bucket: 'manual' }
@@ -206,10 +210,16 @@ export function Join({ token, data }: Access) {
         await submit(true)
         return
       }
+      // An unconfirmed correction invalidates the entire previous submission,
+      // including its audio and signed diagnosis, even when re-recording fails.
+      write('')
+      result(undefined)
       if (response === 'unclear') {
         leave('I heard “' + text + '”. I need a clear yes. Check your answer before sending.')
         return
       }
+      change(undefined)
+      explain('')
       if (++repeats.current > 2) {
         leave('Check the recording or record one more time.')
         return
@@ -234,7 +244,7 @@ export function Join({ token, data }: Access) {
       const text = await transcribe(note)
       if (valid(id)) {
         explain(text)
-        write(answer.trim() || spokenAnswer(text))
+        write(spokenAnswer(text))
         result(undefined)
       }
     } catch (e: any) {
@@ -360,6 +370,7 @@ export function Join({ token, data }: Access) {
               clip={clip}
               change={(note) => {
                 change(note)
+                if (clip) { write(''); explain('') }
                 result(undefined)
                 if (note && consent) void manual(note)
               }}
