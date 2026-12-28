@@ -136,7 +136,17 @@ export function quotedAnswer(text: string, quote: string, previous = ''): string
   if (/\b(?:tried|tested|checked|substituted|plugged in)\b|डाला|जाँचा|जांचा/iu.test(full) &&
       !/\b(?:answers?|wrote|solutions?|roots?)\b|जवाब|उत्तर|आंसर|लिखा/iu.test(full)) return ''
   const phrase = quote.replace(/[।.!]+$/u, '')
-  const parsed = /^(?:half|one half|आधा|aadha)$/iu.test(phrase) ? '0.5' : spokenAnswer(phrase)
+  let parsed = /^(?:half|one half|आधा|aadha)$/iu.test(phrase) ? '0.5' : spokenAnswer(phrase)
+  // Some exact quotes include trailing prose. Only trim it when the quote
+  // starts with the sole numeric token of a written-answer declaration.
+  // Never search arbitrary reasoning for a plausible answer.
+  if (!parsed && before.trim() && !after.trim() && /(?:\b(?:wrote|answer|kept|picked|chose|likha)\b|लिखा|जवाब|उत्तर|आंसर)/u.test(full)) {
+    const tokens = full.match(new RegExp(number, 'g')) ?? []
+    const prefix = new RegExp('^(' + number + ')\\s+').exec(normalize(phrase))
+    if (tokens.length === 1 && prefix?.[1] === tokens[0] &&
+        !/[?+*/=<>]|\b(?:not|never|no|or|plus|minus|over|times|reject\w*|discard\w*)\b|या |हटाया|मिटाया/u.test(full))
+      parsed = tokens[0]
+  }
   if (!parsed || parsed.length > 50) return ''
   const numbers = parsed.split(', ').map(Number)
   if (numbers.length > 5 || numbers.some(n => !Number.isFinite(n) || Math.abs(n) > Number.MAX_SAFE_INTEGER)) return ''

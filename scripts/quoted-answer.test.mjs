@@ -2,6 +2,15 @@ import assert from 'node:assert/strict'
 import { corrected, quotedAnswer } from '../app/class/voice.ts'
 
 const cases = [
+  ['Divide करने वाला था, फिर factor किया, पता नहीं तीन ही क्यों लिखा।', 'तीन ही क्यों लिखा।', '3'],
+  ['I wrote seven for some reason.', 'seven for some reason.', '7'],
+  ['I wrote zero and seven on the page.', 'seven on the page.', ''],
+  ['I wrote seven plus x.', 'seven plus x.', ''],
+  ['I wrote seven then erased it.', 'seven then erased it.', ''],
+  ['I tried seven for some reason.', 'seven for some reason.', ''],
+  ['No, I take my answer back.', 'KEEP', '', '9'],
+  ['No, I was only planning to simplify.', 'KEEP', '', '5'],
+  ['No, I used a graph but my answer is wrong.', 'KEEP', '', '6'],
   // Invalid, invented or partial quotes
   ['My answer is 31', '3', ''],
   ['My answer is 3.5', '3', ''],
