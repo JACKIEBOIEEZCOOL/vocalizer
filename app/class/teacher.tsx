@@ -1,7 +1,7 @@
 'use client'
 import { replyLanguages } from '../languages'
 import { Resonance } from './resonance'
-import { AnswerCounts } from './station'
+import './teacher.css'
 import { useState, useEffect } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -149,17 +149,13 @@ function Group({
   }
   return (
     <section data-group={bucket} className="panel liveGroup">
-      <div className="line spread wrap liveGroupHead">
-        <div>
-          <h2>
-            {title} <small>· {students.length}</small>
-          </h2>
-          <p>
-            {bucket === 'manual'
-              ? 'Listen or read, then choose a group or reply here.'
-              : base.find((b) => b.id === bucket)?.description || 'Group created by the teacher.'}
-          </p>
-        </div>
+      <div className="liveGroupHead">
+        <h2>{title} <small>· {students.length}</small></h2>
+        <p>
+          {bucket === 'manual'
+            ? 'Listen or read, then choose a group or reply here.'
+            : base.find((b) => b.id === bucket)?.description || 'Group created by the teacher.'}
+        </p>
       </div>
       {students.map((s) => {
         const included = selected[s.id] === s.rev
@@ -169,53 +165,52 @@ function Group({
             data-student={s.id}
             className={'liveEntry' + (included ? ' liveChosen' : '')}
           >
-            <div className="line spread wrap">
-              <div className="line wrap liveWho">
-                <label>
-                  <input
-                    disabled={locked}
-                    aria-label={'Include ' + tag(s)}
-                    type="checkbox"
-                    checked={included}
-                    onChange={() => select(s)}
-                  />
-                  <strong>{s.nickname}</strong>
-                  <small>{s.id.slice(0, 5)}</small>
-                </label>
-                <span className="liveAnswer">
-                  {s.answer === 'In recording'
-                    ? 'Voice answer'
-                    : 'x = ' + s.answer.replace(/^x\s*=\s*/i, '')}
-                </span>
-                <small className={s.result === 'yes' ? 'liveDone' : s.result ? 'danger' : ''}>
-                  {s.instant === 1 ? 'Instant reply · ' : ''}
-                  {state(s)}
-                  {s.retry ? ' · ' + s.retry : ''}
-                </small>
-              </div>
-              {!s.reply ? (
-                <select
-                  aria-label={'Move ' + tag(s)}
+            <div className="line wrap liveWho">
+              <label>
+                <input
                   disabled={locked}
-                  value={bucket}
-                  onChange={(e) => move(s, e.target.value)}
-                >
-                  {buckets.map((b) => (
-                    <option key={b} value={b}>
-                      {titleOf(b)}
-                    </option>
-                  ))}
-                  <option value="new">None of these · New group</option>
-                </select>
-              ) : (
-                <button className="textBtn" disabled={locked} onClick={() => select(s)}>
-                  <MessageCircleReply />
-                  {included ? 'Remove from reply' : 'Reply again'}
-                </button>
-              )}
+                  aria-label={'Include ' + tag(s)}
+                  type="checkbox"
+                  checked={included}
+                  onChange={() => select(s)}
+                />
+                <strong>{s.nickname}</strong>
+                <small>{s.id.slice(0, 5)}</small>
+              </label>
+              <span className="liveAnswer">
+                {s.answer === 'In recording'
+                  ? 'Voice answer'
+                  : 'x = ' + s.answer.replace(/^x\s*=\s*/i, '')}
+              </span>
+              <small className={s.result === 'yes' ? 'liveDone' : s.result ? 'danger' : ''}>
+                {s.instant === 1 ? 'Instant reply · ' : ''}
+                {state(s)}
+                {s.retry ? ' · ' + s.retry : ''}
+              </small>
             </div>
             <Evidence s={s} />
             {s.recorded === 1 && <Listen token={token} teacher id={s.id} />}
+            {!s.reply ? (
+              <select
+                className="groupAction"
+                aria-label={'Move ' + tag(s)}
+                disabled={locked}
+                value={bucket}
+                onChange={(e) => move(s, e.target.value)}
+              >
+                {buckets.map((b) => (
+                  <option key={b} value={b}>
+                    {titleOf(b)}
+                  </option>
+                ))}
+                <option value="new">None of these · New group</option>
+              </select>
+            ) : (
+              <button className="textBtn groupAction" disabled={locked} onClick={() => select(s)}>
+                <MessageCircleReply />
+                {included ? 'Remove from reply' : 'Reply again'}
+              </button>
+            )}
             {s.reply && (
               <details>
                 <summary>Previous feedback · {s.lang}</summary>
@@ -236,7 +231,7 @@ function Group({
       )}
       {(chosen.length > 0 || !!clip || !!body || recording) && (
         <div className="liveComposer liveForm">
-          <div className="line spread wrap">
+          <div className="line spread wrap replyHead">
             <div>
               <h3>Reply to {chosen.length}</h3>
               <p>{chosen.map(tag).join(', ') || 'Select a learner above.'}</p>
@@ -372,6 +367,22 @@ function Group({
     </section>
   )
 }
+function AnswerCounts({ items }: { items: Entry[] }) {
+  const counts = [
+    [items.length, items.length === 1 ? 'answer' : 'answers'],
+    [items.filter((s) => !s.reply).length, 'to review'],
+    [items.filter((s) => s.reply && !s.retry).length, 'awaiting retry'],
+    [items.filter((s) => s.result && s.result !== 'yes').length, 'need help'],
+  ] as const
+  return (
+    <div className="liveCounts" aria-live="polite" aria-atomic="true">
+      {counts.map(([count, label]) => (
+        <span key={label}><b key={count}>{count}</b> {label}</span>
+      ))}
+    </div>
+  )
+}
+
 function Waiting() {
   return (
     <div className="panel liveWait">
@@ -388,11 +399,15 @@ export function Teacher({ token, data, refresh }: Access) {
     { busy, err, run } = useTask()
   const items = data.items,
     invite = href('join', data.invite)
-  const groups = Array.from(new Set(items.map((s) => s.bucket))),
-    buckets = Array.from(new Set(['manual', ...base.map((b) => b.id), ...groups]))
-  const todo = items.filter((s) => !s.reply).length,
-    help = items.filter((s) => s.result && s.result !== 'yes').length
+  const groups = new Map<string, Entry[]>()
+  for (const item of items) {
+    const group = groups.get(item.bucket)
+    if (group) group.push(item)
+    else groups.set(item.bucket, [item])
+  }
+  const buckets = Array.from(new Set(['manual', ...base.map((b) => b.id), ...groups.keys()]))
   useEffect(() => {
+    if (!notice) return
     const t = setTimeout(() => notify(''), 6000)
     return () => clearTimeout(t)
   }, [notice])
@@ -405,10 +420,7 @@ export function Teacher({ token, data, refresh }: Access) {
             Find all real solutions to <strong>x² = 3x</strong>
           </p>
         </div>
-        <div className="line wrap">
-          <span className="liveSync">Auto-refresh on</span>
-          <CopyLink label="Copy private teacher link" url={href('teach', token)} />
-        </div>
+        <span className="liveSync">Auto-refresh on</span>
       </div>
       <div className="liveDesk">
         <aside className="liveRail">
@@ -428,65 +440,55 @@ export function Teacher({ token, data, refresh }: Access) {
               <ArrowUpRight size={16} />
             </a>
           </div>
-          <div className="liveSecurity">
-            <h3 className="line">
-              <LockKeyhole />
-              Save your teacher link
-            </h3>
-            <p>Anyone with it can manage this class. Share only the student link.</p>
-            <small>Links expire {dateLabel(data.expires)}.</small>
-            <button
-              className="textBtn danger"
-              disabled={busy}
-              onClick={() => {
-                if (
-                  confirm(
-                    'Delete this class, all its submissions and feedback permanently? Saved library copies on this device stay.',
-                  )
-                )
-                  run(async () => {
-                    await api('delete', token)
-                    location.replace('#removed')
-                  })
-              }}
-            >
-              <Trash2 />
-              Delete class
-            </button>
-            {err && (
-              <p className="error" role="alert">
-                {err}
-              </p>
-            )}
-          </div>
         </aside>
         <div className="liveInbox">
-          <AnswerCounts
-            total={items.length}
-            pending={todo}
-            waiting={items.filter((s) => s.reply && !s.retry).length}
-            help={help}
-          />
-          {notice && (
-            <div className="notice line" role="status">
-              <CheckCircle2 />
-              {notice}
-            </div>
-          )}
+          <AnswerCounts items={items} />
+          <div className="notice line" role="status">
+            {notice && <CheckCircle2 aria-hidden="true" />}
+            {notice}
+          </div>
           {!items.length ? (
             <Waiting />
           ) : (
             <p>Check each explanation. Tick the students who should hear the same reply.</p>
           )}
           <Prepared token={token} data={data} refresh={refresh} />
-          {groups.map((bucket) => (
-            <Group
-              key={bucket}
-              {...{ token, refresh, bucket, buckets, notify }}
-              students={items.filter((s) => s.bucket === bucket)}
-            />
+          {Array.from(groups, ([bucket, students]) => (
+            <Group key={bucket} {...{ token, refresh, bucket, buckets, students, notify }} />
           ))}
         </div>
+        <aside className="liveSecurity">
+          <h3 className="line">
+            <LockKeyhole />
+            Save your teacher link
+          </h3>
+          <p>Anyone with it can manage this class. Share only the student link.</p>
+          <CopyLink label="Copy private teacher link" url={href('teach', token)} />
+          <small>Links expire {dateLabel(data.expires)}.</small>
+          <button
+            className="textBtn danger"
+            disabled={busy}
+            onClick={() => {
+              if (
+                confirm(
+                  'Delete this class, all its submissions and feedback permanently? Saved library copies on this device stay.',
+                )
+              )
+                run(async () => {
+                  await api('delete', token)
+                  location.replace('#removed')
+                })
+            }}
+          >
+            <Trash2 />
+            Delete class
+          </button>
+          {err && (
+            <p className="error" role="alert">
+              {err}
+            </p>
+          )}
+        </aside>
       </div>
     </>
   )

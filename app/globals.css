@@ -2119,8 +2119,7 @@ button:not(:disabled):active {
 .liveBar {
   min-height: 64px;
 }
-.liveBar span,
-.liveSync {
+.liveBar span {
   color: var(--pine);
   font-size: 0.93rem;
   font-weight: 680;
@@ -2270,212 +2269,11 @@ button:not(:disabled):active {
   padding: 18px 0;
 }
 
-.liveHead {
-  margin-bottom: 20px;
-}
-.liveHead p {
-  margin-top: 6px;
-  font-size: 1.04rem;
-}
-.liveSync:before {
-  content: '';
-  display: inline-block;
-  background: #198459;
-  border-radius: 50%;
-  width: 8px;
-  height: 8px;
-  margin-right: 8px;
-}
-.liveDesk {
-  display: grid;
-  grid-template-columns: 268px minmax(0, 1fr);
-  align-items: start;
-  gap: 34px;
-}
-.liveRail {
-  position: sticky;
-  top: 16px;
-}
-.liveRail .panel {
-  padding: 0 12px;
-  text-align: center;
-  display: grid;
-  justify-items: center;
-  border: 0;
-  gap: 2px;
-}
-.liveRail .panel > svg {
-  display: block;
-  width: 100%;
-  max-width: 225px;
-  height: auto;
-}
-.liveRail .panel button,
-.liveRail a {
-  width: 100%;
-  justify-content: center;
-  padding: 0;
-}
-.liveRail a {
-  padding-top: 14px;
-}
-.liveSecurity {
-  margin-top: 12px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: start;
-  font-size: 0.93rem;
-}
-.liveSecurity .textBtn {
-  padding-left: 0;
-}
-.liveSecurity h3 {
-  font-size: 1rem;
-}
-.liveInbox {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-.liveCounts {
-  gap: 10px 22px;
-  color: var(--muted);
-  font-size: 0.95rem;
-  background: transparent;
-  border-radius: 0;
-  padding: 13px 0;
-  border-block: 1px solid var(--line);
-  font-variant-numeric: tabular-nums;
-}
-.liveCounts strong {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  font-size: 1.02rem;
-}
-.liveCounts svg {
-  width: 21px;
-  height: 21px;
-}
-.liveWait {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-height: 340px;
-  gap: 10px;
-  padding: 24px;
-}
-.liveWait p {
-  max-width: 390px;
-}
-.liveWait h2 {
-  font-size: 1.55rem;
-}
-.liveGroup {
-  overflow: hidden;
-}
-.liveGroupHead,
-.liveEntry,
-.liveComposer {
-  padding: 20px 24px;
-}
-.liveGroupHead p {
-  margin-top: 3px;
-  font-size: 0.93rem;
-}
-.liveEntry,
-.liveComposer {
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-.liveChosen {
-  background: #f7f7f1;
-  box-shadow: none;
-}
 .liveText {
   font-size: 1.04rem;
   white-space: pre-line;
   color: var(--ink);
   line-height: 1.65;
-}
-.liveEntry .liveText {
-  margin-left: 30px;
-}
-.liveWho label {
-  display: inline-flex;
-  min-height: var(--action-height);
-  cursor: pointer;
-  align-items: center;
-  gap: 8px;
-}
-.liveWho input {
-  width: 20px;
-  height: 20px;
-  margin: 0 3px 0 0;
-  accent-color: var(--pine);
-}
-.liveWho strong {
-  font-size: 1rem;
-}
-.liveWho small {
-  font-variant-numeric: tabular-nums;
-  color: #55556b;
-}
-.liveWho .liveDone {
-  color: var(--pine);
-  font-weight: 700;
-}
-.liveWho .danger,
-.liveCounts .danger {
-  color: #913829;
-  font-weight: 690;
-}
-.liveHead p strong,
-.liveAnswer {
-  color: var(--ink);
-  font:
-    italic 500 1.25rem/1.25 'Cambria Math',
-    Cambria,
-    Georgia,
-    serif;
-}
-.liveComposer {
-  background: #f7f9f8;
-  gap: 15px;
-}
-.liveComposer .liveForm {
-  gap: 6px;
-}
-.liveComposer .line:empty {
-  display: none;
-}
-@media (max-width: 860px) {
-  .liveDesk {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .liveRail {
-    position: static;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-  }
-
-  .liveRail .panel > svg {
-    max-width: 168px;
-  }
-  .liveCounts {
-    gap: 8px 16px;
-  }
-  .liveSecurity {
-    padding: 12px 0;
-  }
 }
 @media (max-width: 580px) {
   .liveRoot {
@@ -2498,66 +2296,17 @@ button:not(:disabled):active {
     gap: 14px;
   }
 
-  .livePad,
-  .liveGroupHead,
-  .liveEntry,
-  .liveComposer {
+  .livePad {
     padding: 17px;
   }
   .liveForm {
     gap: 15px;
   }
-  .liveRail {
-    display: block;
-  }
-  .liveSecurity {
-    margin-top: 4px;
-    padding-bottom: 0;
-  }
-  .liveHead .line {
-    justify-content: space-between;
-    width: 100%;
-  }
-  .liveHead .outline {
-    font-size: 0.82rem;
-    padding: 8px 10px;
-  }
-  .liveSync {
-    font-size: 0.8rem;
-  }
-  .liveEntry .liveText {
-    margin-left: 0;
-  }
   .liveRoot .line {
     gap: 8px;
   }
-  .liveDesk {
-    gap: 12px;
-  }
-  .liveWho {
-    max-width: 100%;
-  }
-  .liveWho label {
-    max-width: 100%;
-  }
-  .liveWho input {
-    flex: none;
-  }
-  .liveGroup select {
-    width: 100%;
-    font-size: 1rem;
-  }
 }
 
-.livePrepare {
-  padding: 11px 20px;
-}
-.livePrepare[open] {
-  padding-bottom: 20px;
-}
-.livePrepare .liveForm {
-  gap: 12px;
-}
 
 /* Shared controls across the classroom and the sample desk */
 .panel,
@@ -2781,127 +2530,6 @@ label:has(> input[type='checkbox']) {
   height: 24px;
   width: 24px;
 }
-.liveRoot .liveWait {
-  padding: 32px 10px;
-  border: 0;
-  min-height: 220px;
-}
-.liveWait > svg {
-  display: none;
-}
-
-.liveHead p strong {
-  font-size: 1.42rem;
-  white-space: nowrap;
-}
-
-.liveRail .panel button.primary {
-  background: white;
-  color: var(--pine);
-  border: 1px solid var(--control-line);
-}
-.liveRail .liveSecurity {
-  border-top: 1px solid var(--line);
-  padding: 18px 8px;
-}
-.liveRoot .liveSecurity .danger {
-  font-weight: 600;
-}
-.liveHead h1 {
-  font-size: clamp(1.65rem, 3vw, 2.05rem);
-}
-.liveRoot:has(.liveDesk) {
-  padding-top: 26px;
-}
-
-.liveInbox > .livePrepare {
-  border: 0;
-  border-block: 1px solid var(--line);
-  border-radius: 0;
-  padding: 0 0 2px;
-}
-.livePrepare summary {
-  font-size: 1rem;
-}
-.liveInbox .livePrepare[open] {
-  padding-bottom: 18px;
-}
-.liveGroupHead,
-.liveEntry,
-.liveComposer {
-  padding: 14px 18px;
-}
-.liveGroupHead {
-  background: #eeefe9;
-}
-.liveGroupHead h2 {
-  font-size: 1.26rem;
-  letter-spacing: -0.02em;
-}
-.liveEntry {
-  gap: 8px;
-}
-.liveChosen {
-  background: #fff8df;
-}
-.liveEntry .track {
-  margin-left: 30px;
-}
-.liveEntry .track .voice {
-  padding-block: 5px;
-}
-.liveEntry .liveText {
-  font-size: 1.065rem;
-}
-.liveAnswer {
-  padding: 0 2px;
-  background: none;
-}
-.liveEntry .liveWho {
-  gap: 12px;
-}
-.liveWho .danger,
-.liveWho .liveDone {
-  font-weight: 710;
-}
-.liveRoot .liveComposer {
-  gap: 12px;
-  background: white;
-}
-.liveComposer .recorder .outline:not(.stop):has(.lucide-mic),
-.livePrepare .recorder .outline:not(.stop):has(.lucide-mic) {
-  background: var(--pine);
-  border-color: var(--pine);
-  color: white;
-}
-
-.liveComposer fieldset > .line {
-  gap: 4px 16px;
-}
-.liveComposer .textBtn {
-  padding-inline: 2px;
-}
-.liveComposer .textBtn:not(.danger),
-.liveComposer .liveForm button.textBtn {
-  font-weight: 620;
-}
-.liveComposer .line > .textBtn:disabled {
-  color: var(--muted);
-  background: transparent;
-}
-.liveRoot .liveComposer .line > .primary[disabled] {
-  color: #575a54;
-  background: #e8e9e3;
-}
-.liveRoot .liveEntry [type='checkbox'] {
-  inline-size: 22px;
-  block-size: 22px;
-  margin: 0;
-}
-.liveGroupHead h2 small {
-  color: var(--muted);
-}
-
 .liveBanner + .titleLine {
   margin-top: 12px;
 }
@@ -2921,7 +2549,6 @@ dialog {
   border-radius: 12px;
 }
 @media (hover: hover) {
-  .liveRail .panel button.primary:hover,
   .outline:not(:disabled, .stop):hover {
     background: var(--soft);
     color: var(--pine);
@@ -2930,27 +2557,6 @@ dialog {
     background: #80151b;
   }
 
-}
-@media (max-width: 860px) {
-  .liveDesk {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .liveRail {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-  .liveRail .liveSecurity {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .liveHead {
-    margin-bottom: 12px;
-  }
-  .liveRoot:has(.liveDesk) {
-    padding-top: 18px;
-  }
 }
 @media (max-width: 580px) {
   .liveBar {
@@ -2986,104 +2592,6 @@ dialog {
   .liveReturn .livePrivate .outline {
     width: 100%;
   }
-  .liveRail .panel {
-    display: grid;
-    grid-template-columns: 42% minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    text-align: left;
-    align-items: center;
-    justify-items: start;
-    padding: 0 0 8px;
-    gap: 0 6px;
-  }
-  .liveRail .panel > svg {
-    grid-column: 1;
-    grid-row: 1/4;
-    max-width: 180px;
-  }
-  .liveRail .panel h2 {
-    font-size: 1.08rem;
-  }
-  .liveRail .panel button.primary,
-  .liveRail .panel a {
-    font-size: 0.94rem;
-    padding: 7px 4px;
-    gap: 6px;
-  }
-  .liveRail .liveSecurity {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'title delete' 'body body' 'date date';
-    gap: 0 6px;
-  }
-  .liveRail .liveSecurity h3 {
-    grid-area: title;
-    align-self: center;
-    gap: 6px;
-    font-size: 0.95rem;
-  }
-  .liveRail .liveSecurity .danger {
-    grid-area: delete;
-    align-self: center;
-    font-size: 0.875rem;
-    padding: 0;
-  }
-  .liveRail .liveSecurity p {
-    grid-area: body;
-  }
-  .liveRail .liveSecurity small {
-    grid-area: date;
-  }
-  .liveRail .liveSecurity h3 svg,
-  .liveRail .liveSecurity button svg {
-    width: 16px;
-  }
-  .liveRoot .liveHead .outline {
-    font-size: 0.9rem;
-  }
-  .liveHead .liveSync {
-    font-size: 0.85rem;
-  }
-  .liveCounts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px 12px;
-    padding: 12px 0;
-  }
-  .liveInbox {
-    gap: 12px;
-  }
-  .liveGroupHead,
-  .liveEntry,
-  .liveComposer {
-    padding: 12px 14px;
-  }
-  .liveEntry .track,
-  .liveEntry .liveText {
-    margin: 0;
-  }
-  .liveRoot .liveEntry .liveWho {
-    gap: 6px 12px;
-  }
-  .liveEntry .liveWho strong {
-    font-size: 1.08rem;
-  }
-  .liveEntry .track .voice {
-    padding-block: 8px;
-  }
-  .liveEntry .liveText {
-    margin: 6px 0;
-    line-height: 1.58;
-  }
-  .liveEntry .liveWho small {
-    font-size: 0.9rem;
-  }
-  .liveRoot .liveGroup .liveEntry select {
-    font-size: 0.98rem;
-  }
-  .liveComposer .liveForm > div.line {
-    justify-content: space-between;
-  }
   .track .voice {
     grid-template-columns: 46px minmax(0, 1fr) auto;
     gap: 0 12px;
@@ -3115,21 +2623,6 @@ dialog {
   .toolbar .switchRole {
     margin-left: 0;
   }
-  .liveRoot .liveRail .panel {
-    grid-template-columns: 39% minmax(0, 1fr);
-  }
-  .liveRoot .liveRail .liveSecurity {
-    grid-template-areas: 'title title' 'body body' 'date date' 'delete delete';
-  }
-  .liveRail .liveSecurity .danger {
-    justify-self: start;
-  }
-  .liveRoot .liveCounts {
-    font-size: 0.88rem;
-  }
-  .liveRoot .liveHead .line {
-    align-items: flex-start;
-  }
   .liveBanner {
     justify-content: center;
     flex-direction: column;
@@ -3153,19 +2646,6 @@ dialog {
 }
 .liveRoot .liveNarrow { max-width: 554px; }
 .liveRoot .liveQuestion { gap: 8px; }
-.liveRoot .liveWait { min-height: 365px; }
-.coil-waiting { width: min(100%, 310px); height: 120px; margin-bottom: 14px; }
-.liveRoot .liveWait h2 { font-size: clamp(1.5rem, 2.8vw, 2.15rem); line-height: 1.12; }
-.liveHead h1 { font-size: clamp(1.9rem, 3.35vw, 2.7rem); letter-spacing: 0; }
-.liveGroup { border-radius: 8px; }
-.liveGroup .liveGroupHead h2 { font-size: 1.35rem; letter-spacing: .004em; }
-.liveRail .panel, .liveRail .liveSecurity { background: transparent; }
-.liveRoot .liveRail { padding: 16px; }
-.liveRoot .liveRail .panel { gap: 8px; }
-.liveRail .panel > svg { margin-bottom: 6px; }
-.liveRail .panel button.primary { color: white; background: var(--pine); border-color: var(--pine); }
-.liveRoot .liveRail .liveSecurity { padding-bottom: 0; }
-.liveRail .panel a { padding-top: 0; }
 @media (max-width: 580px) {
   .liveBar { min-height: 56px; }
   .liveReturn .liveEquation,
@@ -3173,14 +2653,10 @@ dialog {
     margin-inline: -4vw;
     padding-block: 16px;
   }
-  .liveRoot .liveRail { padding: 12px; }
-  .liveRoot .liveWait { min-height: 240px; padding: 14px 0; }
-  .coil-waiting { height: 80px; margin: 0; }
   .liveRoot .liveQuestion[data-phase='edit'] .liveEquation { padding: 9px 0; }
-  .liveRoot .liveGroupHead h2 { font-size: 1.22rem; }
 }
 @media (hover: hover) {
-  .primary:not(:disabled):hover, .liveRail .panel button.primary:hover,
+  .primary:not(:disabled):hover,
   .liveComposer .outline:not(.stop):has(.lucide-mic):hover,
   .livePrepare .outline:not(.stop):has(.lucide-mic):hover {
     background: var(--accent);

@@ -371,6 +371,17 @@ def test(browser):
         capture(t,'group')
         axe(t,'group')
         passed('desktop automatically receives both explanations')
+        laptop = t.viewport_size
+        t.set_viewport_size({'width':390, 'height':844})
+        t.evaluate('window.scrollTo(0,0)')
+        capture(t,'teacher-phone')
+        first_quote = group.locator('.liveText').first
+        expect(first_quote).to_be_in_viewport(ratio=1)
+        private = t.get_by_role('button', name='Copy private teacher link')
+        assert private.bounding_box()['y'] > first_quote.bounding_box()['y']
+        axe(t,'teacher-phone')
+        t.set_viewport_size(laptop)
+        passed('first explanation visible before scrolling on a 390px phone')
         t.reload(wait_until='domcontentloaded')
         expect(group.locator('article[data-student]')).to_have_count(2)
         a.reload(wait_until='domcontentloaded')

@@ -116,26 +116,6 @@
 .liveRoot .liveEquation strong, .liveRoot .liveEquation p { color: inherit; }
 .liveRoot .liveEquation p { font-size: 1.04rem; }
 body:has(.station) { background: var(--bg); }
-.liveRoot .liveGroupHead h2 small { margin-left: 5px; }
-.liveRoot .liveWho .liveDone { color: var(--ok); }
-.liveRoot .liveRail { background: #eaeae3; border: none; border-radius: 12px; }
-.liveRoot .liveCounts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  padding: 14px 18px;
-  background: var(--console);
-  color: white;
-  border-radius: 8px;
-  align-items: center;
-  font-variant-numeric: tabular-nums;
-}
-.liveCounts strong { display: flex; align-items: center; gap: 8px; color: inherit; }
-.liveCounts b { color: var(--readout); display: inline-block; margin-right: 3px; }
-.liveCounts .danger, .liveCounts .danger b { color: #ff9c81; }
-.liveGroup .liveGroupHead { background: #eeefe9; }
-.liveGroup .liveChosen { box-shadow: inset 4px 0 var(--signal); }
-.liveEntry { transition: background-color 140ms ease-out,box-shadow 140ms ease-out; }
 @keyframes appear {
   from { opacity: .35; transform: translateY(5px); }
 }
@@ -168,6 +148,4 @@ body:has(.station) { background: var(--bg); }
   .liveRoot .stationDesk > small { font-size: .82rem; text-wrap: balance; }
   .classSequence { grid-template-columns: 1fr; gap: 18px; margin-top: 14px; }
   .classSequence li { gap: 15px; }
-  .liveRoot .liveCounts { padding: 12px; gap: 6px 14px; }
-  .liveCounts strong { width: 100%; }
 }
