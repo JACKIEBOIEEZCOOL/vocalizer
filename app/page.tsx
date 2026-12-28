@@ -1,1 +1,1 @@
-export {default} from './class/page'
+export { default } from './home'

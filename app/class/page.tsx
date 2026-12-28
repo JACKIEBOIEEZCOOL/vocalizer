@@ -1,4 +1,5 @@
 'use client'
+import { Brand } from '../home'
 import { EditableName } from './editable-name'
 import { Resonance } from './resonance'
 import { useEffect, useState, useRef } from 'react'
@@ -100,9 +101,8 @@ export default function LiveClass() {
     <>
       <header>
         <div className="shell line spread liveBar">
-          <div className="brand">
-            <img width="36" height="36" alt="" src="/favicon.svg" />
-            Phir Se
+          <div className="line">
+            <Brand />
             {!hash && <span className="studioRole">Teacher workspace</span>}
           </div>
           {!hash ? (

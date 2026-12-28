@@ -1,4 +1,5 @@
 'use client'
+import { turnEnd } from './class/turn-end'
 import { useRef, useState, useEffect } from 'react'
 import { Mic, Pause, Play, Square, Trash2, RotateCcw } from 'lucide-react'
 
@@ -215,9 +216,7 @@ async function makeWav(blob: Blob, max: number): Promise<Clip> {
     await ctx.close()
   }
 }
-// An energy gate, not a speech recognizer. Wait for sustained sound followed by
-// 2.2 quiet seconds. With a noisy or unsupported mic, the manual stop and time
-// limit still work. The analyser never routes a microphone to the speakers.
+// Analyse locally. Never route microphone input to the speakers.
 function stopAfterPause(
   stream: MediaStream,
   stop: () => void,
@@ -238,29 +237,17 @@ function stopAfterPause(
     ctx.createMediaStreamSource(stream).connect(analyser)
     const samples = new Float32Array(analyser.fftSize)
     if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
-    let loud = 0,
-      quiet = 0,
-      peak = 0
-    timer = window.setInterval(
-      () => {
-        if (ctx.state !== 'running') return
-        analyser.getFloatTimeDomainData(samples)
-        let energy = 0
-        for (const s of samples) energy += s * s
-        const rms = Math.sqrt(energy / samples.length)
-        // Share only the current amplitude with this question's visual meter.
-        meter?.dispatchEvent(new CustomEvent('level', { detail: rms }))
-        peak = Math.max(peak, rms)
-        if (loud < (shortTurn ? 2 : 3)) {
-          loud = rms > 0.012 ? loud + 1 : Math.max(0, loud - 1)
-          return
-        }
-        const threshold = Math.min(0.012, Math.max(0.004, peak * 0.07))
-        quiet = rms < threshold ? quiet + 1 : 0
-        if (quiet >= (shortTurn ? 44 : 22)) stop()
-      },
-      shortTurn ? 50 : 100,
-    )
+    const gate = turnEnd(shortTurn)
+    timer = window.setInterval(() => {
+      if (ctx.state !== 'running') return
+      analyser.getFloatTimeDomainData(samples)
+      let energy = 0
+      for (const s of samples) energy += s * s
+      const rms = Math.sqrt(energy / samples.length)
+      // Share only the current amplitude with this question's visual meter.
+      meter?.dispatchEvent(new CustomEvent('level', { detail: rms }))
+      if (gate.update(rms)) stop()
+    }, gate.sampleMs)
     return release
   } catch {
     release()
@@ -275,6 +262,7 @@ export function Recorder({
   autoStop = false,
   shortTurn = false,
   startId = 0,
+  onCancel,
   onError,
 }: {
   clip?: Clip
@@ -284,6 +272,7 @@ export function Recorder({
   autoStop?: boolean
   shortTurn?: boolean
   startId?: number
+  onCancel?: () => void
   onError?: () => void
 }) {
   const max = student ? 20 : 30
@@ -339,6 +328,7 @@ export function Recorder({
       gen.current++
       set('')
       lock(false)
+      onCancel?.()
       return
     }
     if (state) return

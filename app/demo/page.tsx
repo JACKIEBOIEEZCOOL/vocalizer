@@ -1,7 +1,6 @@
 'use client'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import {
-  Keyboard,
   LibraryBig,
   Check,
   CheckCheck,
@@ -26,11 +25,11 @@ import {
   CheckCircle2,
   Layers3,
 } from 'lucide-react'
-import '../studio.css'
+import { Brand } from '../home'
 import { VoiceLanguage, preferredLanguage } from '../class/voice-language'
 import { replyLanguages as langOptions } from '../languages'
 import { EditableName } from '../class/editable-name'
-import { Picks, SpokenStep } from '../class/speech'
+import { InputModes, Picks, SpokenStep } from '../class/speech'
 import { Resonance } from '../class/resonance'
 import { heardNumbers } from '../class/voice'
 import { Voice, Recorder, shelf, type Saved, type Clip } from '../audio'
@@ -1062,10 +1061,7 @@ export default function Classroom() {
 
       <header>
         <div className="shell topbar">
-          <div className="brand">
-            <img width="38" height="38" alt="" src="/favicon.svg" />
-            Phir Se
-          </div>
+          <Brand />
           <nav className="navline" aria-label="Teacher workspace">
             {modes.map((m, j) => (
               <button
@@ -1324,7 +1320,8 @@ export default function Classroom() {
             ) : (
               <section className="panel desk practice">
                 <h2>Explain your answer</h2>
-                <VoiceLanguage disabled={paused || locked} />
+                <InputModes typing={typing} disabled={paused || locked} switchTo={showFields} />
+                {!typing && <VoiceLanguage disabled={paused || locked} />}
                 <EditableName
                   label="Nickname"
                   placeholder="Guest"
@@ -1333,7 +1330,7 @@ export default function Classroom() {
                   onChange={naming}
                   disabled={paused}
                 />
-                {!working && (
+                {!working && (!typing || audio) && (
                   <div className="practiceMic" data-ready={!audio && !locked && !typing}>
                     {!audio && !locked && !typing && <Resonance mode="ready" />}
                     <Recorder
@@ -1364,7 +1361,7 @@ export default function Classroom() {
                       id="explanation"
                       rows={3}
                       maxLength={480}
-                      placeholder="Write your steps, or record them below."
+                      placeholder="Write your steps here."
                       value={text}
                       disabled={!!working}
                       onChange={(e) => describe(e.target.value)}
@@ -1381,7 +1378,7 @@ export default function Classroom() {
                         )}
                       </>
                     )}
-                    <button
+                    {text && <button
                       className="textBtn"
                       disabled={paused}
                       onClick={() => {
@@ -1389,8 +1386,8 @@ export default function Classroom() {
                         requestAnimationFrame(() => document.querySelector<HTMLInputElement>('#answer')?.focus())
                       }}
                     >
-                      {text ? <><PencilLine />Edit</> : <><Keyboard />Type instead</>}
-                    </button>
+                      <PencilLine />Edit
+                    </button>}
                   </div>
                 )}
                 <label className="consent">

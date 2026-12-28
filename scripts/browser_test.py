@@ -180,7 +180,7 @@ def open_page(browser, kind, transcripts):
             route.fulfill(status=200,json={'text':spoken,'answer': [ '3', '', '7', '0, 7'][min(len(transcripts)-1,3)]})
     if kind=='denied':
         page.add_init_script('''navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Permission denied','NotAllowedError')}''')
-    elif kind in ('voice','unclear'):
+    elif kind in ('voice','unclear','text'):
         # End each simulated utterance with silence so the app can stop recording unaided.
         page.add_init_script('''(() => {
             window.testTracks = []
@@ -345,11 +345,22 @@ def test(browser):
         capture(a,'phone-wait')
         axe(a,'wait')
         passed('one start tap, simulated mic and silence, real WAV, mocked transcript + haan, real answer 3 submission')
+        b.get_by_role('link',name='Phir Se home').click()
+        button(b,'Back to class').wait_for()
+        assert b.url == ROOT+'/'
+        button(b,'Back to class').click()
         button(b,'Type instead').click()
         button(b,re.compile('Edit nickname')).click()
         b.get_by_label('Nickname',exact=True).fill(nickname)
         b.get_by_label('Your answer',exact=True).fill('3')
         b.locator('textarea').first.fill(WRITTEN)
+        button(b,'Voice').click()
+        button(b,'Start voice').wait_for()
+        assert b.evaluate('window.testTracks.length === 0'), 'switching modes must not open the mic'
+        button(b,'Type instead').click()
+        expect(b.get_by_label('Your answer',exact=True)).to_have_value('3')
+        expect(b.locator('textarea').first).to_have_value(WRITTEN)
+        passed('logo goes home, Back to class restores invitation, mode switches preserve the draft')
         capture(b,'phone-type')
         kb,second=submit(b)
         assert not second.get('audio') and second.get('explanation')==WRITTEN
@@ -452,6 +463,10 @@ def test(browser):
         see(b,PERSONAL)
         button(b,'Type instead').click()
         b.get_by_label('New answer',exact=True).fill('0, 7')
+        button(b,'Voice').click()
+        expect(b.locator('[data-spoken-value]')).to_have_text('0, 7')
+        button(b,'Type instead').click()
+        expect(b.get_by_label('New answer',exact=True)).to_have_value('0, 7')
         retry(b)
         see(b,'Correct on retry')
         a.reload(wait_until='domcontentloaded')

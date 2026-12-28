@@ -22,7 +22,7 @@ export type Phase =
 
 export const micError = 'Microphone unavailable. Type your steps or try recording again.'
 
-export async function transcribe(clip: Clip, turn: 'confirm' | 'explain' | 'retry' | 'followup' = 'explain', previous = '') {
+export async function transcribe(clip: Clip, turn: 'confirm' | 'explain' | 'retry' | 'followup' = 'explain', previous = '', signal?: AbortSignal) {
   const res = await fetch('/api/sarvam', {
     method: 'POST',
     headers: {
@@ -33,13 +33,32 @@ export async function transcribe(clip: Clip, turn: 'confirm' | 'explain' | 'retr
       ...(turn === 'confirm' && previous ? { 'X-PhirSe-Previous': previous } : {}),
     },
     body: clip.blob,
-    signal: AbortSignal.timeout(35000),
+    signal: signal && AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(35000)]) : AbortSignal.timeout(35000),
   })
   const result = (await res.json()) as { text?: string; answer?: string; error?: string }
   if (!res.ok || typeof result.text !== 'string' || !result.text.trim())
     throw new Error(result.error || 'Couldn’t hear that. Try recording again.')
   if (result.text.length > 480) throw new Error('Try a shorter recording or edit your steps.')
   return { text: result.text.trim(), answer: typeof result.answer === 'string' ? result.answer : '' }
+}
+
+export function InputModes({ typing, switchTo, disabled = false }: {
+  typing: boolean
+  switchTo: (typing: boolean) => void
+  disabled?: boolean
+}) {
+  return (
+    <div className={styles.modes} role="group" aria-label="Answer method">
+      <button type="button" aria-pressed={!typing} disabled={disabled}
+        onClick={() => typing && switchTo(false)}>
+        <Mic aria-hidden="true" />Voice
+      </button>
+      <button type="button" aria-label={typing ? 'Type' : 'Type instead'} aria-pressed={typing}
+        disabled={disabled} onClick={() => !typing && switchTo(true)}>
+        <Keyboard aria-hidden="true" />Type
+      </button>
+    </div>
+  )
 }
 
 export function Picks({ text, value, write }: { text: string; value: string; write: (s: string) => void }) {
@@ -102,6 +121,7 @@ export function SpokenStep({
     [err, error] = useState('')
   const [phase, set] = useState<'edit' | 'prompt' | 'listen' | 'wait'>('edit')
   const generation = useRef(0)
+  const request = useRef<AbortController | null>(null)
   const field = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const max = retry ? 50 : sample ? 300 : 480
   const label = retry ? 'New answer' : sample ? 'Add the step you took' : 'Your next step'
@@ -116,6 +136,7 @@ export function SpokenStep({
 
   function cancel(message = '') {
     generation.current++
+    request.current?.abort()
     stopPrompt()
     set('edit')
     if (message) setTyping(true)
@@ -128,6 +149,7 @@ export function SpokenStep({
     document.addEventListener('visibilitychange', hide)
     return () => {
       generation.current++
+      request.current?.abort()
       stopPrompt()
       document.removeEventListener('visibilitychange', hide)
     }
@@ -146,9 +168,10 @@ export function SpokenStep({
   }
   async function capture(note: Clip) {
     const n = generation.current
+    request.current = new AbortController()
     set('wait')
     try {
-      const { text, answer: parsed } = await transcribe(note, retry ? 'retry' : 'followup')
+      const { text, answer: parsed } = await transcribe(note, retry ? 'retry' : 'followup', '', request.current.signal)
       if (n !== generation.current) return
       if (!retry && text.length > max) throw Error('Try a shorter recording or type your step.')
       setTyping(false)
@@ -172,19 +195,8 @@ export function SpokenStep({
     <>
       {phase === 'edit' ? (
         <>
-          <VoiceLanguage disabled={busy} />
-          <div className={styles.voiceStart}>
-            <button className={value.trim() ? 'outline' : 'primary'} onClick={begin} disabled={busy}>
-              <Mic />
-              {retry ? 'Speak my answer' : 'Speak my next step'}
-            </button>
-            <small>
-              {sample ? 'Sarvam transcribes this recording. Only the text is used in this sample class.' : <>
-              Sarvam transcribes this recording. Only {retry ? 'the numbers' : 'your edited text'} will
-              reach your teacher.
-              </>}
-            </small>
-          </div>
+          <InputModes typing={typing} disabled={busy}
+            switchTo={(next) => next ? openEditor() : setTyping(false)} />
           {retry && transcript && (
             <>
               <p className={styles.heard}>“{transcript}”</p>
@@ -218,16 +230,16 @@ export function SpokenStep({
               )}
             </label>
           ) : (
-            <div className={styles.draft}>
+            <div hidden={!value} className={styles.draft}>
               {value && (
                 <div role="status">
                   <small>{label}</small>
                   <strong data-spoken-value>{value}</strong>
                 </div>
               )}
-              <button className="textBtn" disabled={busy} onClick={openEditor}>
-                {value ? <><PencilLine />Edit</> : <><Keyboard />Type instead</>}
-              </button>
+              {value && <button className="textBtn" disabled={busy} onClick={openEditor}>
+                <PencilLine />Edit
+              </button>}
             </div>
           )}
           {err && (
@@ -242,6 +254,21 @@ export function SpokenStep({
               {action}
             </button>
           )}
+          {!typing && <>
+            <VoiceLanguage disabled={busy} />
+            <div className={styles.voiceStart}>
+              <button className={value.trim() ? 'outline' : 'primary'} onClick={begin} disabled={busy}>
+                <Mic />
+                {retry ? 'Speak my answer' : 'Speak my next step'}
+              </button>
+              <small>
+                {sample ? 'Sarvam transcribes this recording. Only the text is used in this sample class.' : <>
+                Sarvam transcribes this recording. Only {retry ? 'the numbers' : 'your edited text'} will
+                reach your teacher.
+                </>}
+              </small>
+            </div>
+          </>}
           {sample?.input === value && sample.result}
         </>
       ) : (
@@ -254,6 +281,9 @@ export function SpokenStep({
                 ? 'Speak now'
                 : 'Transcribing…'}
           </div>
+          {phase === 'prompt' && <button className="outline" onClick={stopPrompt}>
+            <Mic />Speak now
+          </button>}
           {phase === 'listen' && (
             <Recorder
               student
@@ -263,6 +293,7 @@ export function SpokenStep({
                 if (note) void capture(note)
               }}
               lock={() => {}}
+              onCancel={() => cancel()}
               onError={() => cancel(micError)}
             />
           )}

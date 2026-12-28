@@ -52,17 +52,17 @@ type Diagnosis = {
   proof?: string
 }
 export function api(op: 'recording' | 'listen', key: string, fields: Fields): Promise<Blob>
-export function api(op: 'diagnose', key: string, fields: Fields): Promise<Diagnosis>
+export function api(op: 'diagnose', key: string, fields: Fields, signal?: AbortSignal): Promise<Diagnosis>
 export function api(op: 'send', key: string, fields: Fields): Promise<{ count: number }>
 export function api(op: ReadOp, key: string): Promise<Room>
 export function api(op: string, key: string, fields?: Fields): Promise<unknown>
-export async function api(op: string, key: string, fields: Fields = {}) {
+export async function api(op: string, key: string, fields: Fields = {}, signal?: AbortSignal) {
   const res = await fetch('/api/classroom', {
     method: 'POST',
     headers: { 'X-PhirSe': '1', 'Content-Type': 'application/json' },
     body: JSON.stringify({ op, key, ...fields }),
     cache: 'no-store',
-    signal: AbortSignal.timeout(40000),
+    signal: signal && AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(40000)]) : AbortSignal.timeout(40000),
   })
   if (!res.ok) {
     const data = (await res.json().catch(() => null)) as { error?: string } | null

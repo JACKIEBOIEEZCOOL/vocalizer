@@ -2,7 +2,7 @@
 import { languages, promptText } from '../languages'
 import { VoiceLanguage, useVoiceLanguage } from './voice-language'
 import { EditableName } from './editable-name'
-import { Picks, SpokenStep, VoiceSignal, micError, transcribe, type Phase } from './speech'
+import { InputModes, Picks, SpokenStep, VoiceSignal, micError, transcribe, type Phase } from './speech'
 import { Resonance } from './resonance'
 import { useState, useRef, useEffect } from 'react'
 import {
@@ -14,7 +14,6 @@ import {
   Languages,
   Mic,
   PencilLine,
-  Keyboard,
 } from 'lucide-react'
 import { Recorder, type Clip } from '../audio'
 import {
@@ -78,10 +77,10 @@ export function Join({ token, data }: Access) {
     [consent, allow] = useState(false)
   const [phase, set] = useState<Phase>('ready'),
     [diagnosis, result] = useState<Diagnosis>(),
-    [startId, start] = useState(0),
     [err, error] = useState('')
   const { clip, change, recording, lock } = useClip()
   const generation = useRef(0),
+    request = useRef<AbortController | null>(null),
     ticket = useRef(''),
     sending = useRef(false),
     repeats = useRef(0),
@@ -91,6 +90,7 @@ export function Join({ token, data }: Access) {
   function leave(message = '') {
     if (sending.current) return
     generation.current++
+    request.current?.abort()
     auto.current = false
     stopPrompt()
     set('edit')
@@ -104,6 +104,7 @@ export function Join({ token, data }: Access) {
     document.addEventListener('visibilitychange', hide)
     return () => {
       generation.current++
+      request.current?.abort()
       auto.current = false
       stopPrompt()
       document.removeEventListener('visibilitychange', hide)
@@ -116,10 +117,10 @@ export function Join({ token, data }: Access) {
     await playPrompt(prompt)
     if (!valid(id) || document.hidden) return
     set(confirming ? 'confirm' : 'listen')
-    start((n) => n + 1)
   }
   function begin() {
     if (!nickname.trim()) name(alias())
+    result(undefined)
     allow(true)
     auto.current = true
     error('')
@@ -178,7 +179,7 @@ export function Join({ token, data }: Access) {
         answer: numerical || 'In recording',
         explanation: text,
         consent: true,
-      })
+      }, request.current?.signal)
     } catch {
       if (valid(id)) allow(false)
     }
@@ -193,18 +194,16 @@ export function Join({ token, data }: Access) {
       URL.revokeObjectURL(note.url)
       return
     }
-    let keep = !yesNo
+    // Never attach a cancelled take to an existing draft.
+    let keep = !yesNo && !answer && !steps && !clip
     try {
-      if (!yesNo) {
-        change(note)
-        write('')
-        explain('')
-        result(undefined)
-      }
+      request.current = new AbortController()
+      if (keep) change(note)
       set(yesNo ? 'checking' : 'transcribe')
-      const { text, answer: extracted } = await transcribe(note, yesNo ? 'confirm' : 'explain', answer)
+      const { text, answer: extracted } = await transcribe(note, yesNo ? 'confirm' : 'explain', answer, request.current.signal)
       if (!valid(id)) return
       if (!yesNo) {
+        keep = true
         await prepare(note, text, id, extracted)
         return
       }
@@ -244,7 +243,8 @@ export function Join({ token, data }: Access) {
     set('transcribe')
     error('')
     try {
-      const { text, answer: extracted } = await transcribe(note)
+      request.current = new AbortController()
+      const { text, answer: extracted } = await transcribe(note, 'explain', '', request.current.signal)
       if (valid(id)) {
         explain(text)
         write(extracted)
@@ -264,6 +264,10 @@ export function Join({ token, data }: Access) {
       </div>
       <div className="panel livePad liveForm">
         <Question />
+        {!active && <InputModes typing={editing} disabled={recording} switchTo={(next) => {
+          error('')
+          set(next ? 'edit' : 'ready')
+        }} />}
         {phase === 'ready' && (
           <>
             <div className={styles.guide}>
@@ -281,10 +285,9 @@ export function Join({ token, data }: Access) {
                 Starting sends your voice to Sarvam for transcription and grouping. After the readback,
                 say “{code === 'hi' ? 'haan' : yes}” to submit or “{code === 'hi' ? 'nahi' : no}” to try again.
               </small>
-              <button className="textBtn" onClick={() => set('edit')}>
-                <Keyboard />
-                Type instead
-              </button>
+              {(answer || steps || clip) && <button className="textBtn" onClick={() => set('edit')}>
+                <PencilLine />Review draft
+              </button>}
             </div>
           </>
         )}
@@ -302,19 +305,39 @@ export function Join({ token, data }: Access) {
                 <p lang={code === 'od' ? 'or' : code}>{steps}</p>
               </div>
             )}
-            {auto.current && (
-              <div hidden={phase !== 'listen' && phase !== 'confirm'}>
-                <Recorder
-                  student
-                  autoStop
-                  shortTurn={phase === 'confirm'}
-                  startId={startId}
-                  onError={() => leave(micError)}
-                  change={(note) => {
-                    if (note) void turn(note)
-                  }}
-                  lock={lock}
-                />
+            {(phase === 'listen' || phase === 'confirm') && (
+              <Recorder
+                student
+                autoStop
+                key={phase}
+                shortTurn={phase === 'confirm'}
+                startId={1}
+                onCancel={() => leave()}
+                onError={() => leave(micError)}
+                change={(note) => {
+                  if (note) void turn(note)
+                }}
+                lock={lock}
+              />
+            )}
+            {phase === 'prompt' && (
+              <button className="outline" onClick={stopPrompt}><Mic />Speak now</button>
+            )}
+            {(phase === 'readback' || phase === 'confirm') && (
+              <div className={styles.confirmActions}>
+                <button className="outline" onClick={() => {
+                  generation.current++
+                  stopPrompt()
+                  result(undefined)
+                  set('listen')
+                }}>Try again</button>
+                <button className="primary" onClick={() => {
+                  if (sending.current) return
+                  generation.current++
+                  stopPrompt()
+                  lock(false)
+                  void submit(true)
+                }}><Send />Send answer</button>
               </div>
             )}
             {phase !== 'send' && (
@@ -329,11 +352,11 @@ export function Join({ token, data }: Access) {
           <>
             <div>
               <h2>{clip ? 'Review your answer' : 'Explain your answer'}</h2>
-              <VoiceLanguage disabled={recording} />
+              {clip && <VoiceLanguage disabled={recording} />}
               <p>
                 {clip
                   ? 'Check your steps or send the recording as it is.'
-                  : 'Type your working or add a voice note.'}
+                  : 'Type your working, or switch to Voice.'}
               </p>
             </div>
             <label>
@@ -376,7 +399,7 @@ export function Join({ token, data }: Access) {
               clip={clip}
               change={(note) => {
                 change(note)
-                if (clip) { write(''); explain('') }
+                if (note && clip) { write(''); explain('') }
                 result(undefined)
                 if (note && consent) void manual(note)
               }}
