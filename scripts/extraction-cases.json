@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "text": "Divide नहीं किया, factor किया, zero और three आया, पर zero को answer नहीं माना।",
+    "expected": "",
+    "previous": ""
+  },
+  {
+    "id": 2,
+    "text": "दोनों side से 1 X हटा दिया तो 3 बचा।",
+    "expected": "3",
+    "previous": ""
+  },
+  {
+    "id": 3,
+    "text": "X equal to zero भी आता है, पर मैंने सिर्फ़ positive वाला लिखा।",
+    "expected": "",
+    "previous": ""
+  },
+  {
+    "id": 4,
+    "text": "3 डाला तो 9 equals 9 आया, इसलिए answer 3.",
+    "expected": "3",
+    "previous": ""
+  },
+  {
+    "id": 5,
+    "text": "Divide करने वाला था, फिर factor किया, पता नहीं तीन ही क्यों लिखा।",
+    "expected": "3",
+    "previous": ""
+  },
+  {
+    "id": 6,
+    "text": "I got 3. I crossed it out.",
+    "expected": "",
+    "previous": ""
+  },
+  {
+    "id": 7,
+    "text": "I wrote 3. I do not know why.",
+    "expected": "3",
+    "previous": ""
+  },
+  {
+    "id": 8,
+    "text": "I do not know why. I wrote 3.",
+    "expected": "3",
+    "previous": ""
+  },
+  {
+    "id": 9,
+    "text": "I got 3 because I did not count zero.",
+    "expected": "3",
+    "previous": ""
+  },
+  {
+    "id": 10,
+    "text": "I tried 3 and got 9.",
+    "expected": "",
+    "previous": ""
+  },
+  {
+    "id": 11,
+    "text": "My answer is four.",
+    "expected": "4",
+    "previous": ""
+  },
+  {
+    "id": 12,
+    "text": "मेरा जवाब आधा है।",
+    "expected": "0.5",
+    "previous": ""
+  },
+  {
+    "id": 13,
+    "text": "I got minus three.",
+    "expected": "-3",
+    "previous": ""
+  },
+  {
+    "id": 14,
+    "text": "शून्य और सात।",
+    "expected": "0, 7",
+    "previous": ""
+  },
+  {
+    "id": 15,
+    "text": "I got 3 or maybe 4.",
+    "expected": "",
+    "previous": ""
+  },
+  {
+    "id": 16,
+    "text": "No, I have no answer.",
+    "expected": "",
+    "previous": "3"
+  },
+  {
+    "id": 17,
+    "text": "No, zero and three.",
+    "expected": "0, 3",
+    "previous": "3"
+  },
+  {
+    "id": 18,
+    "text": "Nahi, I crossed it out.",
+    "expected": "",
+    "previous": "3"
+  },
+  {
+    "id": 19,
+    "text": "Nahi, I factored instead.",
+    "expected": "3",
+    "previous": "3"
+  },
+  {
+    "id": 20,
+    "text": "No, I meant zero and three.",
+    "expected": "0, 3",
+    "previous": "3"
+  }
+]
