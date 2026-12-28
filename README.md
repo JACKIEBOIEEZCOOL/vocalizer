@@ -2,6 +2,10 @@
 
 Teachers can speak or type a maths question, review proposed mistake groups and hints, and send a fresh retry to students on their phones. Two learners can both answer **3** to **x² = 3x** for different reasons. Their teacher can hear the difference and record one explanation for each group.
 
+[Watch the 73-second classroom walkthrough](https://phir-se-classroom.jackieboieezcool.workers.dev/walkthrough.mp4) · [Try the sample class](https://phir-se-classroom.jackieboieezcool.workers.dev/demo)
+
+The walkthrough shows the original example with synthetic voices and simulated service responses. The QR code is for a simulated class. Use the live site to create your own question and invitation.
+
 ## Run a class
 
 1. Open [the live classroom](https://phir-se-classroom.jackieboieezcool.workers.dev/class) on a laptop. Choose **My question** or use the **Example**. For a custom question select the language, tap **Record question**, check the transcript, then select **Generate groups and retry**. Edit the keys, retry, mistake descriptions and hints before approving them. Select **Create class** and save the private teacher link. No account or password recovery is available.
