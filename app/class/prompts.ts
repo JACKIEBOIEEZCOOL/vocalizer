@@ -7,10 +7,10 @@ const clips = new Map<string, Blob>()
 export function stopPrompt() {
   active?.()
 }
-export function playPrompt(name: PromptName): Promise<void> {
+export function playPrompt(name: PromptName, custom?: string, language?: string): Promise<void> {
   stopPrompt()
-  const code = preferredLanguage()
-  const phrase = promptText(code, name)
+  const code = custom && language ? language : preferredLanguage()
+  const phrase = custom || promptText(preferredLanguage(), name)
   const key = code + ':' + phrase
   return new Promise((resolve) => {
     let done = false,
@@ -66,6 +66,7 @@ export function playPrompt(name: PromptName): Promise<void> {
       player.onerror = local
       await player.play()
     }
-    play().catch(local)
+    if (custom) local()
+    else play().catch(local)
   })
 }

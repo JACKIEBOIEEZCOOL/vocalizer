@@ -5,10 +5,11 @@ import { Brand } from '../home'
 import { EditableName } from './editable-name'
 import { Resonance } from './resonance'
 import { useEffect, useState, useRef } from 'react'
-import { ArrowRight, ArrowLeft, LockKeyhole } from 'lucide-react'
+import { LessonEditor } from './lesson-editor'
+import { ArrowLeft, LockKeyhole } from 'lucide-react'
 import { ClassSequence } from './station'
 import '../studio.css'
-import { Question, api, href, newKey, useRoom, useTask } from './shared'
+import { api, href, newKey, useRoom, useTask } from './shared'
 import { Join, Student } from './student'
 import { Teacher } from './teacher'
 
@@ -25,18 +26,7 @@ function Create() {
           {ui("Hear how each student solved the same problem, then reply to everyone who took the same step.")}</p>
         <Resonance mode="poster" />
       </div>
-      <form
-        className="stationDesk liveForm"
-        onSubmit={(e) => {
-          e.preventDefault()
-          run(async () => {
-            key.current ||= newKey()
-            await api('create', key.current, { title })
-            location.replace(href('teach', key.current))
-          })
-        }}
-      >
-        <Question />
+      <div className="stationDesk liveForm">
         <h2>{ui("Class details")}</h2>
         <EditableName label={ui("Class name")} value={title} maxLength={60} onChange={set} disabled={busy} />
         <p className="line">
@@ -47,12 +37,14 @@ function Create() {
             {err}
           </p>
         )}
-        <button className="primary" disabled={busy || !title.trim()}>
-          {busy ? ui("Creating…") : ui("Create class")}
-          <ArrowRight />
-        </button>
+        <LessonEditor busy={busy} create={lesson => run(async () => {
+          if (!title.trim()) throw Error(ui('Class name'))
+          key.current ||= newKey()
+          await api('create', key.current, { title, lesson })
+          location.replace(href('teach', key.current))
+        })} />
         <small>{ui("One question · Up to 60 learners · Links expire in 7 days")}</small>
-      </form>
+      </div>
       <ClassSequence />
     </div>
   )

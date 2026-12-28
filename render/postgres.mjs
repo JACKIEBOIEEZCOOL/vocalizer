@@ -30,11 +30,11 @@ async function transaction(work) {
 }
 
 export async function migrate() {
-  const names = ['0001_limits', '0002_classroom', '0003_prepared']
+  const names = ['0001_limits', '0002_classroom', '0003_prepared', '0004_lessons']
   const scripts = await Promise.all(names.map(name => readFile('../drizzle/' + name + '.sql', 'utf8')))
   await transaction(async client => {
     for (const script of scripts) {
-      await client.query(script.replace(/\bBLOB\b/g, 'BYTEA')
+      await client.query(script.replace('ADD COLUMN lesson', 'ADD COLUMN IF NOT EXISTS lesson').replace(/\bBLOB\b/g, 'BYTEA')
         .replace(/\b(expires|created|reserved) INTEGER/g, '$1 BIGINT'))
     }
   })

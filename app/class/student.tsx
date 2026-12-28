@@ -36,7 +36,7 @@ import { playPrompt, stopPrompt } from './prompts'
 import styles from './voice.module.css'
 
 type Diagnosis = {
-  bucket: 'manual' | 'divide' | 'reject' | 'checked' | 'correct' | 'ask'
+  bucket: string
   proof?: string
 }
 const messages = {
@@ -116,7 +116,7 @@ export function Join({ token, data }: Access) {
   async function listen(prompt: Parameters<typeof playPrompt>[0], confirming: boolean, id: number) {
     if (!valid(id) || document.hidden) return
     set(confirming ? 'readback' : 'prompt')
-    await playPrompt(prompt)
+    await playPrompt(prompt, prompt === 'question' ? data.question : undefined, data.language)
     if (!valid(id) || document.hidden) return
     set(confirming ? 'confirm' : 'listen')
   }
@@ -187,7 +187,8 @@ export function Join({ token, data }: Access) {
     }
     if (!valid(id)) return
     result(next)
-    await listen(next.bucket === 'manual' ? 'confirm' : next.bucket, true, id)
+    const prompt = data.question || next.bucket === 'manual' ? 'confirm' : next.bucket
+    await listen(prompt as Parameters<typeof playPrompt>[0], true, id)
   }
   async function turn(note: Clip) {
     const yesNo = phase === 'confirm',
@@ -266,7 +267,7 @@ export function Join({ token, data }: Access) {
       </div>
       <div className="panel livePad liveForm">
         {!active && <VoiceLanguage disabled={recording} />}
-        <Question />
+        <Question text={data.question} language={data.language} />
         {!active && <InputModes typing={editing} disabled={recording} switchTo={(next) => {
           error('')
           set(next ? 'edit' : 'ready')
@@ -300,7 +301,7 @@ export function Join({ token, data }: Access) {
             </div>
             {diagnosis && (
               <div className={styles.preview}>
-                <strong>{ui(explanation[diagnosis.bucket])}</strong>
+                <strong>{ui(data.question ? 'Check the words below before sending.' : explanation[diagnosis.bucket as keyof typeof explanation])}</strong>
                 <p>{answer && ui("Answer ·") + ' ' + answer}</p>
                 <p lang={code === 'od' ? 'or' : code}>{steps}</p>
               </div>
@@ -483,7 +484,7 @@ export function Student({ token, data, refresh }: Access) {
           </h2>
           {s.body && <p className="liveText">{s.body}</p>}
           {s.spoken === 1 && <Listen token={token} id={s.reply} reply automatic={!s.retry} />}
-          <Question retry />
+          <Question retry text={data.retryQuestion} language={data.language} />
           {s.retry ? (
             <div role="status" data-retry-result={s.result}>
               <h3>
@@ -492,14 +493,14 @@ export function Student({ token, data, refresh }: Access) {
               <p>
                 {ui("You wrote")} {s.retry}.{' '}
                 {s.result === 'yes'
-                  ? ui("Both values satisfy the equation.")
+                  ? data.question ? ui("Your answer matches the key.") : ui("Both values satisfy the equation.")
                   : s.result === 'more'
                     ? ui("One solution is missing. Your teacher can see your attempt.")
-                    : ui("Check each value in the original equation. Your teacher can see your attempt.")}
+                    : data.question ? ui("Your teacher can help with the next step") : ui("Check each value in the original equation. Your teacher can see your attempt.")}
               </p>
             </div>
           ) : (
-            <SpokenStep retry busy={busy} commit={(v) => act('retry', v)} />
+            <SpokenStep retry question={data.retryQuestion} language={data.language} busy={busy} commit={(v) => act('retry', v)} />
           )}
         </div>
       ) : (

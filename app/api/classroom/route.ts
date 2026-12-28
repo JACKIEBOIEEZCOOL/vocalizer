@@ -1,3 +1,5 @@
+import { classify, generateLesson, readLesson } from './author'
+import { checkAnswer, topicsFor, type Lesson } from '../../lesson'
 import { env } from 'cloudflare:workers'
 import { processSarvam } from '../sarvam/service'
 import { base, grade } from '../../math'
@@ -53,12 +55,17 @@ function wav(value: unknown, seconds: number) {
   if (!expected.every((n, i) => data.getUint32(i * 4, true) === n)) return fail()
   return bytes.buffer
 }
-type Room = { teacher_hash: string; id: string; title: string; invite: string; expires: number }
+type Room = { lesson: string | null; teacher_hash: string; id: string; title: string; invite: string; expires: number }
 const fields = `a.id,a.nickname,a.answer,a.explanation,a.audio IS NOT NULL AS recorded,a.extra,a.reply,a.retry,a.result,a.rev,a.created,
  f.body,f.lang,f.audio IS NOT NULL AS spoken`
-async function analyse(answer: string, text: string) {
+const lessonOf = (room: { lesson: string | null }): Lesson | undefined =>
+  room.lesson ? JSON.parse(room.lesson) : undefined
+async function analyse(answer: string, text: string, lesson?: Lesson) {
   const manual = { bucket: 'manual', quote: '', method: 'manual' }
   if (answer === 'In recording' || !text || text.length > 480) return manual
+  if (lesson) {
+    try { return await classify(lesson, answer, text) } catch { return manual }
+  }
   const response = await processSarvam(
     new Request('https://internal.invalid/api/sarvam', {
       method: 'POST',
@@ -95,17 +102,32 @@ export async function POST(request: Request) {
       now = Date.now(),
       db = env.DB
     const sql = (query: string, ...values: unknown[]) => db.prepare(query).bind(...values)
+    if (op === 'generate') {
+      const question = field(p.question, 360)
+      try {
+        const draft = await generateLesson(question, p.language)
+        return draft ? send(draft) : send({ error: 'Generation unavailable. Enter the keys, retry and groups yourself.' }, 429)
+      } catch {
+        return send({ error: 'Could not build a valid exercise. Check the question or complete it manually.' }, 422)
+      }
+    }
     if (op === 'create') {
+      let lesson: Lesson | undefined
+      if (p.lesson != null) {
+        try { lesson = readLesson(p.lesson as Lesson) }
+        catch { throw new InputError('Check the answer keys, retry and mistake groups.') }
+      }
       const hash = await digest('teacher', key)
       await sql('DELETE FROM classrooms WHERE expires<=?', now).run()
       const created = await sql(
-        `INSERT OR IGNORE INTO classrooms(id,teacher_hash,invite,title,expires)
- SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM classrooms)<250`,
+        `INSERT OR IGNORE INTO classrooms(id,teacher_hash,invite,title,expires,lesson)
+ SELECT ?,?,?,?,?,? WHERE (SELECT count(*) FROM classrooms)<250`,
         crypto.randomUUID(),
         hash,
         await digest('invite', crypto.randomUUID()),
         field(p.title, 60),
         now + 7 * 86400000,
+        lesson ? JSON.stringify(lesson) : null,
       ).run()
       if (
         !created.meta.changes &&
@@ -116,12 +138,15 @@ export async function POST(request: Request) {
     }
     if (op === 'info' || op === 'submit' || op === 'diagnose') {
       const room = await sql(
-        'SELECT id,title,expires,teacher_hash FROM classrooms WHERE invite=? AND expires>?',
+        'SELECT id,title,expires,teacher_hash,lesson FROM classrooms WHERE invite=? AND expires>?',
         key,
         now,
       ).first<Room>()
       if (!room) return missing()
-      if (op === 'info') return send({ title: room.title, expires: room.expires })
+      const lesson = lessonOf(room)
+      if (op === 'info') return send({
+        title: room.title, expires: room.expires, question: lesson?.question, language: lesson?.language,
+      })
       const hash = await digest('student', secret(p.ticket))
       if (await sql('SELECT id FROM submissions WHERE room=? AND student_hash=?', room.id, hash).first())
         return send()
@@ -138,7 +163,7 @@ export async function POST(request: Request) {
         new TextEncoder().encode(JSON.stringify([room.id, hash, answer, explanation, payload]))
       if (op === 'diagnose') {
         if (p.consent !== true) throw new InputError('Allow processing before using voice analysis.')
-        const result = await analyse(answer, explanation)
+        const result = await analyse(answer, explanation, lesson)
         const payload = JSON.stringify(result)
         const tag = await crypto.subtle.sign('HMAC', proofKey, evidence(payload))
         return send({ ...result, proof: btoa(String.fromCharCode(...new Uint8Array(tag))) + payload })
@@ -161,7 +186,7 @@ export async function POST(request: Request) {
           } catch {}
           if (!ok) throw new InputError('Your answer changed. Please confirm your new steps.')
           diagnosis = JSON.parse(payload)
-        } else diagnosis = await analyse(answer, explanation)
+        } else diagnosis = await analyse(answer, explanation, lesson)
       }
       const { bucket, quote, method } = diagnosis
       // Only a server-verified prediction for a recorded turn can match a teacher-approved reply.
@@ -199,24 +224,29 @@ export async function POST(request: Request) {
     if (['student', 'clarify', 'retry', 'withdraw', 'listen'].includes(String(op))) {
       const hash = await digest('student', key)
       const owner = await sql(
-        `SELECT a.id,a.room,a.reply,a.rev,c.title,c.expires FROM submissions a JOIN classrooms c ON a.room=c.id WHERE a.student_hash=? AND c.expires>?`,
+        `SELECT a.id,a.room,a.reply,a.rev,c.title,c.expires,c.lesson FROM submissions a JOIN classrooms c ON a.room=c.id WHERE a.student_hash=? AND c.expires>?`,
         hash,
         now,
       ).first<{
         id: string
         room: string
+        lesson: string | null
         reply: string | null
         rev: number
         title: string
         expires: number
       }>()
       if (!owner) return missing()
+      const lesson = lessonOf(owner)
       if (op === 'student') {
         const item = await sql(
           `SELECT ${fields},a.bucket='ask' AND a.extra='' AND a.reply IS NULL AS clarify,a.method FROM submissions a LEFT JOIN feedback f ON a.reply=f.id WHERE a.id=?`,
           owner.id,
         ).first()
-        return item ? send({ title: owner.title, expires: owner.expires, item }) : missing()
+        return item ? send({
+          title: owner.title, expires: owner.expires, item, question: lesson?.question,
+          language: lesson?.language, retryQuestion: owner.reply ? lesson?.retry : undefined,
+        }) : missing()
       }
       if (op === 'listen') {
         return audioResponse(
@@ -247,8 +277,8 @@ export async function POST(request: Request) {
         return change.meta.changes ? send() : stale()
       }
       const retry = field(p.retry, 50),
-        result = grade(retry, 7)
-      if (result === 'format') throw new InputError('Use numbers separated by commas.')
+        result = lesson ? checkAnswer(retry, lesson.retryAnswer) : grade(retry, 7)
+      if (result === 'format') throw new InputError(lesson ? 'Use numbers or fractions. Separate multiple answers with commas.' : 'Use numbers separated by commas.')
       const change = await sql(
         'UPDATE submissions SET retry=?,result=?,rev=rev+1 WHERE id=? AND rev=? AND reply IS NOT NULL AND retry IS NULL',
         retry,
@@ -264,6 +294,7 @@ export async function POST(request: Request) {
       now,
     ).first<Room>()
     if (!room) return missing()
+    const lesson = lessonOf(room)
     if (op === 'teacher') {
       const { results } = await sql(
         `SELECT ${fields},a.quote,a.bucket,a.method,EXISTS(SELECT 1 FROM prepared_replies p WHERE p.reply=a.reply) AS instant FROM submissions a LEFT JOIN feedback f ON a.reply=f.id WHERE a.room=? ORDER BY a.created ASC`,
@@ -277,6 +308,7 @@ export async function POST(request: Request) {
         title: room.title,
         invite: room.invite,
         expires: room.expires,
+        lesson,
         items: results,
         prepared: prepared.results,
       })
@@ -297,11 +329,12 @@ export async function POST(request: Request) {
       return send()
     }
     const bucket = field(p.bucket, 48)
-    if (!base.some((b) => b.id === bucket) && bucket !== 'manual' && !/^custom:.{1,40}$/u.test(bucket))
+    const topics = lesson ? topicsFor(lesson) : base
+    if (!topics.some((b) => b.id === bucket) && bucket !== 'manual' && !/^custom:.{1,40}$/u.test(bucket))
       throw new InputError('Choose or name a group.')
     if (op === 'prepare') {
       const audio = wav(p.audio, 30)
-      if (!audio || !['divide', 'reject', 'checked'].includes(bucket))
+      if (!audio || !(lesson ? topics.some(g => g.id === bucket && g.id.startsWith('mistake-')) : ['divide', 'reject', 'checked'].includes(bucket)))
         throw new InputError('Record a reply for a supported mistake first.')
       const id = crypto.randomUUID()
       const [added] = await db.batch([

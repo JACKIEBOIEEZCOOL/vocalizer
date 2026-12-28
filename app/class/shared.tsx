@@ -1,4 +1,5 @@
 'use client'
+import type { Lesson } from '../lesson'
 import { ui } from '../locale'
 import { locale } from '../locale'
 import { useState, useEffect, useRef, useCallback } from 'react'
@@ -26,6 +27,10 @@ export type Entry = {
   instant?: number
 }
 export type Room = {
+  lesson?: Lesson
+  question?: string
+  language?: string
+  retryQuestion?: string
   title: string
   expires: number
   invite: string
@@ -50,10 +55,11 @@ export const dateLabel = (n: number) =>
 type Fields = Record<string, unknown>
 type ReadOp = 'teacher' | 'student' | 'info'
 type Diagnosis = {
-  bucket: 'manual' | 'divide' | 'reject' | 'checked' | 'correct' | 'ask'
+  bucket: string
   proof?: string
 }
 export function api(op: 'recording' | 'listen', key: string, fields: Fields): Promise<Blob>
+export function api(op: 'generate', key: string, fields: Fields): Promise<Lesson>
 export function api(op: 'diagnose', key: string, fields: Fields, signal?: AbortSignal): Promise<Diagnosis>
 export function api(op: 'send', key: string, fields: Fields): Promise<{ count: number }>
 export function api(op: ReadOp, key: string): Promise<Room>
@@ -278,7 +284,13 @@ function Recording({ id, token, teacher = false, reply = false, automatic = fals
     </div>
   )
 }
-export function Question({ retry = false }: { retry?: boolean }) {
+export function Question({ retry = false, text, language }: { retry?: boolean; text?: string; language?: string }) {
+  if (text) return (
+    <div className="liveEquation authored">
+      <small>{ui(retry ? 'Try a new question' : 'Question')}</small>
+      <p lang={language === 'od' ? 'or' : language}>{text}</p>
+    </div>
+  )
   return (
     <div className="liveEquation">
       <div>

@@ -4,12 +4,14 @@ import { replyLanguages } from '../languages'
 import { useState } from 'react'
 import { Check, Mic } from 'lucide-react'
 import { Recorder } from '../audio'
+import { topicsFor } from '../lesson'
 import { base } from '../math'
 import { type Access, api, useTask, useClip, encode, Listen } from './shared'
-const options = base.filter((t) => ['divide', 'reject', 'checked'].includes(t.id))
+const defaults = base.filter((t) => ['divide', 'reject', 'checked'].includes(t.id))
 export function Prepared({ token, data, refresh }: Access) {
   const ready = data.prepared || []
-  const [bucket, choose] = useState('divide'),
+  const options = data.lesson ? topicsFor(data.lesson).filter(g => g.id.startsWith('mistake-')) : defaults
+  const [bucket, choose] = useState(options[0].id),
     [lang, setLang] = useState('Hinglish')
   const { clip, lock, change, recording } = useClip(),
     { busy, run, err } = useTask()
@@ -50,7 +52,7 @@ export function Prepared({ token, data, refresh }: Access) {
           >
             {options.map((t) => (
               <option key={t.id} value={t.id}>
-                {ui(t.title)}
+                {data.lesson ? t.title : ui(t.title)}
                 {ready.some((x) => x.bucket === t.id) ? ' ' + ui("· Approved") : ''}
               </option>
             ))}

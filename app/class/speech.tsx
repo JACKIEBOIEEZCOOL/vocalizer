@@ -23,7 +23,7 @@ export type Phase =
 
 export const micError = 'Microphone unavailable. Type your steps or try recording again.'
 
-export async function transcribe(clip: Clip, turn: 'confirm' | 'explain' | 'retry' | 'followup' = 'explain', previous = '', signal?: AbortSignal) {
+export async function transcribe(clip: Clip, turn: 'confirm' | 'explain' | 'retry' | 'followup' | 'question' = 'explain', previous = '', signal?: AbortSignal) {
   const res = await fetch('/api/sarvam', {
     method: 'POST',
     headers: {
@@ -105,11 +105,15 @@ export function VoiceSignal({ phase }: { phase: Phase | 'wait' }) {
 
 export function SpokenStep({
   retry = false,
+  question,
+  language,
   busy,
   commit,
   sample,
 }: {
   retry?: boolean
+  question?: string
+  language?: string
   busy: boolean
   commit: (value: string) => void
   sample?: { input?: string; result?: ReactNode }
@@ -160,7 +164,7 @@ export function SpokenStep({
     error('')
     document.querySelectorAll('audio').forEach((a) => a.pause())
     try {
-      await playPrompt(retry ? 'retry' : 'followup')
+      await playPrompt(retry ? 'retry' : 'followup', question, language)
       if (n === generation.current && !document.hidden) set('listen')
     } catch {
       if (n === generation.current) cancel(ui("Could not play the question. Please try again."))

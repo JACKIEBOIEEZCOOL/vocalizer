@@ -26,7 +26,7 @@ for (const [name, handler] of Object.entries({ classroom, prompt, sarvam })) {
   app.post('/api/' + name, express.raw({ type: () => true, limit, inflate: false }), async (req, res) => {
     const body = req.body ?? Buffer.alloc(0)
     const headers = new Headers()
-    for (const key of ['content-type', 'x-phirse', 'x-phirse-turn', 'sec-fetch-site']) {
+    for (const key of ['content-type', 'x-phirse', 'x-phirse-turn', 'x-phirse-language', 'x-phirse-previous', 'sec-fetch-site']) {
       if (req.get(key)) headers.set(key, req.get(key))
     }
     headers.set('content-length', String(body.length))

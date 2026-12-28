@@ -2,7 +2,7 @@
 import { ui } from '../locale'
 import { suggestion } from '../suggestions'
 import { preferredLanguage } from './voice-language'
-import { languages, replyLanguages } from '../languages'
+import { languageOf, languages, replyLanguages } from '../languages'
 import { Resonance } from './resonance'
 import './teacher.css'
 import { useState, useEffect } from 'react'
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { shelf, Recorder, type Saved } from '../audio'
 import { Prepared } from './prepared'
+import { type Lesson, topicsFor } from '../lesson'
 import { base } from '../math'
 import {
   type Access,
@@ -33,7 +34,7 @@ import {
   encode,
 } from './shared'
 
-const titleOf = (bucket: string) =>
+const defaultTitle = (bucket: string) =>
   base.find((b) => b.id === bucket)?.title ?? (bucket === 'manual' ? 'Teacher review' : bucket.slice(7))
 const tag = (s: Entry) => s.nickname + ' · ' + s.id.slice(0, 5)
 const state = (s: Entry) =>
@@ -71,6 +72,7 @@ function Evidence({ s }: { s: Entry }) {
 }
 
 function Group({
+  lesson,
   token,
   refresh,
   bucket,
@@ -81,20 +83,25 @@ function Group({
   token: string
   refresh: Access['refresh']
   bucket: string
+  lesson?: Lesson
   students: Entry[]
   buckets: string[]
   notify: (s: string) => void
 }) {
+  const topics = lesson ? topicsFor(lesson) : base
+  const titleOf = (id: string) => topics.find(g => g.id === id)?.title ?? defaultTitle(id)
   const title = titleOf(bucket)
   const [selected, pick] = useState<Record<string, number>>({}),
     [body, write] = useState(''),
-    [lang, language] = useState<string>(() => languages[preferredLanguage()][1]),
+    [lang, language] = useState<string>(() => languages[languageOf(lesson?.language ?? preferredLanguage())][1]),
     [library, librarySet] = useState<Saved[]>([]),
     [saved, save] = useState(false),
     [showText, edit] = useState(false)
   const { clip, change, lock, recording } = useClip(),
     { busy, run, err } = useTask()
-  const draft = suggestion(bucket, lang)
+  const draft = lesson
+    ? (lang === languages[languageOf(lesson.language)][1] ? topicsFor(lesson).find(g => g.id === bucket)?.hint ?? '' : '')
+    : suggestion(bucket, lang)
   const chosen = students.filter((s) => selected[s.id] === s.rev)
   const stale = chosen.length !== Object.keys(selected).length
   const locked = recording || busy
@@ -157,7 +164,7 @@ function Group({
         <p>
           {bucket === 'manual'
             ? ui("Listen or read, then choose a group or reply here.")
-            : ui(base.find((b) => b.id === bucket)?.description ?? '') || ui("Group created by the teacher.")}
+            : ui(topics.find((b) => b.id === bucket)?.description ?? '') || ui("Group created by the teacher.")}
         </p>
       </div>
       {students.map((s) => {
@@ -183,7 +190,7 @@ function Group({
               <span className="liveAnswer">
                 {s.answer === 'In recording'
                   ? ui("Voice answer")
-                  : 'x = ' + s.answer.replace(/^x\s*=\s*/i, '')}
+                  : lesson ? s.answer : 'x = ' + s.answer.replace(/^x\s*=\s*/i, '')}
               </span>
               <small className={s.result === 'yes' ? 'liveDone' : s.result ? 'danger' : ''}>
                 {s.instant === 1 ? ui("Instant reply ·") + ' ' : ''}
@@ -244,7 +251,7 @@ function Group({
               disabled={locked}
               onChange={(e) => {
                 const next = e.target.value
-                if (draft && body === draft && next !== 'Other') write(suggestion(bucket, next))
+                if (!lesson && draft && body === draft && next !== 'Other') write(suggestion(bucket, next))
                 language(next)
                 save(false)
               }}
@@ -406,7 +413,8 @@ export function Teacher({ token, data, refresh }: Access) {
     if (group) group.push(item)
     else groups.set(item.bucket, [item])
   }
-  const buckets = Array.from(new Set(['manual', ...base.map((b) => b.id), ...groups.keys()]))
+  const topics = data.lesson ? topicsFor(data.lesson) : base
+  const buckets = Array.from(new Set(['manual', ...topics.map((b) => b.id), ...groups.keys()]))
   useEffect(() => {
     if (!notice) return
     const t = setTimeout(() => notify(''), 6000)
@@ -418,7 +426,7 @@ export function Teacher({ token, data, refresh }: Access) {
         <div>
           <h1>{data.title}</h1>
           <p>
-            {ui("Find all real solutions to")} <strong>x² = 3x</strong>
+            {data.lesson ? data.lesson.question : <>{ui("Find all real solutions to")} <strong>x² = 3x</strong></>}
           </p>
         </div>
         <span className="liveSync">{ui("Auto-refresh on")}</span>
@@ -452,9 +460,15 @@ export function Teacher({ token, data, refresh }: Access) {
           ) : (
             <p>{ui("Check each explanation. Tick the students who should hear the same reply.")}</p>
           )}
+          {data.lesson && <details className="panel livePrepare">
+            <summary>{ui('Answer key')} · {ui('Answer groups')}</summary>
+            <p>{data.lesson.question} → <b>{data.lesson.answer}</b></p>
+            <p>{data.lesson.retry} → <b>{data.lesson.retryAnswer}</b></p>
+            {data.lesson.mistakes.map(g => <p key={g.title}><b>{g.title}</b> · {g.description}</p>)}
+          </details>}
           <Prepared token={token} data={data} refresh={refresh} />
           {Array.from(groups, ([bucket, students]) => (
-            <Group key={bucket} {...{ token, refresh, bucket, buckets, students, notify }} />
+            <Group key={bucket} lesson={data.lesson} {...{ token, refresh, bucket, buckets, students, notify }} />
           ))}
         </div>
         <aside className="liveSecurity">

@@ -5,14 +5,14 @@ export const base: Topic[] = [
     title: 'Divided by x',
     description: 'Cancelled x and lost a possible root.',
     tag: 'Division',
-    body: 'Dividing by x assumes that x is nonzero. Factor first instead. From x(x − 3) = 0, either x = 0 or x = 3.',
+    body: 'What must be true about x before you can divide by it? Move every term to one side and factor.',
   },
   {
     id: 'reject',
     title: 'Rejected zero',
     description: 'Found zero but left it out.',
     tag: 'Zero counts',
-    body: 'You found both roots. The question asks for all real solutions, including zero. Substitute 0 into x² = 3x. It gives 0 = 0, so keep 0 and 3.',
+    body: 'Substitute the value you discarded back into the original equation. Do the two sides agree?',
   },
   {
     id: 'ask',
@@ -26,7 +26,7 @@ export const base: Topic[] = [
     title: 'Checked one value',
     description: 'Tested 3 without showing how to find other roots.',
     tag: 'One value',
-    body: 'Substitution confirms that 3 works. To find all the solutions, put everything on one side and factor. What values make x(x − 3) zero?',
+    body: 'Checking one value only tests that value. How can factoring help you find all the solutions?',
   },
   {
     id: 'correct',

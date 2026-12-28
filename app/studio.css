@@ -316,3 +316,63 @@ html:not(:lang(en)) .voice .time { white-space: nowrap; }
   html:not(:lang(en)) .liveRoot .liveHead { display: flex; flex-direction: column; align-items: start; }
   html:not(:lang(en)) .liveHead > div { display: block; flex: auto; }
 }
+.questionTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.questionTabs button {
+  min-height: 46px;
+  gap: 6px;
+  font-size: 1rem;
+  line-height: 1.35;
+  padding: 6px;
+  white-space: normal;
+  color: var(--ink);
+}
+.questionTabs button[aria-pressed=true] { background: var(--console); color: white; }
+.questionTabs button[aria-pressed=false]:hover { background: #e1dfd5; }
+.questionTabs button svg { width: 18px; flex-shrink: 0; }
+.stationDesk .primary:disabled { background: var(--soft); color: #52544e; }
+.lessonEditor:focus { outline: none; }
+.lessonEditor,.lessonKeys,.lessonGroups,.lessonGroup { display: grid; gap: 14px; min-width: 0; overflow-wrap: anywhere; }
+.lessonEditor fieldset { min-width: 0; border: none; margin: 0; padding: 0; }
+.lessonEditor .recorder .line { justify-content: center; }
+.lessonEditor .recorder .outline:not(.stop) { background: var(--console); color: white; }
+.lessonGroup { border-block-start: 1px solid var(--line); padding-top: 10px; }
+.lessonEditor h2 { margin: 8px 0 0; }
+.lessonEditor textarea { min-height: 70px; resize: vertical; }
+.lessonEditor .consent { text-align: start; }
+.station:has(.lessonGroup) { align-items: start; }
+.liveRoot .liveEquation.authored { height: auto; min-height: 106px; display: grid; gap: 10px; }
+.liveRoot .liveEquation.authored p {
+  font-size: clamp(1.25rem, 3vw, 1.7rem);
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.liveHead p, .livePrepare p { overflow-wrap: anywhere; }
+.livePrepare[open] > p { margin-block: 12px; }
+@media (min-width: 900px) {
+  .station:has(.lessonKeys) { grid-template-columns: 1fr; gap: 24px; }
+  .station:has(.lessonKeys) .studioPoster :is(p, canvas) { display: none; }
+  .station:has(.lessonKeys) h1 { font-size: 2.5rem; margin: 0; }
+  .stationDesk:has(.lessonKeys) { width: 100%; max-width: none; }
+  .stationDesk:has(.lessonKeys) .questionTabs { max-width: 30rem; }
+  .lessonEditor:has(.lessonKeys) {
+    grid-template-columns: minmax(0,1fr) minmax(0,1.1fr);
+    align-items: start;
+    column-gap: 48px;
+  }
+  .lessonEditor > :is(.consent, [role=status]) { grid-column: 1/-1; }
+  .lessonEditor .lessonGroups { border-left: 1px solid var(--line); padding-left: 32px; }
+  .lessonEditor .lessonGroups h2 { margin-top: 0; }
+}
+@media (max-width: 700px) {
+  .station:has(.lessonEditor) .studioPoster :is(p,canvas) { display: none; }
+  .station:has(.lessonEditor) .studioPoster h1 { margin-bottom: 0; }
+  .station:has(.lessonEditor) { gap: 16px; }
+}

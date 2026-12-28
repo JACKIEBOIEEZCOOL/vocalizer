@@ -60,10 +60,10 @@ async function call(op, token, fields = {}, expect = 200) {
   return res.json()
 }
 
-async function room(t) {
+async function room(t, lesson) {
   const teacher = key()
   const title = 'Local classroom regression'
-  await call('create', teacher, { title })
+  await call('create', teacher, { title, lesson })
   let open = true
   async function close() {
     if (!open) return
@@ -278,4 +278,57 @@ test('Prepared replies require teacher approval and cannot be assigned by a stud
   assert.equal((await call('teacher', teacher)).prepared.length, 3)
   await close()
   await call('teacher', teacher, {}, 404)
+})
+
+const fractions = {
+  question: '1/4 + 1/4?', answer: '1/2', retry: '1/4 + 2/4?', retryAnswer: '3/4', language: 'en',
+  mistakes: [{ title: 'Adds denominators', description: 'Adds the two bottom numbers.', hint: 'How big is each part?' }],
+}
+
+test('Each class owns its question, groups and private keys. Feedback unlocks only its retry', async t => {
+  const a = await room(t, fractions)
+  const percent = {
+    question: '20% of 90?', answer: '18', retry: '30% of 50?', retryAnswer: '15', language: 'en',
+    mistakes: [
+      { title: 'Skipped scaling', description: 'Multiplies by 20.', hint: 'What does percent mean?' },
+      { title: 'Divides', description: 'Divides the total by 20.', hint: 'How would you find 1 percent?' },
+    ],
+  }
+  const b = await room(t, percent)
+  const info = await call('info', a.invite)
+  assert.deepEqual(Object.keys(info).sort(), ['expires','language','question','title'])
+  assert.equal(info.question, fractions.question)
+  assert.deepEqual((await call('teacher', b.teacher)).lesson, percent)
+  const ticket = await a.submit({ answer: '2/8', explanation: 'I added both parts.' })
+  const other = await b.submit({ answer: '1800' })
+  const initial = await call('student', ticket)
+  assert.equal(initial.question, fractions.question)
+  assert.equal(initial.retryQuestion, undefined)
+  const move = { ...pick(initial.item), bucket: 'mistake-0' }
+  await call('move', a.teacher, { ...move, bucket: 'divide' }, 400)
+  await call('move', a.teacher, { ...move, bucket: 'mistake-1' }, 400)
+  await call('move', a.teacher, move)
+  await call('send', a.teacher, { ...feedback, body: fractions.mistakes[0].hint, bucket: move.bucket, recipients:[pick(await read(ticket))] })
+  const unlocked = await call('student', ticket)
+  for (const response of [initial, unlocked]) {
+    for (const hidden of ['retryAnswer', 'lesson', 'mistakes', fractions.answer, fractions.retryAnswer])
+      assert.equal(JSON.stringify(response).includes(hidden), false, hidden)
+  }
+  assert.equal(unlocked.retryQuestion, fractions.retry)
+  assert.equal((await call('student', other)).retryQuestion, undefined)
+  await call('retry', ticket, { rev: unlocked.item.rev, retry: '1/0' }, 400)
+  await call('retry', ticket, { rev: unlocked.item.rev, retry: '०.७५' })
+  assert.equal((await read(ticket)).result, 'yes')
+  await call('send', b.teacher, { ...feedback, recipients: [pick(await read(other))] })
+  const next = await call('student', other)
+  assert.equal(next.retryQuestion, percent.retry)
+  await call('retry', other, { rev: next.item.rev, retry: '0.75' })
+  assert.equal((await read(other)).result, 'wrong')
+})
+
+test('Reject invalid exercises at creation even if the client skips review', async () => {
+  for (const patch of [{answer: 'x'}, {retry: fractions.question}, {retryAnswer: '.5'}, {mistakes: []},
+                       {mistakes: [...fractions.mistakes, ...fractions.mistakes]}]) {
+    await call('create', key(), {title: 'Invalid', lesson: {...fractions, ...patch}}, 400)
+  }
 })

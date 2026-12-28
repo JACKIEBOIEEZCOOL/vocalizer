@@ -280,6 +280,7 @@ export function Recorder({
   clip,
   change,
   student = false,
+  recordLabel,
   lock,
   autoStop = false,
   shortTurn = false,
@@ -290,6 +291,7 @@ export function Recorder({
   clip?: Clip
   change: (c?: Clip) => void
   student?: boolean
+  recordLabel?: string
   lock: (s: boolean) => void
   autoStop?: boolean
   shortTurn?: boolean
@@ -445,7 +447,7 @@ export function Recorder({
                 : clip
                   ? ui("Record again")
                   : student
-                    ? ui("Record explanation")
+                    ? recordLabel ?? ui("Record explanation")
                     : ui("Record reply")}
         </button>
         {!state && clip && (
