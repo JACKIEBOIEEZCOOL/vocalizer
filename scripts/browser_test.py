@@ -177,7 +177,7 @@ def open_page(browser, kind, transcripts):
         else:
             spoken = [SPEECH, 'yes, but I changed it' if kind=='unclear' else 'haan', 'Seven.', 'Zero and seven.'][min(len(transcripts),3)]
             transcripts.append([kind, len(buf), spoken])
-            route.fulfill(status=200,json={'text':spoken})
+            route.fulfill(status=200,json={'text':spoken,'answer': [ '3', '', '7', '0, 7'][min(len(transcripts)-1,3)]})
     if kind=='denied':
         page.add_init_script('''navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Permission denied','NotAllowedError')}''')
     elif kind in ('voice','unclear'):
@@ -246,7 +246,7 @@ def fallbacks(browser,invitation):
         passed('microphone denial leaves manual submission available')
         see(unclear,'clear yes',timeout=63000)
         assert len(unclear_transcripts)==2 and unclear.url==invitation
-        expect(unclear.get_by_label('Your answer',exact=True)).to_have_value('3')
+        expect(unclear.get_by_label('Your answer',exact=True)).to_have_value('')
         expect(unclear.locator('textarea').first).to_have_value(SPEECH)
         no_live_mic(unclear)
         capture(unclear,'unclear')

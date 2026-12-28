@@ -29,7 +29,7 @@ import {
 import { EditableName } from '../class/editable-name'
 import { Picks, SpokenStep } from '../class/speech'
 import { Resonance } from '../class/resonance'
-import { heardNumbers, spokenAnswer } from '../class/voice'
+import { heardNumbers } from '../class/voice'
 import { Voice, Recorder, shelf, type Saved, type Clip } from '../audio'
 import { type Topic, base, grade } from '../math'
 import data from '../examples.json'
@@ -162,9 +162,13 @@ function Dialog({ title, close, children }: { title: string; close: () => void; 
 async function sarvam(x: Blob | { answer: string; text: string }) {
   const res = await fetch('/api/sarvam', {
     method: 'POST',
-    headers: { 'Content-Type': x instanceof Blob ? 'audio/wav' : 'application/json', 'X-PhirSe': '1' },
+    headers: {
+      'Content-Type': x instanceof Blob ? 'audio/wav' : 'application/json',
+      'X-PhirSe': '1',
+      ...(x instanceof Blob ? { 'X-PhirSe-Turn': 'explain' } : {}),
+    },
     body: x instanceof Blob ? x : JSON.stringify(x),
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(35000),
   })
   let r: any
   try {
@@ -393,7 +397,7 @@ export default function Classroom() {
       describe(d.text)
       // Mirror the live classroom. Keep a learner's explicit edits and never
       // fill the answer from the answer key or the diagnosis.
-      const number = spokenAnswer(d.text)
+      const number = typeof d.answer === 'string' ? d.answer : ''
       if (!typing || !answer.trim()) write(number)
       if ((!typing || !answer.trim()) && !number && !heardNumbers(d.text).length) showFields(true)
       notice('Check the transcript before submitting. You can edit any word.')
@@ -1369,7 +1373,7 @@ export default function Classroom() {
                     {text && (
                       <>
                         <p>{text}</p>
-                        {!spokenAnswer(text) && <Picks text={text} value={answer} write={write} />}
+                        {!answer && <Picks text={text} value={answer} write={write} />}
                         {answer ? <strong role="status">Answer · {answer}</strong> : (
                           <small role="status">Tap the numbers you meant, try again or type your answer.</small>
                         )}

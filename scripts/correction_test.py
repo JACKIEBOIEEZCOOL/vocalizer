@@ -25,7 +25,9 @@ def test(browser,second):
         if req.url.endswith('/sarvam'):
             heard=next(texts,'unclear')
             logs.append(dict(heard=heard))
-            route.fulfill(json={'text':heard});return
+            answer = {'I got 3 because I divided by x.':'3','No, zero and three.':'0, 3'}.get(heard,'')
+            if heard==second: assert req.headers.get('x-phirse-previous')=='3'
+            route.fulfill(json={'text':heard,'answer':answer});return
         assert req.url.endswith('/classroom')
         data=req.post_data_json
         if data['op']=='info':route.fulfill(json={'title':'QA'});return

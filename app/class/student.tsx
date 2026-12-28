@@ -28,7 +28,7 @@ import {
   Question,
   useTask,
 } from './shared'
-import { confirmation, corrected, spokenAnswer } from './voice'
+import { confirmation, corrected } from './voice'
 import { playPrompt, stopPrompt } from './prompts'
 import styles from './voice.module.css'
 
@@ -156,13 +156,12 @@ export function Join({ token, data }: Access) {
       sending.current = false
     }
   }
-  async function prepare(note: Clip, text: string, id: number, correction = false) {
+  async function prepare(note: Clip, text: string, id: number, numerical: string) {
     change(note)
     result(undefined)
-    const numerical = spokenAnswer(text)
     write(numerical)
     explain(text)
-    if (!numerical && (correction || repeats.current > 0)) {
+    if (!numerical) {
       leave('I couldn’t confirm a new answer. Check the recording or try again.')
       return
     }
@@ -199,10 +198,10 @@ export function Join({ token, data }: Access) {
         result(undefined)
       }
       set(yesNo ? 'checking' : 'transcribe')
-      const text = await transcribe(note, yesNo)
+      const { text, answer: extracted } = await transcribe(note, yesNo ? 'confirm' : 'explain', answer)
       if (!valid(id)) return
       if (!yesNo) {
-        await prepare(note, text, id)
+        await prepare(note, text, id, extracted)
         return
       }
       const response = confirmation(text)
@@ -225,9 +224,9 @@ export function Join({ token, data }: Access) {
         return
       }
       const correction = corrected(text)
-      if (correction.split(/\s+/).length >= 2 || spokenAnswer(correction)) {
+      if (correction) {
         keep = true
-        await prepare(note, correction, id, true)
+        await prepare(note, correction, id, extracted)
       } else await listen('again', false, id)
     } catch (e: any) {
       if (valid(id)) leave(e.message || 'Could not hear that. You can check your recording and send it.')
@@ -241,10 +240,10 @@ export function Join({ token, data }: Access) {
     set('transcribe')
     error('')
     try {
-      const text = await transcribe(note)
+      const { text, answer: extracted } = await transcribe(note)
       if (valid(id)) {
         explain(text)
-        write(spokenAnswer(text))
+        write(extracted)
         result(undefined)
       }
     } catch (e: any) {

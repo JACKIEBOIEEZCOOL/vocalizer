@@ -4,7 +4,7 @@ import { AudioLines, Hourglass, Keyboard, Mic, PencilLine, Send, Volume2 } from 
 import { Recorder, type Clip } from '../audio'
 import { playPrompt, stopPrompt } from './prompts'
 import { Resonance } from './resonance'
-import { heardNumbers, spokenAnswer } from './voice'
+import { heardNumbers } from './voice'
 import styles from './voice.module.css'
 
 export type Phase =
@@ -21,22 +21,23 @@ export type Phase =
 
 export const micError = 'Microphone unavailable. Type your steps or try recording again.'
 
-export async function transcribe(clip: Clip, confirming = false) {
+export async function transcribe(clip: Clip, turn: 'confirm' | 'explain' | 'retry' | 'followup' = 'explain', previous = '') {
   const res = await fetch('/api/sarvam', {
     method: 'POST',
     headers: {
       'Content-Type': 'audio/wav',
       'X-PhirSe': '1',
-      'X-PhirSe-Turn': confirming ? 'confirm' : 'explain',
+      'X-PhirSe-Turn': turn,
+      ...(turn === 'confirm' && previous ? { 'X-PhirSe-Previous': previous } : {}),
     },
     body: clip.blob,
     signal: AbortSignal.timeout(35000),
   })
-  const result = (await res.json()) as { text?: string; error?: string }
+  const result = (await res.json()) as { text?: string; answer?: string; error?: string }
   if (!res.ok || typeof result.text !== 'string' || !result.text.trim())
     throw new Error(result.error || 'Couldn’t hear that. Try recording again.')
   if (result.text.length > 480) throw new Error('Try a shorter recording or edit your steps.')
-  return result.text.trim() as string
+  return { text: result.text.trim(), answer: typeof result.answer === 'string' ? result.answer : '' }
 }
 
 export function Picks({ text, value, write }: { text: string; value: string; write: (s: string) => void }) {
@@ -145,13 +146,12 @@ export function SpokenStep({
     const n = generation.current
     set('wait')
     try {
-      const text = await transcribe(note)
+      const { text, answer: parsed } = await transcribe(note, retry ? 'retry' : 'followup')
       if (n !== generation.current) return
       if (!retry && text.length > max) throw Error('Try a shorter recording or type your step.')
       setTyping(false)
       if (retry) {
         show(text)
-        const parsed = spokenAnswer(text)
         write(parsed)
         if (!parsed)
           error('Check what I heard. Tap the numbers you meant, try again or type your answer.')
@@ -185,7 +185,7 @@ export function SpokenStep({
           {retry && transcript && (
             <>
               <p className={styles.heard}>“{transcript}”</p>
-              {(typing || !value || !spokenAnswer(transcript)) && (
+              {(typing || !value) && (
                 <Picks text={transcript} value={value} write={(v) => { write(v); error('') }} />
               )}
             </>

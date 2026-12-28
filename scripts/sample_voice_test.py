@@ -27,7 +27,10 @@ def sample(browser):
         else:
             assert req.post_data_buffer.startswith(b'RIFF')
             calls.append('audio')
-            route.fulfill(json={'text': next(lines)})
+            line = next(lines)
+            turn, answer = {'Zero and seven.': ('retry','0, 7'), follow: ('followup',''), SPEECH: ('explain','3')}[line]
+            assert req.headers.get('x-phirse-turn') == turn
+            route.fulfill(json={'text': line, 'answer': answer})
 
     def click(name):
         button(page, name).click()

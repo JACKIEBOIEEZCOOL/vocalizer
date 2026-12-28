@@ -1,3 +1,4 @@
+import { extractAnswer } from './extract'
 import { reserveCall } from './limit'
 import { shouldClarify } from '../../evidence'
 import { env } from 'cloudflare:workers'
@@ -117,7 +118,9 @@ export async function processSarvam(request: Request) {
       const words = Array.isArray(payload.words)
         ? payload.words.slice(0, 250).map((w: any) => ({ text: w?.text, start: w?.start, end: w?.end }))
         : undefined
-      return reply({ text: payload.transcript.trim(), words })
+      const text = payload.transcript.trim()
+      const answer = await extractAnswer(request.headers, text, env.SARVAM_API_KEY)
+      return reply({ text, words, answer })
     }
     const res = JSON.parse(payload.choices[0].message.content)
     const valid =

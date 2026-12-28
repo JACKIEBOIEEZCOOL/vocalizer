@@ -112,4 +112,37 @@ export function confirmation(raw: string) {
   return 'unclear'
 }
 export const corrected = (raw: string) =>
-  raw.replace(/^\s*(?:nahi|nahin|nhi|no|nope|नहीं|नही|गलत|galat|wrong|नो)[\s,.!।-]*/iu, '').trim()
+  raw.replace(/^\s*(?:nahi|nahin|nhi|no|nope|नहीं|नही|गलत|galat|wrong|नो)[\s,.!।]*/iu, '').trim()
+
+// Sarvam selects the phrase. The local parser can convert only its verbatim words.
+// Keep the full utterance in scope so a clipped quote can't hide a retraction.
+export function quotedAnswer(text: string, quote: string, previous = ''): string {
+  if (!quote || quote === '?') return ''
+  const full = normalize(text)
+  if (/\b(?:crossed (?:it |that |them |[\d.]+ )?out|erased|withdrew|no answer|changed my mind|maybe|perhaps)\b|शायद|मिटा दिया|काट दिया था/u.test(full))
+    return ''
+  if (quote === 'KEEP') {
+    // A bare "no" or an unclear correction must never resurrect an old answer.
+    return /^(?:i )?(?:factored|factorised|factorized|divided by x|cancelled x|canceled x)(?: instead)?$|^(?:मैंने |maine )?(?:factor|फैक्टर) (?:किया|kiya)$/u.test(normalize(corrected(text)))
+      && confirmation(text) === 'no' ? previous : ''
+  }
+  const index = text.indexOf(quote)
+  if (index === -1) return ''
+  const before = text.slice(0, index)
+  const after = text.slice(index + quote.length)
+  if (/[\p{Letter}\p{Mark}\d.−-]$|(?:\bminus|\bnegative|माइनस|ऋण|−|-)\s*$/iu.test(before) ||
+      /^[\p{Letter}\p{Mark}\d]|^\.\d/u.test(after)) return ''
+  // "I tried 3 and got 9" is a check. An explicit final declaration can follow it.
+  if (/\b(?:tried|tested|checked|substituted|plugged in)\b|डाला|जाँचा|जांचा/iu.test(full) &&
+      !/\b(?:answers?|wrote|solutions?|roots?)\b|जवाब|उत्तर|आंसर|लिखा/iu.test(full)) return ''
+  const phrase = quote.replace(/[।.!]+$/u, '')
+  const parsed = /^(?:half|one half|आधा|aadha)$/iu.test(phrase) ? '0.5' : spokenAnswer(phrase)
+  if (!parsed || parsed.length > 50) return ''
+  const numbers = parsed.split(', ').map(Number)
+  if (numbers.length > 5 || numbers.some(n => !Number.isFinite(n) || Math.abs(n) > Number.MAX_SAFE_INTEGER)) return ''
+  // Do not let the model drop a root from a clearly spoken list.
+  const declared = direct.exec(normalize(corrected(text)))?.[1].match(new RegExp(number, 'g'))
+  if (declared?.some(n => !numbers.includes(Number(n)))) return ''
+  const result = [...new Set(numbers)].sort((a,b) => a-b).join(', ')
+  return result.length <= 50 && !result.includes('e') ? result : ''
+}
