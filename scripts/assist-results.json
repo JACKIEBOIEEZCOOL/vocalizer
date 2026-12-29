@@ -1,0 +1,3477 @@
+{
+  "prism": [
+    {
+      "code": "en",
+      "test": "vague",
+      "expected": "ask",
+      "top": "divide",
+      "scores": [
+        {
+          "id": "divide",
+          "probability": 0.6015874147415161
+        },
+        {
+          "id": "checked",
+          "probability": 0.1504231095314026
+        },
+        {
+          "id": "ask",
+          "probability": 0.1424269825220108
+        },
+        {
+          "id": "reject",
+          "probability": 0.10556250065565109
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "My answer is 3. I can't remember what I did.",
+        "turns": []
+      },
+      "ms": 358,
+      "usage": {
+        "input_tokens": 187,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "en",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.9604126214981079
+        },
+        {
+          "id": "divide",
+          "probability": 0.01402121689170599
+        },
+        {
+          "id": "ask",
+          "probability": 0.013034160248935223
+        },
+        {
+          "id": "checked",
+          "probability": 0.012531960383057594
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "I was going to divide by x, but I factored instead.",
+        "turns": [
+          {
+            "question": "What did you do with the values you found?",
+            "reply": "I got both 0 and 3. I thought zero wasn't an answer, so I only wrote 3."
+          }
+        ]
+      },
+      "ms": 155,
+      "usage": {
+        "input_tokens": 225,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "hi",
+      "test": "vague",
+      "expected": "ask",
+      "top": "checked",
+      "scores": [
+        {
+          "id": "checked",
+          "probability": 0.39549577236175537
+        },
+        {
+          "id": "divide",
+          "probability": 0.32151252031326294
+        },
+        {
+          "id": "ask",
+          "probability": 0.14837458729743958
+        },
+        {
+          "id": "reject",
+          "probability": 0.1346171349287033
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "मेरा जवाब 3 है। मुझे याद नहीं कि मैंने क्या किया था।",
+        "turns": []
+      },
+      "prior105b": "ask",
+      "ms": 407,
+      "usage": {
+        "input_tokens": 187,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "hi",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.946477472782135
+        },
+        {
+          "id": "divide",
+          "probability": 0.03251095488667488
+        },
+        {
+          "id": "checked",
+          "probability": 0.010582983493804932
+        },
+        {
+          "id": "ask",
+          "probability": 0.010428612120449543
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "मैं x से भाग देने वाला था, पर फिर मैंने गुणनखंड बनाए।",
+        "turns": [
+          {
+            "question": "जो मान मिले उनका क्या किया?",
+            "reply": "मुझे 0 और 3 दोनों मिले। मैंने 0 को जवाब नहीं माना और सिर्फ़ 3 लिखा।"
+          }
+        ]
+      },
+      "ms": 105,
+      "usage": {
+        "input_tokens": 221,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "te",
+      "test": "vague",
+      "expected": "ask",
+      "top": "ask",
+      "scores": [
+        {
+          "id": "ask",
+          "probability": 0.2898802161216736
+        },
+        {
+          "id": "checked",
+          "probability": 0.24647466838359833
+        },
+        {
+          "id": "reject",
+          "probability": 0.23827165365219116
+        },
+        {
+          "id": "divide",
+          "probability": 0.22537346184253693
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "నా సమాధానం 3. ఎలా వచ్చిందో గుర్తు లేదు.",
+        "turns": []
+      },
+      "ms": 75,
+      "usage": {
+        "input_tokens": 183,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "te",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.9303512573242188
+        },
+        {
+          "id": "divide",
+          "probability": 0.04557769373059273
+        },
+        {
+          "id": "checked",
+          "probability": 0.015020756982266903
+        },
+        {
+          "id": "ask",
+          "probability": 0.009050277993083
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "x తో భాగించాలనుకున్నాను కానీ దానికి బదులుగా కారణాంకాలుగా రాశాను.",
+        "turns": [
+          {
+            "question": "వచ్చిన విలువలతో ఏం చేశావు?",
+            "reply": "నాకు 0 మరియు 3 రెండూ వచ్చాయి. 0 సమాధానం కాదని వదిలేసి 3 మాత్రమే రాశాను."
+          }
+        ]
+      },
+      "ms": 109,
+      "usage": {
+        "input_tokens": 233,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "ta",
+      "test": "vague",
+      "expected": "ask",
+      "top": "checked",
+      "scores": [
+        {
+          "id": "checked",
+          "probability": 0.3499705195426941
+        },
+        {
+          "id": "divide",
+          "probability": 0.26652806997299194
+        },
+        {
+          "id": "ask",
+          "probability": 0.21248984336853027
+        },
+        {
+          "id": "reject",
+          "probability": 0.1710115522146225
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "என் விடை 3. எப்படி வந்தது என்று நினைவில்லை.",
+        "turns": []
+      },
+      "prior105b": "ask",
+      "ms": 68,
+      "usage": {
+        "input_tokens": 184,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "ta",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.9410680532455444
+        },
+        {
+          "id": "divide",
+          "probability": 0.03285122662782669
+        },
+        {
+          "id": "checked",
+          "probability": 0.01650906167924404
+        },
+        {
+          "id": "ask",
+          "probability": 0.009571784175932407
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "x ஆல் வகுக்க நினைத்தேன், ஆனால் அதற்குப் பதிலாகக் காரணிகளாகப் பிரித்தேன்.",
+        "turns": [
+          {
+            "question": "கிடைத்த மதிப்புகளை என்ன செய்தாய்?",
+            "reply": "எனக்கு 0 மற்றும் 3 இரண்டும் கிடைத்தன. 0 விடை இல்லை என்று அதை விட்டுவிட்டு 3 மட்டும் எழுதினேன்."
+          }
+        ]
+      },
+      "ms": 73,
+      "usage": {
+        "input_tokens": 234,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "kn",
+      "test": "vague",
+      "expected": "ask",
+      "top": "checked",
+      "scores": [
+        {
+          "id": "checked",
+          "probability": 0.5556285977363586
+        },
+        {
+          "id": "ask",
+          "probability": 0.1963069587945938
+        },
+        {
+          "id": "reject",
+          "probability": 0.14228953421115875
+        },
+        {
+          "id": "divide",
+          "probability": 0.1057749018073082
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "ನನ್ನ ಉತ್ತರ 3. ಹೇಗೆ ಬಂದಿತೆಂದು ನೆನಪಿಲ್ಲ.",
+        "turns": []
+      },
+      "ms": 76,
+      "usage": {
+        "input_tokens": 184,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "kn",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.9482042193412781
+        },
+        {
+          "id": "divide",
+          "probability": 0.02369476482272148
+        },
+        {
+          "id": "checked",
+          "probability": 0.016660667955875397
+        },
+        {
+          "id": "ask",
+          "probability": 0.011440395377576351
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "x ನಿಂದ ಭಾಗಿಸಬೇಕೆಂದಿದ್ದೆ, ಆದರೆ ಬದಲಾಗಿ ಅಪವರ್ತನ ಮಾಡಿದೆ.",
+        "turns": [
+          {
+            "question": "ಸಿಕ್ಕ ಮೌಲ್ಯಗಳನ್ನು ಏನು ಮಾಡಿದೆ?",
+            "reply": "ನನಗೆ 0 ಮತ್ತು 3 ಎರಡೂ ಸಿಕ್ಕವು. 0 ಉತ್ತರವಲ್ಲ ಎಂದು ತೆಗೆದುಹಾಕಿ 3 ಮಾತ್ರ ಬರೆದೆ."
+          }
+        ]
+      },
+      "ms": 74,
+      "usage": {
+        "input_tokens": 224,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "ml",
+      "test": "vague",
+      "expected": "ask",
+      "top": "ask",
+      "scores": [
+        {
+          "id": "ask",
+          "probability": 0.3554012179374695
+        },
+        {
+          "id": "checked",
+          "probability": 0.2553558647632599
+        },
+        {
+          "id": "divide",
+          "probability": 0.24880287051200867
+        },
+        {
+          "id": "reject",
+          "probability": 0.14044003188610077
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "എന്റെ ഉത്തരം 3 ആണ്. എങ്ങനെ കിട്ടിയെന്ന് ഓർമ്മയില്ല.",
+        "turns": []
+      },
+      "prior105b": "checked",
+      "ms": 71,
+      "usage": {
+        "input_tokens": 185,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "ml",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.9519593715667725
+        },
+        {
+          "id": "divide",
+          "probability": 0.023150479421019554
+        },
+        {
+          "id": "checked",
+          "probability": 0.013417291454970837
+        },
+        {
+          "id": "ask",
+          "probability": 0.011472915299236774
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "x കൊണ്ട് ഹരിക്കാനാണ് കരുതിയത്, പക്ഷേ പകരം ഘടകങ്ങളാക്കി.",
+        "turns": [
+          {
+            "question": "കിട്ടിയ വിലകൾ എന്തു ചെയ്തു?",
+            "reply": "എനിക്ക് 0 ഉം 3 ഉം കിട്ടി. 0 ഉത്തരമല്ലെന്ന് കരുതി അത് ഒഴിവാക്കി 3 മാത്രം എഴുതി."
+          }
+        ]
+      },
+      "ms": 74,
+      "usage": {
+        "input_tokens": 227,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "bn",
+      "test": "vague",
+      "expected": "ask",
+      "top": "divide",
+      "scores": [
+        {
+          "id": "divide",
+          "probability": 0.3245600163936615
+        },
+        {
+          "id": "checked",
+          "probability": 0.2762502431869507
+        },
+        {
+          "id": "reject",
+          "probability": 0.2446022778749466
+        },
+        {
+          "id": "ask",
+          "probability": 0.15458743274211884
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "আমার উত্তর 3। কীভাবে পেলাম মনে নেই।",
+        "turns": []
+      },
+      "ms": 69,
+      "usage": {
+        "input_tokens": 182,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "bn",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.9433363080024719
+        },
+        {
+          "id": "divide",
+          "probability": 0.03265520557761192
+        },
+        {
+          "id": "checked",
+          "probability": 0.012691930867731571
+        },
+        {
+          "id": "ask",
+          "probability": 0.011316549964249134
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "x দিয়ে ভাগ করব ভেবেছিলাম, কিন্তু তার বদলে উৎপাদকে বিশ্লেষণ করলাম।",
+        "turns": [
+          {
+            "question": "যে মানগুলো পেলে সেগুলো নিয়ে কী করলে?",
+            "reply": "আমি 0 আর 3 দুটোই পেয়েছি। 0 কে উত্তর বলে মানিনি, তাই শুধু 3 লিখেছি।"
+          }
+        ]
+      },
+      "ms": 107,
+      "usage": {
+        "input_tokens": 228,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "mr",
+      "test": "vague",
+      "expected": "ask",
+      "top": "divide",
+      "scores": [
+        {
+          "id": "divide",
+          "probability": 0.5006579756736755
+        },
+        {
+          "id": "reject",
+          "probability": 0.19970257580280304
+        },
+        {
+          "id": "checked",
+          "probability": 0.15718066692352295
+        },
+        {
+          "id": "ask",
+          "probability": 0.14245881140232086
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "माझे उत्तर 3 आहे. ते कसे मिळाले हे मला आठवत नाही.",
+        "turns": []
+      },
+      "prior105b": "checked",
+      "ms": 63,
+      "usage": {
+        "input_tokens": 188,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "mr",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.9224514961242676
+        },
+        {
+          "id": "divide",
+          "probability": 0.053473178297281265
+        },
+        {
+          "id": "checked",
+          "probability": 0.01434081606566906
+        },
+        {
+          "id": "ask",
+          "probability": 0.00973447598516941
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "मी x ने भाग देणार होतो, पण त्याऐवजी अवयव पाडले.",
+        "turns": [
+          {
+            "question": "मिळालेल्या किमतींचं काय केलंस?",
+            "reply": "मला 0 आणि 3 दोन्ही मिळाले. 0 हे उत्तर नाही असे समजून मी फक्त 3 लिहिले."
+          }
+        ]
+      },
+      "ms": 79,
+      "usage": {
+        "input_tokens": 230,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "gu",
+      "test": "vague",
+      "expected": "ask",
+      "top": "divide",
+      "scores": [
+        {
+          "id": "divide",
+          "probability": 0.4023379683494568
+        },
+        {
+          "id": "checked",
+          "probability": 0.2611111104488373
+        },
+        {
+          "id": "reject",
+          "probability": 0.20012372732162476
+        },
+        {
+          "id": "ask",
+          "probability": 0.13642723858356476
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "મારો જવાબ 3 છે. કેવી રીતે આવ્યો એ યાદ નથી.",
+        "turns": []
+      },
+      "ms": 59,
+      "usage": {
+        "input_tokens": 186,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "gu",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.952978789806366
+        },
+        {
+          "id": "divide",
+          "probability": 0.02195429429411888
+        },
+        {
+          "id": "checked",
+          "probability": 0.013079137541353703
+        },
+        {
+          "id": "ask",
+          "probability": 0.011987815611064434
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "મેં x વડે ભાગ કરવાનું વિચાર્યું હતું, પણ તેના બદલે અવયવ પાડ્યા.",
+        "turns": [
+          {
+            "question": "મળેલી કિંમતોનું શું કર્યું?",
+            "reply": "મને 0 અને 3 બંને મળ્યા. 0 જવાબ નથી એવું માનીને મેં ફક્ત 3 લખ્યો."
+          }
+        ]
+      },
+      "ms": 62,
+      "usage": {
+        "input_tokens": 230,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "pa",
+      "test": "vague",
+      "expected": "ask",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.3580511212348938
+        },
+        {
+          "id": "checked",
+          "probability": 0.28646790981292725
+        },
+        {
+          "id": "ask",
+          "probability": 0.1842435598373413
+        },
+        {
+          "id": "divide",
+          "probability": 0.17123736441135406
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "ਮੇਰਾ ਜਵਾਬ 3 ਹੈ। ਮੈਨੂੰ ਯਾਦ ਨਹੀਂ ਕਿ ਇਹ ਕਿਵੇਂ ਆਇਆ।",
+        "turns": []
+      },
+      "prior105b": "ask",
+      "ms": 121,
+      "usage": {
+        "input_tokens": 188,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "pa",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.958672285079956
+        },
+        {
+          "id": "divide",
+          "probability": 0.023310527205467224
+        },
+        {
+          "id": "checked",
+          "probability": 0.009051552973687649
+        },
+        {
+          "id": "ask",
+          "probability": 0.008965641260147095
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "ਮੈਂ x ਨਾਲ ਭਾਗ ਦੇਣ ਬਾਰੇ ਸੋਚਿਆ ਸੀ, ਪਰ ਉਸ ਦੀ ਥਾਂ ਗੁਣਨਖੰਡ ਬਣਾਏ।",
+        "turns": [
+          {
+            "question": "ਜੋ ਮੁੱਲ ਮਿਲੇ ਉਨ੍ਹਾਂ ਦਾ ਕੀ ਕੀਤਾ?",
+            "reply": "ਮੈਨੂੰ 0 ਅਤੇ 3 ਦੋਵੇਂ ਮਿਲੇ। ਮੈਂ 0 ਨੂੰ ਜਵਾਬ ਨਹੀਂ ਮੰਨਿਆ ਤੇ ਸਿਰਫ਼ 3 ਲਿਖਿਆ।"
+          }
+        ]
+      },
+      "ms": 131,
+      "usage": {
+        "input_tokens": 228,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "od",
+      "test": "vague",
+      "expected": "ask",
+      "top": "checked",
+      "scores": [
+        {
+          "id": "checked",
+          "probability": 0.33272990584373474
+        },
+        {
+          "id": "divide",
+          "probability": 0.2976275086402893
+        },
+        {
+          "id": "ask",
+          "probability": 0.2529827654361725
+        },
+        {
+          "id": "reject",
+          "probability": 0.11665980517864227
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "ମୋ ଉତ୍ତର 3। କେମିତି ପାଇଲି ମନେ ନାହିଁ।",
+        "turns": []
+      },
+      "ms": 63,
+      "usage": {
+        "input_tokens": 182,
+        "output_tokens": 0
+      }
+    },
+    {
+      "code": "od",
+      "test": "correction",
+      "expected": "reject",
+      "top": "reject",
+      "scores": [
+        {
+          "id": "reject",
+          "probability": 0.9536249041557312
+        },
+        {
+          "id": "divide",
+          "probability": 0.022122573107481003
+        },
+        {
+          "id": "checked",
+          "probability": 0.014083221554756165
+        },
+        {
+          "id": "ask",
+          "probability": 0.010169334709644318
+        }
+      ],
+      "work": {
+        "answer": "3",
+        "explanation": "x ଦ୍ୱାରା ଭାଗ କରିବାକୁ ଭାବିଥିଲି, କିନ୍ତୁ ତା ବଦଳରେ ଗୁଣନୀୟକ କଲି।",
+        "turns": [
+          {
+            "question": "ମିଳିଥିବା ମାନଗୁଡ଼ିକୁ ନେଇ କ'ଣ କଲ?",
+            "reply": "ମୋତେ 0 ଓ 3 ଦୁଇଟି ମିଳିଲା। 0 କୁ ଉତ୍ତର ବୋଲି ମାନିଲି ନାହିଁ ତେଣୁ କେବଳ 3 ଲେଖିଲି।"
+          }
+        ]
+      },
+      "ms": 70,
+      "usage": {
+        "input_tokens": 232,
+        "output_tokens": 0
+      }
+    }
+  ],
+  "embeddings": [
+    {
+      "code": "en",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 3,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.869933072106434
+            },
+            {
+              "id": "reject",
+              "score": 0.8505386931515065
+            },
+            {
+              "id": "divide",
+              "score": 0.825188246106225
+            },
+            {
+              "id": "checked",
+              "score": 0.8240471187854645
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8948500146800539
+            },
+            {
+              "id": "sign",
+              "score": 0.8536666140662159
+            },
+            {
+              "id": "divide",
+              "score": 0.8380828609939595
+            },
+            {
+              "id": "checked",
+              "score": 0.8266768907493458
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 3,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8967000279886163
+            },
+            {
+              "id": "sign",
+              "score": 0.8699102396930369
+            },
+            {
+              "id": "checked",
+              "score": 0.853993731297111
+            },
+            {
+              "id": "divide",
+              "score": 0.844516490678385
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8626885067804358
+            },
+            {
+              "id": "reject",
+              "score": 0.8492199852443393
+            },
+            {
+              "id": "divide",
+              "score": 0.799257400790504
+            },
+            {
+              "id": "checked",
+              "score": 0.7971981570474712
+            }
+          ]
+        }
+      ],
+      "ms": 182,
+      "usage": {
+        "prompt_tokens": 196,
+        "total_tokens": 196,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "code": "hi",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "checked",
+            "divide",
+            "reject",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.8366947661015576
+            },
+            {
+              "id": "reject",
+              "score": 0.8364572101242366
+            },
+            {
+              "id": "checked",
+              "score": 0.8346279030494886
+            },
+            {
+              "id": "sign",
+              "score": 0.8345029500439742
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 3,
+          "baseline": [
+            "checked",
+            "divide",
+            "reject",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8622142976982367
+            },
+            {
+              "id": "divide",
+              "score": 0.8401341000231342
+            },
+            {
+              "id": "checked",
+              "score": 0.836233047152163
+            },
+            {
+              "id": "sign",
+              "score": 0.826973051761988
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 2,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8790305862350245
+            },
+            {
+              "id": "checked",
+              "score": 0.8693020082321002
+            },
+            {
+              "id": "sign",
+              "score": 0.8600256476383258
+            },
+            {
+              "id": "divide",
+              "score": 0.8597785705322689
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8716335184252644
+            },
+            {
+              "id": "reject",
+              "score": 0.8298743755760958
+            },
+            {
+              "id": "divide",
+              "score": 0.8282387997260309
+            },
+            {
+              "id": "checked",
+              "score": 0.8017372038264396
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "divide",
+          "rank": 3,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.814531328636488
+            },
+            {
+              "id": "reject",
+              "score": 0.7991244922138081
+            },
+            {
+              "id": "divide",
+              "score": 0.7860748387730794
+            },
+            {
+              "id": "checked",
+              "score": 0.7571355041316458
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8244404268412668
+            },
+            {
+              "id": "sign",
+              "score": 0.7901310255995996
+            },
+            {
+              "id": "checked",
+              "score": 0.7708131620924674
+            },
+            {
+              "id": "divide",
+              "score": 0.7679016261015393
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "checked",
+          "rank": 3,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8315991593683492
+            },
+            {
+              "id": "sign",
+              "score": 0.8218118065671604
+            },
+            {
+              "id": "checked",
+              "score": 0.8096494453508701
+            },
+            {
+              "id": "divide",
+              "score": 0.78665199340271
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 4,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8263680296825413
+            },
+            {
+              "id": "reject",
+              "score": 0.8040367646420575
+            },
+            {
+              "id": "divide",
+              "score": 0.7620251848890945
+            },
+            {
+              "id": "checked",
+              "score": 0.7569538550685517
+            }
+          ]
+        }
+      ],
+      "ms": 235,
+      "usage": {
+        "prompt_tokens": 317,
+        "total_tokens": 317,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "code": "te",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 4,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "checked",
+              "score": 0.8248715688718025
+            },
+            {
+              "id": "sign",
+              "score": 0.8217161681401933
+            },
+            {
+              "id": "reject",
+              "score": 0.8174449823019514
+            },
+            {
+              "id": "divide",
+              "score": 0.8153557338589358
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8237136131980582
+            },
+            {
+              "id": "checked",
+              "score": 0.8192856005932307
+            },
+            {
+              "id": "divide",
+              "score": 0.8136145576304074
+            },
+            {
+              "id": "sign",
+              "score": 0.7810195962592063
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 1,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "checked",
+              "score": 0.8528547459841824
+            },
+            {
+              "id": "reject",
+              "score": 0.8426980028677223
+            },
+            {
+              "id": "divide",
+              "score": 0.8379889376427492
+            },
+            {
+              "id": "sign",
+              "score": 0.8174345589660804
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8576981219464851
+            },
+            {
+              "id": "reject",
+              "score": 0.8165837585517335
+            },
+            {
+              "id": "divide",
+              "score": 0.8071807697843012
+            },
+            {
+              "id": "checked",
+              "score": 0.8018286053718208
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "divide",
+          "rank": 3,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.792716576508174
+            },
+            {
+              "id": "reject",
+              "score": 0.7713615532111324
+            },
+            {
+              "id": "divide",
+              "score": 0.759168504181933
+            },
+            {
+              "id": "checked",
+              "score": 0.7581916615505738
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.7857573317097336
+            },
+            {
+              "id": "checked",
+              "score": 0.7791864134575079
+            },
+            {
+              "id": "sign",
+              "score": 0.7775470551122828
+            },
+            {
+              "id": "divide",
+              "score": 0.7724673652785137
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "checked",
+          "rank": 1,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "checked",
+              "score": 0.8011824711468832
+            },
+            {
+              "id": "reject",
+              "score": 0.7994257674945202
+            },
+            {
+              "id": "sign",
+              "score": 0.7763447824559692
+            },
+            {
+              "id": "divide",
+              "score": 0.7619594255932254
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 4,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8139219951568758
+            },
+            {
+              "id": "reject",
+              "score": 0.7862403665431185
+            },
+            {
+              "id": "checked",
+              "score": 0.768603997869875
+            },
+            {
+              "id": "divide",
+              "score": 0.7551994922462145
+            }
+          ]
+        }
+      ],
+      "ms": 118,
+      "usage": {
+        "prompt_tokens": 357,
+        "total_tokens": 357,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "code": "ta",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.8463438564637459
+            },
+            {
+              "id": "checked",
+              "score": 0.8445488393409528
+            },
+            {
+              "id": "reject",
+              "score": 0.8356437210829089
+            },
+            {
+              "id": "sign",
+              "score": 0.8338787145161902
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 2,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "checked",
+              "score": 0.8359501981859532
+            },
+            {
+              "id": "reject",
+              "score": 0.8265083532215999
+            },
+            {
+              "id": "sign",
+              "score": 0.8212418459509762
+            },
+            {
+              "id": "divide",
+              "score": 0.820068484545649
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 3,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.8760585171651738
+            },
+            {
+              "id": "reject",
+              "score": 0.8730549960610213
+            },
+            {
+              "id": "checked",
+              "score": 0.8697375034527762
+            },
+            {
+              "id": "sign",
+              "score": 0.8534908002235647
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8422527269474439
+            },
+            {
+              "id": "divide",
+              "score": 0.8261472611414472
+            },
+            {
+              "id": "reject",
+              "score": 0.8155179162754768
+            },
+            {
+              "id": "checked",
+              "score": 0.7978118611445955
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "divide",
+          "rank": 4,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.810602612900708
+            },
+            {
+              "id": "reject",
+              "score": 0.7833028069473661
+            },
+            {
+              "id": "checked",
+              "score": 0.7716953862131659
+            },
+            {
+              "id": "divide",
+              "score": 0.7595766482512062
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.7899513947187959
+            },
+            {
+              "id": "sign",
+              "score": 0.779009386665555
+            },
+            {
+              "id": "checked",
+              "score": 0.771344333314102
+            },
+            {
+              "id": "divide",
+              "score": 0.7656629308790873
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "checked",
+          "rank": 3,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8238564639471916
+            },
+            {
+              "id": "sign",
+              "score": 0.8107254418795674
+            },
+            {
+              "id": "checked",
+              "score": 0.7980746943069114
+            },
+            {
+              "id": "divide",
+              "score": 0.7958380784469137
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 4,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.7920595963051263
+            },
+            {
+              "id": "reject",
+              "score": 0.776954534604338
+            },
+            {
+              "id": "divide",
+              "score": 0.7563570964811102
+            },
+            {
+              "id": "checked",
+              "score": 0.7490863036137239
+            }
+          ]
+        }
+      ],
+      "ms": 191,
+      "usage": {
+        "prompt_tokens": 360,
+        "total_tokens": 360,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "code": "kn",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 2,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8516545844433124
+            },
+            {
+              "id": "divide",
+              "score": 0.8482800597537977
+            },
+            {
+              "id": "checked",
+              "score": 0.8439179917077984
+            },
+            {
+              "id": "sign",
+              "score": 0.8220311848438372
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 2,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.8169655615418175
+            },
+            {
+              "id": "reject",
+              "score": 0.8169615496041299
+            },
+            {
+              "id": "checked",
+              "score": 0.8080311539439918
+            },
+            {
+              "id": "sign",
+              "score": 0.7915330468142227
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 1,
+          "localRank": 3,
+          "baseline": [
+            "reject",
+            "divide",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "checked",
+              "score": 0.8453876444391732
+            },
+            {
+              "id": "reject",
+              "score": 0.8361828730975233
+            },
+            {
+              "id": "divide",
+              "score": 0.8128457447361028
+            },
+            {
+              "id": "sign",
+              "score": 0.8027479135383861
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8604396088450206
+            },
+            {
+              "id": "reject",
+              "score": 0.8140628079583643
+            },
+            {
+              "id": "divide",
+              "score": 0.8033152478723699
+            },
+            {
+              "id": "checked",
+              "score": 0.787852701970336
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "divide",
+          "rank": 3,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8072644921245838
+            },
+            {
+              "id": "reject",
+              "score": 0.805056580391868
+            },
+            {
+              "id": "divide",
+              "score": 0.7835782419450552
+            },
+            {
+              "id": "checked",
+              "score": 0.7825867209695562
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "reject",
+          "rank": 2,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.7662636617970885
+            },
+            {
+              "id": "reject",
+              "score": 0.7656124483536069
+            },
+            {
+              "id": "checked",
+              "score": 0.7449321106874293
+            },
+            {
+              "id": "divide",
+              "score": 0.7426516392947456
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "checked",
+          "rank": 1,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "checked",
+              "score": 0.8048246717594019
+            },
+            {
+              "id": "reject",
+              "score": 0.8019265075343845
+            },
+            {
+              "id": "sign",
+              "score": 0.7922225628181261
+            },
+            {
+              "id": "divide",
+              "score": 0.7664993532592188
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 4,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8087043586584984
+            },
+            {
+              "id": "reject",
+              "score": 0.7903369157373317
+            },
+            {
+              "id": "checked",
+              "score": 0.7555932357471518
+            },
+            {
+              "id": "divide",
+              "score": 0.7499717458989207
+            }
+          ]
+        }
+      ],
+      "ms": 106,
+      "usage": {
+        "prompt_tokens": 362,
+        "total_tokens": 362,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "code": "ml",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.8360288038797915
+            },
+            {
+              "id": "checked",
+              "score": 0.8205836314479544
+            },
+            {
+              "id": "sign",
+              "score": 0.8030357078783084
+            },
+            {
+              "id": "reject",
+              "score": 0.8001127796471261
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8101235814878219
+            },
+            {
+              "id": "divide",
+              "score": 0.8085199320979773
+            },
+            {
+              "id": "checked",
+              "score": 0.8047949116304167
+            },
+            {
+              "id": "sign",
+              "score": 0.7771262459109309
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 1,
+          "localRank": 3,
+          "baseline": [
+            "reject",
+            "divide",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "checked",
+              "score": 0.8417454819153086
+            },
+            {
+              "id": "divide",
+              "score": 0.829779058288252
+            },
+            {
+              "id": "sign",
+              "score": 0.8193398936868853
+            },
+            {
+              "id": "reject",
+              "score": 0.8139912577797166
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8813541129013583
+            },
+            {
+              "id": "divide",
+              "score": 0.8151107063099426
+            },
+            {
+              "id": "checked",
+              "score": 0.7906414279280796
+            },
+            {
+              "id": "reject",
+              "score": 0.7868396254061554
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "divide",
+          "rank": 3,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8033874466629841
+            },
+            {
+              "id": "reject",
+              "score": 0.8005037654945544
+            },
+            {
+              "id": "divide",
+              "score": 0.7948160679196716
+            },
+            {
+              "id": "checked",
+              "score": 0.785682776960969
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.800906296871592
+            },
+            {
+              "id": "sign",
+              "score": 0.7929257372224878
+            },
+            {
+              "id": "divide",
+              "score": 0.7787719969860388
+            },
+            {
+              "id": "checked",
+              "score": 0.7762430878423322
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "checked",
+          "rank": 3,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8186480118031897
+            },
+            {
+              "id": "reject",
+              "score": 0.8135674189313682
+            },
+            {
+              "id": "checked",
+              "score": 0.7956393513554003
+            },
+            {
+              "id": "divide",
+              "score": 0.7771788312804401
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 4,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8234402195235734
+            },
+            {
+              "id": "reject",
+              "score": 0.8004063705642885
+            },
+            {
+              "id": "divide",
+              "score": 0.7701413351750244
+            },
+            {
+              "id": "checked",
+              "score": 0.7694989534253316
+            }
+          ]
+        }
+      ],
+      "ms": 99,
+      "usage": {
+        "prompt_tokens": 369,
+        "total_tokens": 369,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "code": "bn",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.867612810220392
+            },
+            {
+              "id": "reject",
+              "score": 0.8535223164978305
+            },
+            {
+              "id": "checked",
+              "score": 0.8394087027650006
+            },
+            {
+              "id": "sign",
+              "score": 0.837763224995323
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.868817280120198
+            },
+            {
+              "id": "divide",
+              "score": 0.8472962765440346
+            },
+            {
+              "id": "checked",
+              "score": 0.839672974536447
+            },
+            {
+              "id": "sign",
+              "score": 0.8221530631310432
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 2,
+          "localRank": 3,
+          "baseline": [
+            "reject",
+            "divide",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8889607953268166
+            },
+            {
+              "id": "checked",
+              "score": 0.8758615920099859
+            },
+            {
+              "id": "divide",
+              "score": 0.8716405561257479
+            },
+            {
+              "id": "sign",
+              "score": 0.8608054159813895
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8761289280989836
+            },
+            {
+              "id": "reject",
+              "score": 0.8445270376397431
+            },
+            {
+              "id": "divide",
+              "score": 0.8280311592921855
+            },
+            {
+              "id": "checked",
+              "score": 0.8221457659159133
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "divide",
+          "rank": 3,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.7828512983206367
+            },
+            {
+              "id": "reject",
+              "score": 0.77089227529529
+            },
+            {
+              "id": "divide",
+              "score": 0.766418256171771
+            },
+            {
+              "id": "checked",
+              "score": 0.729428791979891
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8132030681179585
+            },
+            {
+              "id": "sign",
+              "score": 0.7776066366186392
+            },
+            {
+              "id": "divide",
+              "score": 0.7585828121120686
+            },
+            {
+              "id": "checked",
+              "score": 0.7495480973236078
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "checked",
+          "rank": 3,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8107361844470006
+            },
+            {
+              "id": "sign",
+              "score": 0.7973820385282164
+            },
+            {
+              "id": "checked",
+              "score": 0.7900735426513155
+            },
+            {
+              "id": "divide",
+              "score": 0.7733056653376068
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 4,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8102875676964995
+            },
+            {
+              "id": "reject",
+              "score": 0.7757594062784341
+            },
+            {
+              "id": "divide",
+              "score": 0.7440500568232309
+            },
+            {
+              "id": "checked",
+              "score": 0.7380608199106409
+            }
+          ]
+        }
+      ],
+      "ms": 145,
+      "usage": {
+        "prompt_tokens": 316,
+        "total_tokens": 316,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "code": "mr",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.856686184273545
+            },
+            {
+              "id": "checked",
+              "score": 0.8338278357873262
+            },
+            {
+              "id": "sign",
+              "score": 0.8279391147272497
+            },
+            {
+              "id": "reject",
+              "score": 0.8060217872186601
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 3,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.8649374889768525
+            },
+            {
+              "id": "checked",
+              "score": 0.8562751416203158
+            },
+            {
+              "id": "reject",
+              "score": 0.8470279438897944
+            },
+            {
+              "id": "sign",
+              "score": 0.813088920476616
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 2,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.8915736248005087
+            },
+            {
+              "id": "checked",
+              "score": 0.8755936097666216
+            },
+            {
+              "id": "reject",
+              "score": 0.8571984366555668
+            },
+            {
+              "id": "sign",
+              "score": 0.831397929316405
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8314101103091324
+            },
+            {
+              "id": "divide",
+              "score": 0.8277491350002014
+            },
+            {
+              "id": "checked",
+              "score": 0.8141031110325182
+            },
+            {
+              "id": "reject",
+              "score": 0.7787821472059497
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "divide",
+          "rank": 4,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8117766084967246
+            },
+            {
+              "id": "reject",
+              "score": 0.7777839853671757
+            },
+            {
+              "id": "checked",
+              "score": 0.7502731536648222
+            },
+            {
+              "id": "divide",
+              "score": 0.7473932370361633
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8165203827268066
+            },
+            {
+              "id": "sign",
+              "score": 0.7899112082841607
+            },
+            {
+              "id": "checked",
+              "score": 0.7697833015963805
+            },
+            {
+              "id": "divide",
+              "score": 0.7606369446228358
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "checked",
+          "rank": 3,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.805582290024528
+            },
+            {
+              "id": "sign",
+              "score": 0.801554241515467
+            },
+            {
+              "id": "checked",
+              "score": 0.7946020644927037
+            },
+            {
+              "id": "divide",
+              "score": 0.768642126561484
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 4,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.7901798182398926
+            },
+            {
+              "id": "reject",
+              "score": 0.7682126970844674
+            },
+            {
+              "id": "checked",
+              "score": 0.733956362191097
+            },
+            {
+              "id": "divide",
+              "score": 0.7205470014849217
+            }
+          ]
+        }
+      ],
+      "ms": 100,
+      "usage": {
+        "prompt_tokens": 324,
+        "total_tokens": 324,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "code": "gu",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 2,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "checked",
+              "score": 0.8541448238245795
+            },
+            {
+              "id": "divide",
+              "score": 0.8529361777330513
+            },
+            {
+              "id": "reject",
+              "score": 0.8240381258848866
+            },
+            {
+              "id": "sign",
+              "score": 0.8180235693087796
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 2,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "checked",
+              "score": 0.8544592231699896
+            },
+            {
+              "id": "reject",
+              "score": 0.8448354172759901
+            },
+            {
+              "id": "divide",
+              "score": 0.8429925745583995
+            },
+            {
+              "id": "sign",
+              "score": 0.8272271739735849
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 2,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.8767638337499761
+            },
+            {
+              "id": "checked",
+              "score": 0.8739396960324403
+            },
+            {
+              "id": "reject",
+              "score": 0.8685032888186947
+            },
+            {
+              "id": "sign",
+              "score": 0.8368891180531179
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8764771658176035
+            },
+            {
+              "id": "divide",
+              "score": 0.8189698411003338
+            },
+            {
+              "id": "reject",
+              "score": 0.8086098773621395
+            },
+            {
+              "id": "checked",
+              "score": 0.806448679952683
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "divide",
+          "rank": 3,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.789577850796314
+            },
+            {
+              "id": "reject",
+              "score": 0.7747251287112692
+            },
+            {
+              "id": "divide",
+              "score": 0.7514636161416519
+            },
+            {
+              "id": "checked",
+              "score": 0.7447869731302327
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.7938865053210742
+            },
+            {
+              "id": "sign",
+              "score": 0.770307240324637
+            },
+            {
+              "id": "checked",
+              "score": 0.7693079492345242
+            },
+            {
+              "id": "divide",
+              "score": 0.7647113505065983
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "checked",
+          "rank": 3,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.810104772083465
+            },
+            {
+              "id": "sign",
+              "score": 0.7933182846216623
+            },
+            {
+              "id": "checked",
+              "score": 0.7810210921995941
+            },
+            {
+              "id": "divide",
+              "score": 0.7712504993820305
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "sign",
+          "rank": 2,
+          "localRank": 4,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.7701076316289618
+            },
+            {
+              "id": "sign",
+              "score": 0.7695223806902715
+            },
+            {
+              "id": "checked",
+              "score": 0.7374511257893844
+            },
+            {
+              "id": "divide",
+              "score": 0.7319984590618586
+            }
+          ]
+        }
+      ],
+      "ms": 133,
+      "usage": {
+        "prompt_tokens": 369,
+        "total_tokens": 369,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "code": "pa",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.854123979306737
+            },
+            {
+              "id": "checked",
+              "score": 0.8410442641366164
+            },
+            {
+              "id": "sign",
+              "score": 0.808172921707799
+            },
+            {
+              "id": "reject",
+              "score": 0.8047543077706105
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8455779102152253
+            },
+            {
+              "id": "divide",
+              "score": 0.8278278685127562
+            },
+            {
+              "id": "checked",
+              "score": 0.8130116741103025
+            },
+            {
+              "id": "sign",
+              "score": 0.8008498546937366
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 2,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "divide",
+              "score": 0.8644444403969096
+            },
+            {
+              "id": "checked",
+              "score": 0.8618445323580124
+            },
+            {
+              "id": "reject",
+              "score": 0.8608024377333788
+            },
+            {
+              "id": "sign",
+              "score": 0.8209289631675023
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8529739855581525
+            },
+            {
+              "id": "checked",
+              "score": 0.8042284883322739
+            },
+            {
+              "id": "divide",
+              "score": 0.7908932285981062
+            },
+            {
+              "id": "reject",
+              "score": 0.7829524194697278
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "divide",
+          "rank": 3,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.7814524469117607
+            },
+            {
+              "id": "sign",
+              "score": 0.7787829758871249
+            },
+            {
+              "id": "divide",
+              "score": 0.7774168976040915
+            },
+            {
+              "id": "checked",
+              "score": 0.7467335796258685
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.7795130558263539
+            },
+            {
+              "id": "sign",
+              "score": 0.7717640106125708
+            },
+            {
+              "id": "checked",
+              "score": 0.7544971561373148
+            },
+            {
+              "id": "divide",
+              "score": 0.7538567468841582
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "checked",
+          "rank": 3,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.8011544540946244
+            },
+            {
+              "id": "sign",
+              "score": 0.7979924091492034
+            },
+            {
+              "id": "checked",
+              "score": 0.7862708210682454
+            },
+            {
+              "id": "divide",
+              "score": 0.7636882924950664
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 4,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8138182160016518
+            },
+            {
+              "id": "reject",
+              "score": 0.7869245893689218
+            },
+            {
+              "id": "checked",
+              "score": 0.7529179579588705
+            },
+            {
+              "id": "divide",
+              "score": 0.7437397843509171
+            }
+          ]
+        }
+      ],
+      "ms": 104,
+      "usage": {
+        "prompt_tokens": 427,
+        "total_tokens": 427,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "code": "od",
+      "rows": [
+        {
+          "bank": "local",
+          "expected": "divide",
+          "rank": 3,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8584195179552744
+            },
+            {
+              "id": "reject",
+              "score": 0.8491790456165895
+            },
+            {
+              "id": "divide",
+              "score": 0.842369859613822
+            },
+            {
+              "id": "checked",
+              "score": 0.8423427936550879
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "reject",
+          "rank": 3,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8421959186354121
+            },
+            {
+              "id": "divide",
+              "score": 0.8418718786304702
+            },
+            {
+              "id": "reject",
+              "score": 0.8417713551015793
+            },
+            {
+              "id": "checked",
+              "score": 0.8234492171633997
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "checked",
+          "rank": 4,
+          "localRank": 3,
+          "baseline": [
+            "reject",
+            "divide",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.852459965513695
+            },
+            {
+              "id": "divide",
+              "score": 0.8452150584521249
+            },
+            {
+              "id": "sign",
+              "score": 0.8436258207971695
+            },
+            {
+              "id": "checked",
+              "score": 0.8401633356057876
+            }
+          ]
+        },
+        {
+          "bank": "local",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 1,
+          "baseline": [
+            "sign",
+            "divide",
+            "reject",
+            "checked"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.8729540215534138
+            },
+            {
+              "id": "divide",
+              "score": 0.8406511309230713
+            },
+            {
+              "id": "reject",
+              "score": 0.8339494413527372
+            },
+            {
+              "id": "checked",
+              "score": 0.8279684761031002
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "divide",
+          "rank": 3,
+          "localRank": 1,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.7744817328572331
+            },
+            {
+              "id": "sign",
+              "score": 0.7713944470147404
+            },
+            {
+              "id": "divide",
+              "score": 0.7451274894257178
+            },
+            {
+              "id": "checked",
+              "score": 0.7447700381174882
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "reject",
+          "rank": 1,
+          "localRank": 2,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.7740658745882482
+            },
+            {
+              "id": "sign",
+              "score": 0.7643449866000664
+            },
+            {
+              "id": "checked",
+              "score": 0.7494704758992015
+            },
+            {
+              "id": "divide",
+              "score": 0.7368949520749954
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "checked",
+          "rank": 3,
+          "localRank": 3,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "reject",
+              "score": 0.7815257253257563
+            },
+            {
+              "id": "sign",
+              "score": 0.7763851211065079
+            },
+            {
+              "id": "checked",
+              "score": 0.768608486013474
+            },
+            {
+              "id": "divide",
+              "score": 0.7580011170187918
+            }
+          ]
+        },
+        {
+          "bank": "english",
+          "expected": "sign",
+          "rank": 1,
+          "localRank": 4,
+          "baseline": [
+            "divide",
+            "reject",
+            "checked",
+            "sign"
+          ],
+          "scores": [
+            {
+              "id": "sign",
+              "score": 0.7686972874645135
+            },
+            {
+              "id": "reject",
+              "score": 0.7622937893556758
+            },
+            {
+              "id": "checked",
+              "score": 0.7412709700965047
+            },
+            {
+              "id": "divide",
+              "score": 0.7242536333573972
+            }
+          ]
+        }
+      ],
+      "ms": 88,
+      "usage": {
+        "prompt_tokens": 496,
+        "total_tokens": 496,
+        "completion_tokens": 0,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      }
+    }
+  ]
+}
