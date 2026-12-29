@@ -4,7 +4,7 @@ import test from 'node:test'
 import { build } from '../render/node_modules/esbuild/lib/main.js'
 
 const js = await build({
-  stdin: { contents: "export * from './app/api/classroom/author'; export * from './app/lesson'",
+  stdin: { contents: "export * from './app/api/classroom/translate'; export * from './app/api/classroom/author'; export * from './app/lesson'",
     resolveDir: process.cwd(), loader: 'ts' },
   bundle:true, write:false, platform:'node', format:'esm',
   plugins:[{ name:'test-db', setup(b) {
@@ -16,7 +16,7 @@ const js = await build({
     `}))
   }}],
 })
-const { checkAnswer, generateLesson, classify } = await import('data:text/javascript;base64,' +
+const { translateReply, checkAnswer, generateLesson, classify } = await import('data:text/javascript;base64,' +
   Buffer.from(js.outputFiles[0].contents).toString('base64'))
 
 test('Numeric keys compare exact sets, signs, decimal fractions and scripts', () => {
@@ -67,4 +67,26 @@ test('A reviewed lesson drives classification, with evidence and quota checks', 
   assert.equal(await generateLesson(question,'en'),null)
   await assert.rejects(classify(plan,'36',steps), /unavailable|No analysis/)
   assert.equal(count, previous)
+})
+
+test('Translation uses the shared quota, sends only the hint and rejects changed notation', async t => {
+  globalThis.allowCalls = true
+  t.after(() => { delete globalThis.allowCalls })
+  let response = 'x = 0 అయితే ఏమవుతుంది?'
+  const input = 'What if x = 0?'
+  const mock = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://api.sarvam.ai/translate')
+    assert.equal(options.headers['api-subscription-key'], 'fixture')
+    assert.deepEqual(JSON.parse(options.body), {
+      input, model: 'sarvam-translate:v1', source_language_code: 'en-IN',
+      target_language_code: 'te-IN', numerals_format: 'international',
+    })
+    return Response.json({ translated_text: response })
+  })
+  assert.equal(await translateReply(input,'en','te'), response)
+  for (response of ['1 = 0', 'x > 0', 'x = 9', input, null, '', 'x = 0' + 'a'.repeat(1000)])
+    await assert.rejects(translateReply(input,'en','te'), /Check translation/)
+  globalThis.allowCalls = false
+  assert.equal(await translateReply(input,'en','te'), null)
+  assert.equal(mock.mock.callCount(), 8)
 })

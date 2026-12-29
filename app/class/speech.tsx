@@ -23,14 +23,14 @@ export type Phase =
 
 export const micError = 'Microphone unavailable. Type your steps or try recording again.'
 
-export async function transcribe(clip: Clip, turn: 'confirm' | 'explain' | 'retry' | 'followup' | 'question' = 'explain', previous = '', signal?: AbortSignal) {
+export async function transcribe(clip: Clip, turn: 'confirm' | 'explain' | 'retry' | 'followup' | 'question' | 'reply' = 'explain', previous = '', signal?: AbortSignal, language = preferredLanguage()) {
   const res = await fetch('/api/sarvam', {
     method: 'POST',
     headers: {
       'Content-Type': 'audio/wav',
       'X-PhirSe': '1',
       'X-PhirSe-Turn': turn,
-      'X-PhirSe-Language': preferredLanguage(),
+      'X-PhirSe-Language': language,
       ...(turn === 'confirm' && previous ? { 'X-PhirSe-Previous': previous } : {}),
     },
     body: clip.blob,

@@ -1,15 +1,15 @@
 'use client'
-import { ui } from '../locale'
+import { ui, locale } from '../locale'
 import { suggestion } from '../suggestions'
-import { preferredLanguage } from './voice-language'
-import { languageOf, languages, replyLanguages } from '../languages'
+import { languageOf, languages, replyLanguages, replyCode, type Language } from '../languages'
 import { Resonance } from './resonance'
 import './teacher.css'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
   ArrowUpRight,
   Check,
+  Languages,
   LockKeyhole,
   MessageCircleReply,
   Send,
@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { shelf, Recorder, type Saved } from '../audio'
+import { transcribe } from './speech'
 import { Prepared } from './prepared'
 import { type Lesson, topicsFor } from '../lesson'
 import { base } from '../math'
@@ -92,8 +93,15 @@ function Group({
   const titleOf = (id: string) => topics.find(g => g.id === id)?.title ?? defaultTitle(id)
   const title = titleOf(bucket)
   const [selected, pick] = useState<Record<string, number>>({}),
-    [body, write] = useState(''),
-    [lang, language] = useState<string>(() => languages[languageOf(lesson?.language ?? preferredLanguage())][1]),
+    [body, setBody] = useState(''),
+    [versions, setVersions] = useState<Partial<Record<Language, { text: string; original: string }>>>({}),
+    [transcribing, setTranscribing] = useState(false),
+    originalBox = useRef<HTMLTextAreaElement>(null),
+    [pending, setPending] = useState<Language>(),
+    [focus, setFocus] = useState<Language>(),
+    cache = useRef(new Map<string, string>()),
+    editors = useRef<Partial<Record<Language, HTMLElement | null>>>({}),
+    [lang, language] = useState<string>(() => languages[languageOf(lesson?.language ?? locale())][1]),
     [library, librarySet] = useState<Saved[]>([]),
     [saved, save] = useState(false),
     [showText, edit] = useState(false)
@@ -105,7 +113,64 @@ function Group({
   const chosen = students.filter((s) => selected[s.id] === s.rev)
   const stale = chosen.length !== Object.keys(selected).length
   const locked = recording || busy
-  const canSend = chosen.length > 0 && !stale && (!!clip || !!body.trim()) && !locked
+  const source = replyCode(lang)
+  const targets = Array.from(new Set(chosen.map(s => s.preference)
+    .filter((code): code is Language => !!code && code !== source)))
+  const original = JSON.stringify([lang, body.trim()])
+  const needsReview = (code: Language) => versions[code]?.text.trim() && versions[code]?.original !== original
+  const variants = body.trim() ? Object.fromEntries(targets.filter(code => versions[code]?.text.trim())
+    .map(code => [code, versions[code]?.text])) : undefined
+  function write(next: string) {
+    setVersions({})
+    setBody(next)
+  }
+  function version(code: Language, value?: string) {
+    setVersions(prev => ({ ...prev, [code]: value === undefined ? undefined : { text: value, original } }))
+  }
+  useEffect(() => {
+    if (focus && !busy) {
+      editors.current[focus]?.focus()
+      setFocus(undefined)
+    }
+  }, [focus, busy])
+  function transcribeReply() {
+    if (!clip?.blob || body.trim() || locked) return
+    const note = clip
+    run(async () => {
+      setTranscribing(true)
+      try {
+        const { text } = await transcribe(note, 'reply', '', undefined, source ?? 'hi')
+        write(text)
+        edit(true)
+        save(false)
+        requestAnimationFrame(() => originalBox.current?.focus())
+      } finally {
+        setTranscribing(false)
+      }
+    })
+  }
+  function translate(to: Language) {
+    if (!source || locked) return
+    const input = body.trim()
+    const key = JSON.stringify([source, to, input])
+    run(async () => {
+      setPending(to)
+      try {
+        let text = cache.current.get(key)
+        if (!text) {
+          text = (await api('translate', token, { body: input, from: source, to })).translation
+          cache.current.set(key, text)
+        }
+        version(to, text)
+      } catch {
+        throw new Error(ui("Translation unavailable. Add text or send the original."))
+      } finally {
+        setPending(undefined)
+        setFocus(to)
+      }
+    })
+  }
+  const canSend = chosen.length > 0 && !stale && !(body.trim() && targets.some(needsReview)) && (!!clip || !!body.trim()) && !locked
   useEffect(() => {
     shelf()
       .then(librarySet)
@@ -143,7 +208,7 @@ function Group({
     run(async () => {
       let delivered = false
       try {
-        await api('send', token, { bucket, recipients, body, lang, audio: await encode(clip) })
+        await api('send', token, { bucket, recipients, body, lang, variants, audio: await encode(clip) })
         delivered = true
         pick({})
         write('')
@@ -185,7 +250,7 @@ function Group({
                   onChange={() => select(s)}
                 />
                 <strong>{s.nickname}</strong>
-                <small>{s.id.slice(0, 5)}</small>
+                <small>{s.id.slice(0, 5)}{s.preference && ' · ' + languages[s.preference][1]}</small>
               </label>
               <span className="liveAnswer">
                 {s.answer === 'In recording'
@@ -224,6 +289,7 @@ function Group({
             {s.reply && (
               <details>
                 <summary>{ui("Previous feedback ·")} {s.lang}</summary>
+                {s.translation && s.preference && <p>{languages[s.preference][1]} · {s.translation}</p>}
                 {s.body && <p>{s.body}</p>}
                 {s.spoken === 1 && <Listen key={s.reply} token={token} teacher id={s.reply} reply />}
               </details>
@@ -245,21 +311,24 @@ function Group({
               <h3>{ui("Reply to")} {chosen.length}</h3>
               <p>{chosen.map(tag).join(', ') || ui("Select a learner above.")}</p>
             </div>
-            <select
-              aria-label={ui("Reply language")}
-              value={lang}
-              disabled={locked}
-              onChange={(e) => {
-                const next = e.target.value
-                if (!lesson && draft && body === draft && next !== 'Other') write(suggestion(bucket, next))
-                language(next)
-                save(false)
-              }}
-            >
-              {replyLanguages.map((l) => (
-                <option key={l}>{l}</option>
-              ))}
-            </select>
+            <label>
+              {ui("Original")}
+              <select
+                aria-label={ui("Original") + ' · ' + ui("Reply language")}
+                value={lang}
+                disabled={locked}
+                onChange={(e) => {
+                  const next = e.target.value
+                  if (!lesson && draft && body === draft && next !== 'Other') write(suggestion(bucket, next))
+                  language(next)
+                  save(false)
+                }}
+              >
+                {replyLanguages.map((l) => (
+                  <option key={l}>{l}</option>
+                ))}
+              </select>
+            </label>
           </div>
           {chosen.some((s) => s.reply) && (
             <small>
@@ -307,6 +376,11 @@ function Group({
               lock={lock}
             />
             <div className="line wrap">
+              {clip?.blob && clip.blob.size <= 640044 && !body.trim() && (source || lang === 'Hinglish') && (
+                <button className="textBtn" disabled={locked} onClick={transcribeReply}>
+                  {ui("Transcribe recording")} · Sarvam
+                </button>
+              )}
               {!showText && (
                 <button className="textBtn" onClick={() => edit(true)}>
                   {ui("Add text")}</button>
@@ -329,14 +403,60 @@ function Group({
                 {ui("Written reply (optional)")}<textarea
                   maxLength={1000}
                   rows={3}
+                  ref={originalBox}
                   value={body}
                   onChange={(e) => {
-                    write(e.target.value)
+                    setBody(e.target.value)
                     save(false)
                   }}
                 />
               </label>
             )}
+            {body.trim() && targets.map(code => {
+              const name = languages[code][1]
+              const recipients = chosen.filter(s => s.preference === code).map(tag).join(', ')
+              const hasDraft = versions[code] !== undefined
+              return (
+                <div className="replyVersion" key={code}>
+                  <div className="line wrap spread">
+                    <strong>{name} · {recipients}</strong>
+                    {!versions[code]?.text.trim() && <small>{ui("Original")} · {lang}</small>}
+                  </div>
+                  {hasDraft ? <>
+                    <label>
+                      {ui("Check the maths before sending.")}
+                      <textarea rows={3} maxLength={1000}
+                        ref={el => { editors.current[code] = el }}
+                        aria-label={ui("Check the maths before sending.") + ' · ' + name}
+                        lang={code === 'od' ? 'or' : code}
+                        value={versions[code]?.text}
+                        onChange={e => version(code, e.target.value)} />
+                    </label>
+                    {needsReview(code) && <button className="outline" disabled={locked}
+                      onClick={() => version(code, versions[code]?.text)}>
+                      {ui("Review draft")} · {name}
+                    </button>}
+                    <button className="textBtn" disabled={locked}
+                      onClick={() => { version(code); setFocus(code) }}>
+                      {ui("Use original")} · {lang}
+                    </button>
+                  </> : <div className="line wrap">
+                    {source && <button className="textBtn" disabled={locked}
+                      ref={el => { editors.current[code] = el }}
+                      onClick={() => translate(code)}>
+                      <Languages aria-hidden="true" />
+                      {ui("Translate")} · {name} · Sarvam
+                    </button>}
+                    <button className="textBtn" disabled={locked}
+                      ref={el => { if (!source) editors.current[code] = el }}
+                      onClick={() => { version(code, ''); setFocus(code) }}>
+                      {ui("Add text")} · {name}
+                    </button>
+                  </div>}
+                </div>
+              )
+            })}
+            <small role="status">{transcribing ? ui("Transcribing your explanation…") : pending ? ui("Translate") + ' · ' + languages[pending][1] + '…' : ''}</small>
           </fieldset>
           <div className="line wrap spread">
             <button

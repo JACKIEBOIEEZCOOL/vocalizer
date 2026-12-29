@@ -332,3 +332,34 @@ test('Reject invalid exercises at creation even if the client skips review', asy
     await call('create', key(), {title: 'Invalid', lesson: {...fractions, ...patch}}, 400)
   }
 })
+
+test('Only the teacher can translate. One atomic send delivers just the chosen version and original audio', async t => {
+  const { teacher, invite, submit } = await room(t)
+  const request = { body: feedback.body, from: 'en', to: 'te' }
+  const codes = 'hi en te ta kn ml bn mr gu pa od invalid'.split(' ')
+  const tickets = []
+  for (const preference of codes) tickets.push(await submit({ preference }))
+  for (const key of [invite, tickets[0]]) await call('translate', key, request, 404)
+  for (const to of ['en','bad','constructor','__proto__']) await call('translate', teacher, { ...request, to }, 400)
+  const { items } = await call('teacher', teacher)
+  const variants = Object.fromEntries(codes.filter(c => !['en','invalid'].includes(c)).map(c => [c, 'Hint ' + c]))
+  const audio = wav(1)
+  const message = { ...feedback, audio: audio.toString('base64'), recipients: items.map(pick), variants }
+  await call('send', teacher, { ...message, variants: { hi: ' ' } }, 400)
+  await call('send', teacher, { ...message, variants: { other: 'test' } }, 400)
+  await call('send', teacher, { ...message, recipients: items.map((s,i) => ({id:s.id,rev:s.rev + Number(i === 3)})) }, 409)
+  assert.ok((await call('teacher',teacher)).items.every(s => !s.reply))
+  await call('send',teacher,message)
+  const roster = (await call('teacher',teacher)).items
+  for (const [i, ticket] of tickets.entries()) {
+    const s = await read(ticket)
+    assert.equal(s.preference, codes[i] === 'invalid' ? null : codes[i])
+    assert.equal(s.translation, variants[codes[i]])
+    assert.equal(s.body, feedback.body)
+    assert.ok(!('variants' in s))
+    assert.equal(roster.find(row => row.id === s.id).translation, s.translation)
+    assert.deepEqual(await call('listen',ticket,{kind:'reply',id:s.reply}), audio)
+  }
+  await call('send',teacher,{...feedback, recipients: roster.map(pick)})
+  assert.equal((await read(tickets[0])).translation, undefined)
+})

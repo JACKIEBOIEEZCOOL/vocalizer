@@ -18,7 +18,7 @@ The [separate demo](https://phir-se-classroom.jackieboieezcool.workers.dev/demo)
 
 ## Voice languages
 
-Use the **11 languages** menu near the top of Home, the sample class or a live question. Choosing a language changes the interface and speech together. Without a selection, the interface starts in English and speech uses Hinglish. Spoken questions, confirmations, follow-ups and retries support Hindi/Hinglish, English, Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia. The selection persists in the same browser tab. Teacher recordings play in their original language. Teacher text and learner transcripts stay in their original languages. Some server errors are in English. Interface translations were drafted offline with [IndicTrans2](https://huggingface.co/adalat-ai/ct2-rotary-indictrans2-en-indic-dist-200M) and edited for classroom use. They have not been reviewed by native speakers in all ten languages.
+Use the **11 languages** menu near the top of Home, the sample class or a live question. Choosing a language changes the interface and speech together. Without a selection, the interface starts in English and speech uses Hinglish. Spoken questions, confirmations, follow-ups and retries support Hindi/Hinglish, English, Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia. The selection persists in the same browser tab. Teacher recordings play in their original language. Students can open the original written reply alongside a teacher-approved translation. Learner transcripts stay in their original languages. Some server errors are in English. Interface translations were drafted offline with [IndicTrans2](https://huggingface.co/adalat-ai/ct2-rotary-indictrans2-en-indic-dist-200M) and edited for classroom use. They have not been reviewed by native speakers in all ten languages.
 
 In the sample, **Try answering** creates a response. **Feedback** shows what each learner receives. **Match learners** previews preset written hints for each language before approval. A teacher can instead pick one language or record a shared reply. Live teachers select the reply language before choosing **Use written suggestion**. Changing language never dubs an audio recording.
 
@@ -42,6 +42,14 @@ Saaras v4 uses codemix mode. The server builds possible answers from numbers pre
 Sarvam 105B separately suggests a reason from the original explanation. The teacher sees a quote checked against those words. Unsupported or contradictory suggestions go to follow-up. The server binds the diagnosis to the answer, explanation and private ticket. A changed answer needs a new confirmation. The browser never receives a provider key.
 
 Bulbul v3 narrates a fixed set of Hindi prompts, cached server-side. Browser speech is a fallback. If recognition fails, keep the clip or type instead. A device can block automatic playback, in which case use the play control.
+
+## One reply for a multilingual group
+
+In a live class, select learners and check the **Original** language. Record a note of up to 20 seconds and choose **Transcribe recording** to make an editable draft, or write the hint yourself. Longer recordings up to 30 seconds can still be sent with manually added text. Each student's language choice at submission determines which draft they receive.
+
+**Translate** sends the written draft and language pair to [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text). Each uncached translation uses one shared request per language, independent of student count. Optional transcription sends the teacher recording to Saaras and uses one separate request. Keep names and private details out of the draft. Translation results are cached only while this group is open. Choose a specific source language for automatic translation. For Hinglish or Other, add each language manually.
+
+Review the wording and maths, edit any draft, then **Approve & send** once. A notation check rejects some changed numbers and symbols but cannot verify meaning. Students without a matching draft receive the original. The audio is always the teacher's original recording. The device library saves the original reply only. Apply `0005_reply_languages.sql` before upgrading. Run `python scripts/reply_browser_test.py http://127.0.0.1:8871` against a local preview for a two-phone test with simulated provider responses.
 
 ## Scope and data
 
@@ -94,6 +102,7 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_classroom.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0003_prepared.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0004_lessons.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0005_reply_languages.sql
 npm start -- --port 8871
 ```
 

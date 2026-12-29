@@ -16,3 +16,8 @@ export const languageCodes = Object.keys(languages) as Language[]
 export const replyLanguages = ['Hinglish', ...languageCodes.map(code => languages[code][1]), 'Other']
 export const languageOf = (code: string | null): Language =>
   code && Object.hasOwn(languages, code) ? code as Language : 'hi'
+
+export const isLanguage = (code: unknown): code is Language =>
+  typeof code === 'string' && Object.hasOwn(languages, code)
+export const replyCode = (label: string) =>
+  languageCodes.find(code => languages[code][1] === label)

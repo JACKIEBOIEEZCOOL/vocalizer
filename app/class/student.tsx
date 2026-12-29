@@ -1,6 +1,6 @@
 'use client'
 import { ui } from '../locale'
-import { locale } from '../locale'
+import { locale, preference } from '../locale'
 import { languages, promptText } from '../languages'
 import { VoiceLanguage, useVoiceLanguage } from './voice-language'
 import { EditableName } from './editable-name'
@@ -144,6 +144,7 @@ export function Join({ token, data }: Access) {
       await api('submit', token, {
         ticket: ticket.current,
         nickname,
+        preference: preference(),
         answer: answer.trim() || 'In recording',
         explanation: steps,
         consent,
@@ -480,9 +481,16 @@ export function Student({ token, data, refresh }: Access) {
         <div className="panel livePad liveForm" key={s.reply}>
           <h2 className="line">
             <CheckCircle2 />
-            {ui("Feedback ·")} {s.lang}
+            {ui("Feedback ·")} {s.translation && s.preference ? languages[s.preference][1] : s.lang}
           </h2>
-          {s.body && <p className="liveText">{s.body}</p>}
+          {s.translation && s.preference ? <>
+            <p className="liveText" lang={s.preference === 'od' ? 'or' : s.preference}>{s.translation}</p>
+            <details>
+              <summary>{ui("Original")} · {s.lang}</summary>
+              <p className="liveText">{s.body}</p>
+            </details>
+            {s.spoken === 1 && <small>{ui("Voice note")} · {s.lang}</small>}
+          </> : s.body && <p className="liveText">{s.body}</p>}
           {s.spoken === 1 && <Listen token={token} id={s.reply} reply automatic={!s.retry} />}
           <Question retry text={data.retryQuestion} language={data.language} />
           {s.retry ? (

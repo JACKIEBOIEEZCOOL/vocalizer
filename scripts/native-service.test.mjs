@@ -52,6 +52,8 @@ async function request({code,text,answer,turn='explain',previous='',model,expect
     return result
   } finally { globalThis.fetch=originalFetch }
 }
+// Teacher feedback skips student answer extraction even when it contains a number.
+await request({code:'en',text:'Try x = 0 first.',turn:'reply'})
 assert.equal(results.length,40)
 for(const {code,text,expected,extracted,answer,model,evidence} of results){
   if(extracted!==undefined){

@@ -1,5 +1,10 @@
 {
   "hi": {
+    "Original": "मूल",
+    "Translate": "अनुवाद करें",
+    "Use original": "मूल रखें",
+    "Check the maths before sending.": "भेजने से पहले गणित जाँचें।",
+    "Translation unavailable. Add text or send the original.": "अनुवाद उपलब्ध नहीं है। ख़ुद लिखें या मूल उत्तर भेजें।",
     ". Use an alias and only record your own voice with permission.": ". एक उपनाम का उपयोग करें और केवल अनुमति के साथ अपनी आवाज़ रिकॉर्ड करें।",
     "Add an answer": "एक उत्तर जोड़ें",
     "Add my explanation": "मेरा स्पष्टीकरण जोड़ें",
@@ -475,6 +480,11 @@
     "Remove group": "समूह −"
   },
   "te": {
+    "Original": "అసలు",
+    "Translate": "అనువదించండి",
+    "Use original": "అసలే వాడండి",
+    "Check the maths before sending.": "పంపే ముందు లెక్కలు తనిఖీ చేయండి.",
+    "Translation unavailable. Add text or send the original.": "అనువాదం అందుబాటులో లేదు. మీరే రాయండి లేదా అసలు సమాధానం పంపండి.",
     ". Use an alias and only record your own voice with permission.": ". ఒక అలియాస్ ఉపయోగించండి మరియు అనుమతితో మీ స్వంత స్వరాన్ని మాత్రమే రికార్డ్ చేయండి.",
     "Add an answer": "ఒక సమాధానం జోడించండి",
     "Add my explanation": "నా వివరణను జోడించండి",
@@ -950,6 +960,11 @@
     "Remove group": "గ్రూప్ −"
   },
   "ta": {
+    "Original": "அசல்",
+    "Translate": "மொழிபெயர்",
+    "Use original": "அசலைப் பயன்படுத்து",
+    "Check the maths before sending.": "அனுப்பும் முன் கணக்கைச் சரிபார்க்கவும்.",
+    "Translation unavailable. Add text or send the original.": "மொழிபெயர்ப்பு கிடைக்கவில்லை. நீங்களே எழுதவும் அல்லது அசலை அனுப்பவும்.",
     ". Use an alias and only record your own voice with permission.": ". ஒரு மாற்றுப்பெயரைப் பயன்படுத்தி, உங்கள் சொந்தக் குரலை அனுமதியுடன் மட்டுமே பதிவு செய்யுங்கள்.",
     "Add an answer": "ஒரு பதிலைச் சேர்க்கவும்",
     "Add my explanation": "எனது விளக்கத்தைச் சேர்க்கவும்",
@@ -1425,6 +1440,11 @@
     "Remove group": "குழு −"
   },
   "kn": {
+    "Original": "ಮೂಲ",
+    "Translate": "ಅನುವಾದಿಸಿ",
+    "Use original": "ಮೂಲ ಬಳಸಿ",
+    "Check the maths before sending.": "ಕಳುಹಿಸುವ ಮೊದಲು ಲೆಕ್ಕ ಪರಿಶೀಲಿಸಿ.",
+    "Translation unavailable. Add text or send the original.": "ಅನುವಾದ ಲಭ್ಯವಿಲ್ಲ. ನೀವೇ ಬರೆಯಿರಿ ಅಥವಾ ಮೂಲ ಉತ್ತರ ಕಳುಹಿಸಿ.",
     ". Use an alias and only record your own voice with permission.": ". ಅಲಿಯಾಸ್ ಬಳಸಿ ಮತ್ತು ನಿಮ್ಮ ಸ್ವಂತ ಧ್ವನಿಯನ್ನು ಅನುಮತಿಯೊಂದಿಗೆ ಮಾತ್ರ ರೆಕಾರ್ಡ್ ಮಾಡಿ.",
     "Add an answer": "ಉತ್ತರವನ್ನು ಸೇರಿಸಿ",
     "Add my explanation": "ನನ್ನ ವಿವರಣೆಯನ್ನು ಸೇರಿಸಿ",
@@ -1900,6 +1920,11 @@
     "Remove group": "ಗುಂಪು −"
   },
   "ml": {
+    "Original": "മൂലം",
+    "Translate": "പരിഭാഷപ്പെടുത്തുക",
+    "Use original": "മൂലം ഉപയോഗിക്കുക",
+    "Check the maths before sending.": "അയയ്ക്കുന്നതിന് മുമ്പ് കണക്ക് പരിശോധിക്കുക.",
+    "Translation unavailable. Add text or send the original.": "പരിഭാഷ ലഭ്യമല്ല. സ്വയം എഴുതുക അല്ലെങ്കിൽ യഥാർഥ മറുപടി അയയ്ക്കുക.",
     ". Use an alias and only record your own voice with permission.": ". ഒരു അപരനാമം ഉപയോഗിക്കുക, അനുവാദത്തോടെ നിങ്ങളുടെ സ്വന്തം ശബ്ദം മാത്രം റെക്കോർഡ് ചെയ്യുക.",
     "Add an answer": "ഒരു ഉത്തരം ചേർക്കുക",
     "Add my explanation": "എൻറെ വിശദീകരണം ചേർക്കുക",
@@ -2375,6 +2400,11 @@
     "Remove group": "ഗ്രൂപ്പ് −"
   },
   "mr": {
+    "Original": "मूळ",
+    "Translate": "भाषांतर करा",
+    "Use original": "मूळ वापरा",
+    "Check the maths before sending.": "पाठवण्यापूर्वी गणित तपासा.",
+    "Translation unavailable. Add text or send the original.": "भाषांतर उपलब्ध नाही. स्वतः लिहा किंवा मूळ उत्तर पाठवा.",
     ". Use an alias and only record your own voice with permission.": ". उपनावाचा वापर करा आणि परवानगी घेऊनच तुमचा स्वतःचा आवाज नोंदवा.",
     "Add an answer": "उत्तर जोडा",
     "Add my explanation": "माझे स्पष्टीकरण जोडा",
@@ -2850,6 +2880,11 @@
     "Remove group": "गट −"
   },
   "bn": {
+    "Original": "মূল",
+    "Translate": "অনুবাদ করুন",
+    "Use original": "মূলটি রাখুন",
+    "Check the maths before sending.": "পাঠানোর আগে অঙ্কটি যাচাই করুন।",
+    "Translation unavailable. Add text or send the original.": "অনুবাদ পাওয়া যায়নি। নিজে লিখুন অথবা মূল উত্তর পাঠান।",
     ". Use an alias and only record your own voice with permission.": ". একটি উপনাম ব্যবহার করুন এবং শুধুমাত্র অনুমতি নিয়ে আপনার নিজের কণ্ঠস্বর রেকর্ড করুন।",
     "Add an answer": "একটি উত্তর যোগ করুন",
     "Add my explanation": "আমার ব্যাখ্যা যোগ করুন",
@@ -3325,6 +3360,11 @@
     "Remove group": "গ্রুপ −"
   },
   "gu": {
+    "Original": "મૂળ",
+    "Translate": "અનુવાદ કરો",
+    "Use original": "મૂળ વાપરો",
+    "Check the maths before sending.": "મોકલતા પહેલાં ગણિત તપાસો.",
+    "Translation unavailable. Add text or send the original.": "અનુવાદ ઉપલબ્ધ નથી. જાતે લખો અથવા મૂળ જવાબ મોકલો.",
     ". Use an alias and only record your own voice with permission.": ". ઉપનામનો ઉપયોગ કરો અને માત્ર પરવાનગી સાથે તમારો પોતાનો અવાજ રેકોર્ડ કરો.",
     "Add an answer": "જવાબ ઉમેરો",
     "Add my explanation": "મારી સમજૂતી ઉમેરો",
@@ -3800,6 +3840,11 @@
     "Remove group": "જૂથ −"
   },
   "pa": {
+    "Original": "ਮੂਲ",
+    "Translate": "ਅਨੁਵਾਦ ਕਰੋ",
+    "Use original": "ਮੂਲ ਵਰਤੋ",
+    "Check the maths before sending.": "ਭੇਜਣ ਤੋਂ ਪਹਿਲਾਂ ਗਣਿਤ ਜਾਂਚੋ।",
+    "Translation unavailable. Add text or send the original.": "ਅਨੁਵਾਦ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਆਪ ਲਿਖੋ ਜਾਂ ਮੂਲ ਜਵਾਬ ਭੇਜੋ।",
     ". Use an alias and only record your own voice with permission.": ". ਇੱਕ ਉਪਨਾਮ ਦੀ ਵਰਤੋਂ ਕਰੋ ਅਤੇ ਸਿਰਫ ਆਪਣੀ ਆਵਾਜ਼ ਨੂੰ ਆਗਿਆ ਨਾਲ ਰਿਕਾਰਡ ਕਰੋ।",
     "Add an answer": "ਇੱਕ ਜਵਾਬ ਸ਼ਾਮਲ ਕਰੋ",
     "Add my explanation": "ਮੇਰੀ ਵਿਆਖਿਆ ਸ਼ਾਮਲ ਕਰੋ",
@@ -4275,6 +4320,11 @@
     "Remove group": "ਸਮੂਹ −"
   },
   "od": {
+    "Original": "ମୂଳ",
+    "Translate": "ଅନୁବାଦ କରନ୍ତୁ",
+    "Use original": "ମୂଳ ବ୍ୟବହାର କରନ୍ତୁ",
+    "Check the maths before sending.": "ପଠାଇବା ପୂର୍ବରୁ ଗଣିତ ଯାଞ୍ଚ କରନ୍ତୁ।",
+    "Translation unavailable. Add text or send the original.": "ଅନୁବାଦ ଉପଲବ୍ଧ ନାହିଁ। ନିଜେ ଲେଖନ୍ତୁ କିମ୍ବା ମୂଳ ଉତ୍ତର ପଠାନ୍ତୁ।",
     ". Use an alias and only record your own voice with permission.": ". ଏକ ଉପନାମ ବ୍ଯ଼ବହାର କରନ୍ତୁ ଏବଂ କେବଳ ଅନୁମତି ସହିତ ନିଜ ସ୍ୱରକୁ ରେକର୍ଡ କରନ୍ତୁ।",
     "Add an answer": "ଏକ ଉତ୍ତର ଯୋଡ଼ନ୍ତୁ",
     "Add my explanation": "ମୋର ବ୍ଯ଼ାଖ୍ଯ଼ା ଯୋଡ଼ନ୍ତୁ",

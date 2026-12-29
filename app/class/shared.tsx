@@ -1,4 +1,5 @@
 'use client'
+import type { Language } from '../voice-locales'
 import type { Lesson } from '../lesson'
 import { ui } from '../locale'
 import { locale } from '../locale'
@@ -8,6 +9,8 @@ import { Voice, type Clip } from '../audio'
 
 export type Entry = {
   id: string
+  preference?: Language | null
+  translation?: string
   nickname: string
   answer: string
   explanation: string
@@ -59,6 +62,7 @@ type Diagnosis = {
   proof?: string
 }
 export function api(op: 'recording' | 'listen', key: string, fields: Fields): Promise<Blob>
+export function api(op: 'translate', key: string, fields: Fields): Promise<{ translation: string }>
 export function api(op: 'generate', key: string, fields: Fields): Promise<Lesson>
 export function api(op: 'diagnose', key: string, fields: Fields, signal?: AbortSignal): Promise<Diagnosis>
 export function api(op: 'send', key: string, fields: Fields): Promise<{ count: number }>

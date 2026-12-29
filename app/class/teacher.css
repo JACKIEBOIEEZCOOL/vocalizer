@@ -230,3 +230,15 @@
   .liveRoot .liveHead { display: flex; }
   .liveRail .primary > svg { display: none; }
 }
+
+.liveComposer .replyVersion {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.liveComposer .replyVersion button { min-height: 44px; justify-self: start; white-space: normal; }
+.liveComposer .replyVersion :focus-visible { outline: 3px solid var(--pine); outline-offset: 2px; }
+.liveComposer [role=status]:empty { margin: 0; height: 0; }

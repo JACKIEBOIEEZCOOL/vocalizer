@@ -1,3 +1,5 @@
+import { isLanguage } from '../../voice-locales'
+import { personalReply, translateReply } from './translate'
 import { classify, generateLesson, readLesson } from './author'
 import { checkAnswer, topicsFor, type Lesson } from '../../lesson'
 import { env } from 'cloudflare:workers'
@@ -57,7 +59,7 @@ function wav(value: unknown, seconds: number) {
 }
 type Room = { lesson: string | null; teacher_hash: string; id: string; title: string; invite: string; expires: number }
 const fields = `a.id,a.nickname,a.answer,a.explanation,a.audio IS NOT NULL AS recorded,a.extra,a.reply,a.retry,a.result,a.rev,a.created,
- f.body,f.lang,f.audio IS NOT NULL AS spoken`
+ a.preference,f.variants,f.body,f.lang,f.audio IS NOT NULL AS spoken`
 const lessonOf = (room: { lesson: string | null }): Lesson | undefined =>
   room.lesson ? JSON.parse(room.lesson) : undefined
 async function analyse(answer: string, text: string, lesson?: Lesson) {
@@ -192,8 +194,8 @@ export async function POST(request: Request) {
       // Only a server-verified prediction for a recorded turn can match a teacher-approved reply.
       const match = audio && p.proof && p.confirmed === true && method === 'Sarvam' ? bucket : ''
       const created = await sql(
-        `INSERT OR IGNORE INTO submissions(id,room,student_hash,nickname,answer,explanation,audio,bucket,quote,method,created,reply)
- SELECT ?,?,?,?,?,?,?,?,?,?,?,(SELECT reply FROM prepared_replies WHERE room=? AND bucket=?) WHERE (SELECT count(*) FROM submissions WHERE room=?)<60 AND (?=0 OR ${audioSpace}) AND EXISTS(SELECT 1 FROM classrooms WHERE id=?)`,
+        `INSERT OR IGNORE INTO submissions(id,room,student_hash,nickname,answer,explanation,audio,bucket,quote,method,created,preference,reply)
+ SELECT ?,?,?,?,?,?,?,?,?,?,?,?,(SELECT reply FROM prepared_replies WHERE room=? AND bucket=?) WHERE (SELECT count(*) FROM submissions WHERE room=?)<60 AND (?=0 OR ${audioSpace}) AND EXISTS(SELECT 1 FROM classrooms WHERE id=?)`,
         crypto.randomUUID(),
         room.id,
         hash,
@@ -205,6 +207,7 @@ export async function POST(request: Request) {
         quote,
         method,
         now,
+        isLanguage(p.preference) ? p.preference : null,
         room.id,
         match,
         room.id,
@@ -244,7 +247,7 @@ export async function POST(request: Request) {
           owner.id,
         ).first()
         return item ? send({
-          title: owner.title, expires: owner.expires, item, question: lesson?.question,
+          title: owner.title, expires: owner.expires, item: personalReply(item), question: lesson?.question,
           language: lesson?.language, retryQuestion: owner.reply ? lesson?.retry : undefined,
         }) : missing()
       }
@@ -295,6 +298,17 @@ export async function POST(request: Request) {
     ).first<Room>()
     if (!room) return missing()
     const lesson = lessonOf(room)
+    if (op === 'translate') {
+      const input = field(p.body, 1000)
+      if (!isLanguage(p.from) || !isLanguage(p.to) || p.from === p.to)
+        throw new InputError('Choose two different supported languages.')
+      try {
+        const translation = await translateReply(input, p.from, p.to)
+        return translation ? send({ translation }) : send({ error: 'Translation unavailable.' }, 429)
+      } catch {
+        return send({ error: 'Translation could not be verified.' }, 422)
+      }
+    }
     if (op === 'teacher') {
       const { results } = await sql(
         `SELECT ${fields},a.quote,a.bucket,a.method,EXISTS(SELECT 1 FROM prepared_replies p WHERE p.reply=a.reply) AS instant FROM submissions a LEFT JOIN feedback f ON a.reply=f.id WHERE a.room=? ORDER BY a.created ASC`,
@@ -309,7 +323,7 @@ export async function POST(request: Request) {
         invite: room.invite,
         expires: room.expires,
         lesson,
-        items: results,
+        items: results.map(personalReply),
         prepared: prepared.results,
       })
     }
@@ -398,11 +412,21 @@ export async function POST(request: Request) {
         audio = wav(p.audio, 30),
         lang = field(p.lang, 24)
       if (!body && !audio) throw new InputError('Write or record your feedback.')
+      let variants = null
+      if (p.variants != null) {
+        if (typeof p.variants !== 'object' || Array.isArray(p.variants))
+          throw new InputError('Check the written replies.')
+        const entries = Object.entries(p.variants).map(([code, text]) => {
+          if (!body || !isLanguage(code)) throw new InputError('Check the reply language.')
+          return [code, field(text, 1000)]
+        })
+        if (entries.length) variants = JSON.stringify(Object.fromEntries(entries))
+      }
       const id = crypto.randomUUID()
       // D1 batches run in a transaction. A stale student revision prevents the entire send.
       const [insert, update] = await db.batch([
         sql(
-          `INSERT INTO feedback(id,room,body,lang,audio) SELECT ?,?,?,?,?
+          `INSERT INTO feedback(id,room,body,lang,audio,variants) SELECT ?,?,?,?,?,?
  WHERE (SELECT count(*) FROM submissions a JOIN json_each(?) j ON a.id=json_extract(j.value,'$.id') AND a.rev=json_extract(j.value,'$.rev')
  WHERE a.room=? AND a.bucket=?)=? AND (?=0 OR ${audioSpace})`,
           id,
@@ -410,6 +434,7 @@ export async function POST(request: Request) {
           body,
           lang,
           audio,
+          variants,
           snapshot,
           room.id,
           bucket,
