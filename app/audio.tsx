@@ -467,6 +467,9 @@ export function Recorder({
   )
 }
 export type Saved = {
+  question?: string
+  description?: string
+  savedAt?: number
   id: string
   title: string
   lang: string
@@ -496,4 +499,16 @@ export async function shelf(fn?: (s: IDBObjectStore) => void): Promise<Saved[]> 
       no(tx.error)
     }
   })
+}
+
+export function SavedVoice({ row }: { row: Saved }) {
+  const [src, set] = useState('')
+  useEffect(() => {
+    const link = URL.createObjectURL(row.blob!)
+    set(link)
+    return () => URL.revokeObjectURL(link)
+  }, [row])
+  return src ? (
+    <Voice clip={{ url: src, duration: row.duration!, bars: row.bars! }} name="saved reply" />
+  ) : null
 }

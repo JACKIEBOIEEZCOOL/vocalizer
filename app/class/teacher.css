@@ -242,3 +242,39 @@
 .liveComposer .replyVersion button { min-height: 44px; justify-self: start; white-space: normal; }
 .liveComposer .replyVersion :focus-visible { outline: 3px solid var(--pine); outline-offset: 2px; }
 .liveComposer [role=status]:empty { margin: 0; height: 0; }
+
+.liveEntry[data-review="unclear"], .liveEntry[data-review="limit"] {
+  box-shadow: inset 4px 0 var(--signal);
+}
+.liveEntry:focus-visible, .reviewCheck :focus-visible, .replyFinder :focus-visible {
+  outline: 3px solid var(--pine);
+  outline-offset: 2px;
+}
+.liveEntry .reviewCheck, .liveComposer .replyFinder {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  min-width: 0;
+}
+.reviewCheck > strong, .liveRoot .reviewJump { color: var(--pine); }
+.reviewCheck button, .replyFinder button, .replyFinder summary { min-height: 44px; }
+.reviewCheck .scoreLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(28px, 22%) 4ch;
+  align-items: center;
+  gap: 9px;
+  padding-block: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.scoreLine b { text-align: right; }
+.scoreLine meter { width: 100%; }
+.liveComposer .replyFinder summary { padding-block: 10px; cursor: pointer; font-weight: 650; }
+.replyFinder article {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0,1fr);
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.replyFinder article button { justify-self: start; white-space: normal; }
+.replyFinder small { display: block; }
+.liveComposer select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }

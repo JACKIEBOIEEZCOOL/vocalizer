@@ -25,8 +25,24 @@ export default {
     if (env.SARVAM_API_KEY !== 'fixture') return new Response(null,{status:403})
     if (new URL(request.url).pathname === '/healthz' && request.headers.get('x-offline-test')) return new Response(null, {status:204})
     globalThis.fetch = async (url, init) => {
-      if (!url.endsWith('/v2/chat/completions')) throw Error('Unexpected provider call')
       const data = JSON.parse(init.body)
+      if (url.endsWith('/v2/embeddings')) {
+        if (data.model !== 'embeddinggemma-2' || data.input.some(text => text.includes('PRIVATE')))
+          throw Error('Unexpected retrieval input')
+        return Response.json({data:data.input.map((text,index) => {
+          const embedding = Array(768).fill(0)
+          embedding[index === 0 || text.includes('Boundary') ? 0 : 1] = 1
+          return {index,embedding}
+        }).reverse()})
+      }
+      if (url.endsWith('/v2/systemone')) {
+        if (data.model !== 'sarvam-prism' || data.state.nickname || data.state.id) throw Error('Invalid comparison')
+        if (data.state.explanation === 'Bad quote') throw Error('Simulated outage')
+        const ids = Object.keys(data.questions.group.criteria)
+        const probabilities = Object.fromEntries(ids.map(id => [id,id === 'ask' ? 0.6 : 0.4/(ids.length-1)]))
+        return Response.json({answers:{group:{type:'choice',choice:'ask',probabilities,confidence:0.2}}})
+      }
+      if (!url.endsWith('/v2/chat/completions')) throw Error('Unexpected provider call')
       const input = JSON.parse(data.messages[1].content)
       if (input.conversation.at(-1)?.reply === 'Wait for teacher')
         await new Promise(resolve => setTimeout(resolve,1500))

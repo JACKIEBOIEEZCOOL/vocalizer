@@ -36,7 +36,8 @@ import { EditableName } from '../class/editable-name'
 import { InputModes, Picks, SpokenStep } from '../class/speech'
 import { Resonance } from '../class/resonance'
 import { heardNumbers } from '../class/voice'
-import { Voice, Recorder, shelf, type Saved, type Clip } from '../audio'
+import { exampleProblem, rankReplies } from '../replies'
+import { Voice, Recorder, SavedVoice, shelf, type Saved, type Clip } from '../audio'
 import { type Topic, base, grade } from '../math'
 import data from '../examples.json'
 import { cueFor, type Timing } from '../timing'
@@ -400,6 +401,9 @@ export default function Classroom() {
       return alert(ui("Write a reply or record a voice note first."))
     const n = {
       title: group.title,
+      question: exampleProblem,
+      description: group.description,
+      savedAt: Date.now(),
       lang: note.lang,
       id: Date.now().toString(),
       body: note.body,
@@ -1546,12 +1550,14 @@ export default function Classroom() {
               {clips.filter((c) => tabLang === 'All' || c.lang === tabLang).length === 0 && (
                 <p>{ui("No replies in this language.")}</p>
               )}
-              {clips
+              {(mode === 'respond' && group
+                ? rankReplies(clips, { question: exampleProblem, title: group.title, description: group.description }, note ? [note.lang] : [])
+                  .map(r => r.item) : clips)
                 .filter((c) => tabLang === 'All' || c.lang === tabLang)
                 .map((c) => (
                   <article className="saved" key={c.id}>
                     <h3>{c.title}</h3>
-                    <small>{c.lang}</small>
+                    <small>{c.lang} · {c.question || ui("Original question unavailable")}</small>
                     <p>{c.body}</p>
                     {c.blob && <SavedVoice row={c} />}
                     <div className="line spread">
@@ -1672,15 +1678,4 @@ export default function Classroom() {
       )}
     </>
   )
-}
-function SavedVoice({ row }: { row: Saved }) {
-  const [src, set] = useState('')
-  useEffect(() => {
-    const link = URL.createObjectURL(row.blob!)
-    set(link)
-    return () => URL.revokeObjectURL(link)
-  }, [row])
-  return src ? (
-    <Voice clip={{ url: src, duration: row.duration!, bars: row.bars! }} name="saved reply" />
-  ) : null
 }

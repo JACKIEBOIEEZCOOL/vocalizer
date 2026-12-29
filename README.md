@@ -70,6 +70,20 @@ In a live class, select learners and check the **Original** language. Record a n
 
 Review the wording and maths, edit any draft, then **Approve & send** once. A notation check rejects some changed numbers and symbols but cannot verify meaning. Students without a matching draft receive the original. The audio is always the teacher's original recording. The device library saves the original reply only. Apply `0005_reply_languages.sql` before upgrading. Run `python scripts/reply_browser_test.py http://127.0.0.1:8871` against a local preview for a two-phone test with simulated provider responses.
 
+## Review uncertain answers
+
+In a live class, **Check this explanation** jumps to the first unresolved answer. A teacher can see the original reasoning, any clarifying exchange and why the answer needs attention. After an inconclusive analysis or two unanswered reasoning gaps, use **Keep in group** to confirm manual handling or choose a different group. The server rejects a group send until the flagged recipients are reviewed. A student who is still answering a follow-up is marked separately. Their teacher can intervene directly.
+
+**Compare groups** asks [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) to estimate which lesson group best fits, including a no-match option. This sends the maths question, possible groups, answer, reasoning and completed follow-ups. It omits audio, aliases, private links, retry questions and the answer key. Only flagged, consented submissions are eligible. The estimates are advisory. Prism and the first assessment share a model family, and no classroom calibration has been established. No score moves a learner or sends feedback.
+
+## Reuse a teacher reply
+
+Saved replies stay on this device and include the original question and group description. The quick picker requires the same question, group title and description. It prioritises the recipients' languages. Open **Reply library** to filter by language, check the source question, preview audio or reuse an older reply. The original recording and text load as a draft. Review any quantities and names and approve the recipients before sending.
+
+For a lesson mistake with other saved examples, **Find similar replies** uses [EmbeddingGemma 2 on Token Factory](https://docs.sarvam.ai/api/token-factory/models/embeddinggemma-2) to reorder up to 12 locally shortlisted alternatives by meaning. The request contains question and group metadata only. Leave personal details out of those fields. Library text and audio stay local during search. The closest three are candidates for review. Older saves without question context are available for manual selection.
+
+Each teacher-requested comparison or semantic search uses one shared request. Local matching, filtering, preview and manual review require no model calls. New review flags apply to new assessments. Apply `0007_review.sql` before upgrading. With the offline test Worker running, use `python scripts/assist_browser_test.py http://127.0.0.1:8902` to exercise the review and reuse flow with simulated provider responses.
+
 ## Scope and data
 
 - Hackathon prototype. One question and one retry per class. Use fictional names and consenting testers. Do not put sensitive or identifiable school records here. No voice identification, accounts, email or push notifications.
@@ -123,6 +137,7 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0004_lessons.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0005_reply_languages.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0006_dialogue.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0007_review.sql
 npm start -- --port 8871
 ```
 

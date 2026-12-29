@@ -20,6 +20,7 @@ export type Entry = {
   recorded: number
   bucket: string
   method: string
+  review?: 'unclear' | 'limit' | 'waiting' | null
   quote: string
   rev: number
   reply: string | null
@@ -64,6 +65,8 @@ type Diagnosis = {
   proof?: string
 }
 export function api(op: 'recording' | 'listen', key: string, fields: Fields): Promise<Blob>
+export function api(op: 'related', key: string, fields: Fields): Promise<{ indices: number[] }>
+export function api(op: 'compare', key: string, fields: Fields): Promise<{ scores: { id: string; probability: number }[] }>
 export function api(op: 'translate', key: string, fields: Fields): Promise<{ translation: string }>
 export function api(op: 'generate', key: string, fields: Fields): Promise<Lesson>
 export function api(op: 'diagnose', key: string, fields: Fields, signal?: AbortSignal): Promise<Diagnosis>

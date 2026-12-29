@@ -1,4 +1,6 @@
-import { pendingTurn, type Turn } from '../../dialogue'
+import { compareGroups, findRelated } from './assist'
+import { batchSize, exampleProblem } from '../../replies'
+import { maxTurns, pendingTurn, type Turn } from '../../dialogue'
 import { isLanguage, type Language } from '../../voice-locales'
 import { personalReply, translateReply } from './translate'
 import { classify, generateLesson, readLesson } from './author'
@@ -212,8 +214,8 @@ export async function POST(request: Request) {
       // Only a server-verified prediction for a recorded turn can match a teacher-approved reply.
       const match = audio && p.proof && p.confirmed === true && method === 'Sarvam' ? bucket : ''
       const created = await sql(
-        `INSERT OR IGNORE INTO submissions(id,room,student_hash,nickname,answer,explanation,audio,bucket,quote,method,created,preference,dialogue,reply)
- SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,(SELECT reply FROM prepared_replies WHERE room=? AND bucket=?) WHERE (SELECT count(*) FROM submissions WHERE room=?)<60 AND (?=0 OR ${audioSpace}) AND EXISTS(SELECT 1 FROM classrooms WHERE id=?)`,
+        `INSERT OR IGNORE INTO submissions(id,room,student_hash,nickname,answer,explanation,audio,bucket,quote,method,created,preference,dialogue,review,reply)
+ SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,(SELECT reply FROM prepared_replies WHERE room=? AND bucket=?) WHERE (SELECT count(*) FROM submissions WHERE room=?)<60 AND (?=0 OR ${audioSpace}) AND EXISTS(SELECT 1 FROM classrooms WHERE id=?)`,
         crypto.randomUUID(),
         room.id,
         hash,
@@ -227,6 +229,7 @@ export async function POST(request: Request) {
         now,
         language ?? null,
         probe && bucket === 'ask' ? JSON.stringify([probe]) : null,
+        diagnosis.bucket === 'ask' && method === 'Sarvam' ? (probe ? 'waiting' : 'unclear') : null,
         room.id,
         match,
         room.id,
@@ -301,6 +304,7 @@ export async function POST(request: Request) {
         const pending = pendingTurn(dialogue)
         if (owner.reply || owner.bucket !== 'ask' || (!pending && owner.extra)) return stale()
         const detail = field(p.detail, 480)
+        let review: string | null = null
         let next: Diagnosis = { method: 'manual', bucket: 'manual', quote: '' }
         if (pending) {
           pending.reply = detail
@@ -308,15 +312,20 @@ export async function POST(request: Request) {
           if (owner.method === 'Sarvam' && p.consent === true) {
             next = await analyse(owner.answer, owner.explanation, lesson, dialogue,
               isLanguage(p.language) ? p.language : owner.preference ?? pending.language)
-            if (next.bucket === 'ask' && next.probe) dialogue.push(next.probe)
-            else if (next.bucket === 'ask') next = { method: 'manual', bucket: 'manual', quote: '' }
+            if (next.bucket === 'ask' && next.probe) {
+              review = 'waiting'
+              dialogue.push(next.probe)
+            } else if (next.bucket === 'ask') {
+              review = dialogue.length >= maxTurns ? 'limit' : 'unclear'
+              next = { method: 'manual', bucket: 'manual', quote: '' }
+            }
           }
         }
         // A teacher move or reply during inference wins. Never route prepared audio here.
         const change = await sql(
-          "UPDATE submissions SET extra=?,dialogue=?,bucket=?,method=?,quote=?,rev=rev+1 WHERE id=? AND rev=? AND bucket='ask' AND reply IS NULL",
+          "UPDATE submissions SET extra=?,dialogue=?,bucket=?,method=?,quote=?,review=?,rev=rev+1 WHERE id=? AND rev=? AND bucket='ask' AND reply IS NULL",
           detail, dialogue.length ? JSON.stringify(dialogue) : null, next.bucket, next.method,
-          next.quote, owner.id, owner.rev,
+          next.quote, review, owner.id, owner.rev,
         ).run()
         return change.meta.changes ? send() : stale()
       }
@@ -352,7 +361,7 @@ export async function POST(request: Request) {
     }
     if (op === 'teacher') {
       const { results } = await sql(
-        `SELECT ${fields},a.quote,a.bucket,a.method,EXISTS(SELECT 1 FROM prepared_replies p WHERE p.reply=a.reply) AS instant FROM submissions a LEFT JOIN feedback f ON a.reply=f.id WHERE a.room=? ORDER BY a.created ASC`,
+        `SELECT ${fields},a.quote,a.bucket,a.method,a.review,EXISTS(SELECT 1 FROM prepared_replies p WHERE p.reply=a.reply) AS instant FROM submissions a LEFT JOIN feedback f ON a.reply=f.id WHERE a.room=? ORDER BY a.created ASC`,
         room.id,
       ).all()
       const prepared = await sql(
@@ -387,6 +396,33 @@ export async function POST(request: Request) {
     const topics = lesson ? topicsFor(lesson) : base
     if (!topics.some((b) => b.id === bucket) && bucket !== 'manual' && !/^custom:.{1,40}$/u.test(bucket))
       throw new InputError('Choose or name a group.')
+    if (op === 'related') {
+      const topic = topics.find(g => g.id === bucket)
+      if (!topic || ['ask','correct'].includes(bucket) || !Array.isArray(p.topics) ||
+          !p.topics.length || p.topics.length > batchSize) throw new InputError('Choose a mistake group and saved replies.')
+      const saved = p.topics.map(v => field(v, 750))
+      try {
+        const indices = await findRelated({
+          title: topic.title, description: topic.description, question: lesson?.question ?? exampleProblem,
+        }, saved)
+        return indices ? send({ indices }) : send({error:'Search unavailable.'}, 429)
+      } catch { return send({error:'Search unavailable.'}, 502) }
+    }
+    if (op === 'compare') {
+      // The marker exists only for a consented, unresolved analysis. Never
+      // accept reasoning, transcripts or group descriptions from this client.
+      const row = await sql(
+        "SELECT answer,explanation,dialogue FROM submissions WHERE room=? AND id=? AND rev=? AND bucket=? AND review IN ('unclear','limit','waiting') AND reply IS NULL",
+        room.id, field(p.id, 36), Number(p.rev), bucket,
+      ).first<{answer:string; explanation:string; dialogue:string|null}>()
+      if (!row) return stale()
+      try {
+        const scores = await compareGroups(lesson, {
+          answer: row.answer, explanation: row.explanation, turns: history(row.dialogue),
+        })
+        return scores ? send({ scores }) : send({error:'Comparison unavailable.'}, 429)
+      } catch { return send({error:'Comparison unavailable.'}, 502) }
+    }
     if (op === 'prepare') {
       const audio = wav(p.audio, 30)
       if (!audio || !(lesson ? topics.some(g => g.id === bucket && g.id.startsWith('mistake-')) : ['divide', 'reject', 'checked'].includes(bucket)))
@@ -428,7 +464,7 @@ export async function POST(request: Request) {
     }
     if (op === 'move') {
       const move = await sql(
-        'UPDATE submissions SET bucket=?,rev=rev+1 WHERE room=? AND id=? AND rev=?',
+        'UPDATE submissions SET bucket=?,review=NULL,rev=rev+1 WHERE room=? AND id=? AND rev=?',
         bucket,
         room.id,
         field(p.id, 36),
@@ -469,7 +505,7 @@ export async function POST(request: Request) {
         sql(
           `INSERT INTO feedback(id,room,body,lang,audio,variants) SELECT ?,?,?,?,?,?
  WHERE (SELECT count(*) FROM submissions a JOIN json_each(?) j ON a.id=json_extract(j.value,'$.id') AND a.rev=json_extract(j.value,'$.rev')
- WHERE a.room=? AND a.bucket=?)=? AND (?=0 OR ${audioSpace})`,
+ WHERE a.room=? AND a.bucket=? AND (a.review IS NULL OR a.review='waiting'))=? AND (?=0 OR ${audioSpace})`,
           id,
           room.id,
           body,
@@ -483,7 +519,7 @@ export async function POST(request: Request) {
           audio ? 1 : 0,
         ),
         sql(
-          `UPDATE submissions SET reply=?,retry=NULL,result=NULL,rev=rev+1 WHERE room=? AND id IN (SELECT json_extract(value,'$.id') FROM json_each(?)) AND EXISTS(SELECT 1 FROM feedback WHERE id=?)`,
+          `UPDATE submissions SET reply=?,retry=NULL,result=NULL,review=NULL,rev=rev+1 WHERE room=? AND id IN (SELECT json_extract(value,'$.id') FROM json_each(?)) AND EXISTS(SELECT 1 FROM feedback WHERE id=?)`,
           id,
           room.id,
           snapshot,

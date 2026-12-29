@@ -18,6 +18,8 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { shelf, Recorder, type Saved } from '../audio'
+import { exampleProblem } from '../replies'
+import { ReplyFinder, ReviewCheck, mustReview } from './assist'
 import { Transcript } from './dialogue'
 import { transcribe } from './speech'
 import { Prepared } from './prepared'
@@ -81,6 +83,8 @@ function Group({
   bucket,
   students,
   buckets,
+  library,
+  librarySet,
   notify,
 }: {
   token: string
@@ -89,6 +93,8 @@ function Group({
   lesson?: Lesson
   students: Entry[]
   buckets: string[]
+  library: Saved[]
+  librarySet: (next: Saved[]) => void
   notify: (s: string) => void
 }) {
   const topics = lesson ? topicsFor(lesson) : base
@@ -104,7 +110,6 @@ function Group({
     cache = useRef(new Map<string, string>()),
     editors = useRef<Partial<Record<Language, HTMLElement | null>>>({}),
     [lang, language] = useState<string>(() => languages[languageOf(lesson?.language ?? locale())][1]),
-    [library, librarySet] = useState<Saved[]>([]),
     [saved, save] = useState(false),
     [showText, edit] = useState(false)
   const { clip, change, lock, recording } = useClip(),
@@ -173,12 +178,21 @@ function Group({
     })
   }
   const canSend = chosen.length > 0 && !stale && !(body.trim() && targets.some(needsReview)) && (!!clip || !!body.trim()) && !locked
-  useEffect(() => {
-    shelf()
-      .then(librarySet)
-      .catch(() => {})
-  }, [bucket])
-  const suggested = library.filter((c) => c.title === title)
+  const context = {
+    question: lesson?.question ?? exampleProblem,
+    title, description: topics.find(g => g.id === bucket)?.description ?? '',
+  }
+  function loadSaved(item: Saved) {
+    if ((clip || body.trim()) && !window.confirm(ui("Replace this group’s draft with the saved reply?"))) return false
+    language(item.lang)
+    write(item.body)
+    edit(!!item.body)
+    save(true)
+    change(item.blob && item.bars && item.duration
+      ? { url: URL.createObjectURL(item.blob), blob:item.blob, bars:item.bars, duration:item.duration }
+      : undefined)
+    return true
+  }
   function select(s: Entry) {
     const copy = { ...selected }
     if (copy[s.id] === s.rev) delete copy[s.id]
@@ -191,14 +205,14 @@ function Group({
       if (!name) return
       next = 'custom:' + name
     }
-    if (next === bucket) return
+    if (next === bucket && !mustReview(s)) return
     run(async () => {
       try {
         await api('move', token, { id: s.id, rev: s.rev, bucket: next })
         const copy = { ...selected }
         delete copy[s.id]
         pick(copy)
-        notify(tag(s) + ' ' + ui("moved to") + ' ' + titleOf(next) + '.')
+        notify(tag(s) + ' · ' + (next === bucket ? ui("Reviewed") : ui("moved to") + ' ' + titleOf(next)))
       } finally {
         await refresh()
       }
@@ -240,12 +254,13 @@ function Group({
           <article
             key={s.id}
             data-student={s.id}
+            id={'review-' + s.id} tabIndex={-1} data-review={s.review || undefined}
             className={'liveEntry' + (included ? ' liveChosen' : '')}
           >
             <div className="line wrap liveWho">
               <label>
                 <input
-                  disabled={locked}
+                  disabled={locked || mustReview(s)}
                   aria-label={ui("Include") + ' ' + tag(s)}
                   type="checkbox"
                   checked={included}
@@ -267,6 +282,8 @@ function Group({
             </div>
             <Evidence s={s} />
             {s.recorded === 1 && <Listen token={token} teacher id={s.id} />}
+            {s.review && !s.reply && <ReviewCheck key={s.rev} token={token} entry={s} locked={locked}
+              titleOf={titleOf} keep={() => move(s, bucket)} />}
             {!s.reply ? (
               <select
                 className="groupAction"
@@ -336,38 +353,8 @@ function Group({
             <small>
               {ui("This replaces earlier feedback and starts a new retry for the selected learners.")}</small>
           )}
-          {suggested.length > 0 && (
-            <select
-              aria-label={ui("Suggested replies")}
-              disabled={locked}
-              value=""
-              onChange={(e) => {
-                const item = suggested.find((t) => t.id === e.target.value)
-                if (!item) return
-                language(item.lang)
-                write(item.body)
-                edit(!!item.body)
-                save(true)
-                change(
-                  item.blob && item.bars && item.duration
-                    ? {
-                        url: URL.createObjectURL(item.blob),
-                        blob: item.blob,
-                        bars: item.bars,
-                        duration: item.duration,
-                      }
-                    : undefined,
-                )
-              }}
-            >
-              <option value="">{ui("Use a saved reply for")} {bucket.startsWith('custom:') ? title : ui(title)}</option>
-              {suggested.map((s, i) => (
-                <option value={s.id} key={s.id}>
-                  {s.lang} · {s.body.slice(0, 44) || ui("Voice note") + ' ' + (i + 1)}
-                </option>
-              ))}
-            </select>
-          )}
+          <ReplyFinder token={token} bucket={bucket} context={context} library={library} locked={locked}
+            languages={chosen.map(s => s.preference ? languages[s.preference][1] : lang)} load={loadSaved} />
           <fieldset disabled={busy} className="liveForm">
             <Recorder
               clip={clip}
@@ -468,7 +455,8 @@ function Group({
                 run(async () => {
                   const item: Saved = {
                     id: crypto.randomUUID(),
-                    title,
+                    ...context,
+                    savedAt: Date.now(),
                     lang,
                     body,
                     blob: clip?.blob,
@@ -527,6 +515,13 @@ function Waiting() {
 export function Teacher({ token, data, refresh }: Access) {
   const [notice, notify] = useState(''),
     { busy, err, run } = useTask()
+  const [library, librarySet] = useState<Saved[]>([])
+  useEffect(() => {
+    let active = true
+    shelf().then(rows => { if (active) librarySet(rows) }).catch(() => {})
+    return () => { active = false }
+  }, [token])
+  const flagged = data.items.filter(mustReview)
   const items = data.items,
     invite = href('join', data.invite)
   const groups = new Map<string, Entry[]>()
@@ -573,6 +568,13 @@ export function Teacher({ token, data, refresh }: Access) {
         </aside>
         <div className="liveInbox">
           <AnswerCounts items={items} />
+          {flagged.length > 0 && <button className="textBtn reviewJump" onClick={() => {
+            const first = document.getElementById('review-' + flagged[0].id)
+            first?.focus()
+            first?.scrollIntoView({ block:'center' })
+          }}>
+            {ui("Check this explanation")} · {flagged.length}
+          </button>}
           <div className="notice line" role="status">
             {notice && <CheckCircle2 aria-hidden="true" />}
             {notice}
@@ -590,7 +592,7 @@ export function Teacher({ token, data, refresh }: Access) {
           </details>}
           <Prepared token={token} data={data} refresh={refresh} />
           {Array.from(groups, ([bucket, students]) => (
-            <Group key={bucket} lesson={data.lesson} {...{ token, refresh, bucket, buckets, students, notify }} />
+            <Group key={bucket} lesson={data.lesson} {...{ token, refresh, bucket, buckets, students, library, librarySet, notify }} />
           ))}
         </div>
         <aside className="liveSecurity">

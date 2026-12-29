@@ -30,7 +30,7 @@ async function transaction(work) {
 }
 
 export async function migrate() {
-  const names = ['0001_limits', '0002_classroom', '0003_prepared', '0004_lessons', '0005_reply_languages', '0006_dialogue']
+  const names = ['0001_limits', '0002_classroom', '0003_prepared', '0004_lessons', '0005_reply_languages', '0006_dialogue', '0007_review']
   const scripts = await Promise.all(names.map(name => readFile('../drizzle/' + name + '.sql', 'utf8')))
   await transaction(async client => {
     for (const script of scripts) {

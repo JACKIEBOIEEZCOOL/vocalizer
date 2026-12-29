@@ -4,7 +4,7 @@ import test from 'node:test'
 import { build } from '../render/node_modules/esbuild/lib/main.js'
 
 const js = await build({
-  stdin: { contents: "export * from './app/api/classroom/translate'; export * from './app/api/classroom/author'; export * from './app/lesson'",
+  stdin: { contents: "export * from './app/replies'; export * from './app/api/classroom/assist'; export * from './app/api/classroom/translate'; export * from './app/api/classroom/author'; export * from './app/lesson'",
     resolveDir: process.cwd(), loader: 'ts' },
   bundle:true, write:false, platform:'node', format:'esm',
   plugins:[{ name:'test-db', setup(b) {
@@ -16,7 +16,7 @@ const js = await build({
     `}))
   }}],
 })
-const { translateReply, checkAnswer, generateLesson, classify } = await import('data:text/javascript;base64,' +
+const { findRelated, compareGroups, rankReplies, translateReply, checkAnswer, generateLesson, classify } = await import('data:text/javascript;base64,' +
   Buffer.from(js.outputFiles[0].contents).toString('base64'))
 
 test('Numeric keys compare exact sets, signs, decimal fractions and scripts', () => {
@@ -89,4 +89,68 @@ test('Translation uses the shared quota, sends only the hint and rejects changed
   globalThis.allowCalls = false
   assert.equal(await translateReply(input,'en','te'), null)
   assert.equal(mock.mock.callCount(), 8)
+})
+
+test('Exact reuse preserves mathematical signs, exponents, group meaning and language preference', () => {
+  const target = {title:'Perimeter',description:'Added the sides.',question:'Calculate A² − B.'}
+  const row = { ...target, lang:'English', body:'Check units.' }
+  const items = [
+    { ...row, question:'Calculate A² + B.' }, { ...row, question:'Calculate A2 − B.' },
+    { ...row, description:'Multiplied the sides.' }, { ...row, question:undefined },
+    { ...row, title:'Area' }, row, { ...row, lang:'Telugu' },
+  ]
+  const results = rankReplies(items, target, ['Telugu'])
+  assert.deepEqual(results.filter(r => r.exact).map(r => r.item.lang), ['Telugu','English'])
+  assert.equal(results[0].item.lang,'Telugu')
+})
+
+test('Semantic search orders out-of-order vectors and rejects malformed batches', async t => {
+  globalThis.allowCalls = true
+  t.after(() => { delete globalThis.allowCalls })
+  const vector = k => Array.from({length:768}, (_,i)=>Number(i === k))
+  const target = {title:'Perimeter',question:'Square side 4',description:'Added the sides',body:'PRIVATE'}
+  const docs = ['Multiplied','Boundary']
+  const data = [{index:2,embedding:vector(1)}, {index:0,embedding:vector(1)}, {index:1,embedding:vector(0)}]
+  let response = data
+  const fetch = t.mock.method(globalThis,'fetch',async (url,options) => {
+    assert.equal(url,'https://api.sarvam.ai/v2/embeddings')
+    const {model,input} = JSON.parse(options.body)
+    assert.equal(model,'embeddinggemma-2')
+    assert.ok(input[0].startsWith('task: search result | query: '))
+    assert.ok(!input.join(' ').includes('PRIVATE'))
+    assert.equal(input[1],'title: none | text: Multiplied')
+    return Response.json({data:response})
+  })
+  assert.deepEqual(await findRelated(target,docs),[1,0])
+  for (response of [[],[data[0],data[0],data[2]],[...data.slice(1),{index:2,embedding:vector(-1)}]])
+    await assert.rejects(findRelated(target,docs))
+  globalThis.allowCalls = false
+  assert.equal(await findRelated(target,docs),null)
+  assert.equal(fetch.mock.callCount(),4)
+})
+
+test('Prism compares teacher-defined choices without a key, alias, transcript metadata or retry', async t => {
+  globalThis.allowCalls = true
+  t.after(() => { delete globalThis.allowCalls })
+  const lesson = {question:'Find the area.',answer:'81',retry:'PRIVATE',mistakes:[
+    {title:'Perimeter',description:'Added sides',hint:'PRIVATE'}]}
+  const work = {nickname:'PRIVATE',id:'PRIVATE',answer:'36',explanation:'I guessed.',
+    turns:[{question:'Which step?',reply:'Added sides',anchor:'PRIVATE'},{question:'PRIVATE'}]}
+  let group = {type:'choice',choice:'ask',confidence:.3,probabilities:{ask:.65,'mistake-0':.35}}
+  const fetch = t.mock.method(globalThis,'fetch',async (url, options) => {
+    assert.equal(url,'https://api.sarvam.ai/v2/systemone')
+    assert.ok(!/PRIVATE|81/.test(options.body))
+    const {model,questions,state} = JSON.parse(options.body)
+    assert.equal(model,'sarvam-prism')
+    assert.deepEqual(Object.keys(questions.group.criteria),['mistake-0','ask'])
+    assert.equal(state.conversation.length,1)
+    return Response.json({answers:{group}})
+  })
+  const scores = await compareGroups(lesson,work)
+  assert.deepEqual(scores[0],{id:'ask', probability:.65})
+  group = {...group,probabilities:{ask:.2,bogus:.8}}
+  await assert.rejects(compareGroups(lesson,work))
+  globalThis.allowCalls = false
+  assert.equal(await compareGroups(lesson,work),null)
+  assert.equal(fetch.mock.callCount(),2)
 })
