@@ -45,6 +45,14 @@ test('A reviewed lesson drives classification, with evidence and quota checks', 
   assert.equal(plan.retry, reply.retry)
   assert.deepEqual(JSON.parse(sent.messages[1].content), { question, language:'Tamil' })
   assert.equal(sent.response_format.json_schema.name, 'lesson')
+  reply.retry = JSON.stringify({question: plan.retry, language: 'Tamil'})
+  assert.deepEqual(await generateLesson(question, 'ta'), plan)
+  for (const nested of [{question}, {question: 16}, {language:'Tamil'}, {question: reply.retry}]) {
+    reply.retry = JSON.stringify(nested)
+    await assert.rejects(generateLesson(question, 'ta'))
+  }
+  reply.retry = '{1, 3, 5} has what median?'
+  assert.equal((await generateLesson(question, 'ta')).retry, reply.retry)
   reply = {label:'mistake-0',quote:'added all the sides'}
   const steps = 'I added all the sides.'
   assert.equal((await classify(plan,'36',steps)).bucket,'mistake-0')

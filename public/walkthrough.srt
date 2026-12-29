@@ -1,0 +1,131 @@
+1
+00:00:00,000 --> 00:00:05,490
+A student says three. Did they cancel x? Or did they just guess?
+
+2
+00:00:05,500 --> 00:00:08,490
+You can hear the step that led to the answer.
+
+3
+00:00:08,500 --> 00:00:12,790
+[App, Hindi] x squared equals three x. Give your answer and your method.
+
+4
+00:00:12,800 --> 00:00:16,790
+[Student, Hinglish] I cancelled one x on both sides and got three.
+
+5
+00:00:16,800 --> 00:00:19,890
+[App, Hindi] You cancelled x and got three? Yes or no?
+
+6
+00:00:19,900 --> 00:00:21,090
+[Student] Haan. Yes.
+
+7
+00:00:21,100 --> 00:00:24,190
+[App, Hindi] Answer sent. Your teacher’s reply will appear here.
+
+8
+00:00:24,200 --> 00:00:28,190
+Here’s the catch. The model thought simplifying meant dividing.
+
+9
+00:00:28,200 --> 00:00:30,390
+The student never said that.
+
+10
+00:00:30,400 --> 00:00:33,090
+So I moved that answer back to review.
+
+11
+00:00:33,100 --> 00:00:36,490
+On another, Prism found no clear match.
+
+12
+00:00:36,500 --> 00:00:39,070
+For students who did cancel x,
+
+13
+00:00:39,080 --> 00:00:43,040
+I can search earlier replies by the mistake they made.
+
+14
+00:00:43,050 --> 00:00:45,290
+This one fits a different equation.
+
+15
+00:00:45,300 --> 00:00:49,090
+I’ll record a fresh explanation for three students.
+
+16
+00:00:49,100 --> 00:00:52,230
+I check the Telugu translation before I send it.
+
+17
+00:00:52,240 --> 00:00:54,590
+The recording stays in English.
+
+18
+00:00:54,600 --> 00:01:00,120
+I can also approve a recording for future matches in this class.
+
+19
+00:01:00,130 --> 00:01:03,710
+[Teacher] When you divide by x, you lose zero.
+
+20
+00:01:03,720 --> 00:01:06,170
+Try factoring first.
+
+21
+00:01:06,180 --> 00:01:10,440
+[App, Hindi] Now y squared equals seven y. Find all values of y.
+
+22
+00:01:10,450 --> 00:01:13,440
+[Student] My answer is zero and seven.
+
+23
+00:01:13,450 --> 00:01:16,590
+This time, the student gives both roots.
+
+24
+00:01:16,600 --> 00:01:19,340
+The teacher sees the retry too.
+
+25
+00:01:19,350 --> 00:01:22,370
+What if I want to ask my own question?
+
+26
+00:01:22,380 --> 00:01:24,270
+Let’s try geometry.
+
+27
+00:01:24,280 --> 00:01:27,590
+[Teacher] A square has a side length of nine centimetres.
+
+28
+00:01:27,600 --> 00:01:30,640
+What is its area in square centimetres?
+
+29
+00:01:32,640 --> 00:01:38,730
+I check the answer key, edit the retry and keep two suggested mistakes.
+
+30
+00:01:38,740 --> 00:01:41,340
+Thirty-six could be a guess.
+
+31
+00:01:41,350 --> 00:01:44,380
+So the app asks how they got there.
+
+32
+00:01:44,390 --> 00:01:47,360
+They added the four sides. Now I know what to explain.
+
+33
+00:01:47,370 --> 00:01:51,040
+Perimeter measures the edge. Area measures the inside.

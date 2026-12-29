@@ -56,13 +56,20 @@ export async function generateLesson(question: string, lang: unknown) {
     'Design a short maths exercise for a teacher. Solve their exact question independently. ' +
     'Only accept unambiguous numerical questions with a finite set of answers. If invalid, incomplete, or not representable, return empty keys and no mistakes. ' +
     'Use bare integers, finite decimals or integer fractions for the keys. No units, variable names, prose or approximations. Separate multiple values with commas. ' +
-    'Generate a fresh, standalone retry testing the same reasoning at similar difficulty, using different quantities and a different answer. Solve it and double-check both keys. ' +
+    'Generate a fresh, standalone retry testing the same reasoning at similar difficulty, using different quantities and a different answer. Return only the question text in retry. Solve it and double-check both keys. ' +
     'Invent two or three distinct likely mistakes specific to this problem. Each has a short title under 60 characters, description of an observable wrong step under 200 characters, ' +
     'and a hint under 200 characters asking a guiding question without revealing the final answer. Do not add groups for correct or unclear work. ' +
     'Write all prose and the retry in the requested language, preserving mathematical notation.',
     { question, language: languages[language][1] })
   if (!draft) return null
-  return readLesson({ ...draft, question, language })
+  // A schema-valid string can still contain an encoded {question, language} object.
+  // Unwrap only the question and run the usual lesson checks on the result.
+  let retry = draft.retry
+  if (typeof retry === 'string' && /^\s*\{\s*"/.test(retry)) {
+    retry = JSON.parse(retry).question
+    if (typeof retry !== 'string' || /^\s*\{\s*"/.test(retry)) throw new Error('Invalid retry question')
+  }
+  return readLesson({ ...draft, retry, question, language })
 }
 
 const ask = { method: 'Sarvam', bucket: 'ask', quote: '' }
