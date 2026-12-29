@@ -39,93 +39,105 @@ The student never said that.
 So I moved that answer back to review.
 
 11
-00:00:33,100 --> 00:00:36,490
+00:00:33,100 --> 00:00:36,390
 On another, Prism found no clear match.
 
 12
-00:00:36,500 --> 00:00:39,070
-For students who did cancel x,
+00:00:36,400 --> 00:00:41,790
+[Telugu] My answer is three. I removed x from both sides.
 
 13
-00:00:39,080 --> 00:00:43,040
-I can search earlier replies by the mistake they made.
+00:00:41,800 --> 00:00:46,590
+[Tamil] My answer is three. I removed x from both sides.
 
 14
-00:00:43,050 --> 00:00:45,290
-This one fits a different equation.
+00:00:46,600 --> 00:00:51,490
+[Marathi] My answer is three. I removed x from both sides.
 
 15
-00:00:45,300 --> 00:00:49,090
-I’ll record a fresh explanation for three students.
+00:00:51,500 --> 00:00:54,070
+For students who did cancel x,
 
 16
-00:00:49,100 --> 00:00:52,230
-I check the Telugu translation before I send it.
+00:00:54,080 --> 00:00:58,040
+I can search earlier replies by the mistake they made.
 
 17
-00:00:52,240 --> 00:00:54,590
-The recording stays in English.
+00:00:58,050 --> 00:01:00,290
+This one fits a different equation.
 
 18
-00:00:54,600 --> 00:01:00,120
-I can also approve a recording for future matches in this class.
+00:01:00,300 --> 00:01:04,090
+I’ll record a fresh explanation for three students.
 
 19
-00:01:00,130 --> 00:01:03,710
-[Teacher] When you divide by x, you lose zero.
+00:01:04,100 --> 00:01:07,230
+I check the Telugu translation before I send it.
 
 20
-00:01:03,720 --> 00:01:06,170
-Try factoring first.
+00:01:07,240 --> 00:01:09,590
+The recording stays in English.
 
 21
-00:01:06,180 --> 00:01:10,440
-[App, Hindi] Now y squared equals seven y. Find all values of y.
+00:01:09,600 --> 00:01:15,120
+I can also approve a recording for future matches in this class.
 
 22
-00:01:10,450 --> 00:01:13,440
-[Student] My answer is zero and seven.
+00:01:15,130 --> 00:01:18,710
+[Teacher] When you divide by x, you lose zero.
 
 23
-00:01:13,450 --> 00:01:16,590
-This time, the student gives both roots.
+00:01:18,720 --> 00:01:21,170
+Try factoring first.
 
 24
-00:01:16,600 --> 00:01:19,340
-The teacher sees the retry too.
+00:01:21,180 --> 00:01:25,440
+[App, Hindi] Now y squared equals seven y. Find all values of y.
 
 25
-00:01:19,350 --> 00:01:22,370
-What if I want to ask my own question?
+00:01:25,450 --> 00:01:28,440
+[Student] My answer is zero and seven.
 
 26
-00:01:22,380 --> 00:01:24,270
-Let’s try geometry.
+00:01:28,450 --> 00:01:31,590
+This time, the student gives both roots.
 
 27
-00:01:24,280 --> 00:01:27,590
-[Teacher] A square has a side length of nine centimetres.
+00:01:31,600 --> 00:01:34,340
+The teacher sees the retry too.
 
 28
-00:01:27,600 --> 00:01:30,640
-What is its area in square centimetres?
+00:01:34,350 --> 00:01:37,370
+What if I want to ask my own question?
 
 29
-00:01:32,640 --> 00:01:38,730
-I check the answer key, edit the retry and keep two suggested mistakes.
+00:01:37,380 --> 00:01:39,270
+Let’s try geometry.
 
 30
-00:01:38,740 --> 00:01:41,340
-Thirty-six could be a guess.
+00:01:39,280 --> 00:01:42,590
+[Teacher] A square has a side length of nine centimetres.
 
 31
-00:01:41,350 --> 00:01:44,380
-So the app asks how they got there.
+00:01:42,600 --> 00:01:45,640
+What is its area in square centimetres?
 
 32
-00:01:44,390 --> 00:01:47,360
-They added the four sides. Now I know what to explain.
+00:01:47,640 --> 00:01:53,730
+I check the answer key, edit the retry and keep two suggested mistakes.
 
 33
-00:01:47,370 --> 00:01:51,040
+00:01:53,740 --> 00:01:56,340
+Thirty-six could be a guess.
+
+34
+00:01:56,350 --> 00:01:59,380
+So the app asks how they got there.
+
+35
+00:01:59,390 --> 00:02:02,360
+They added the four sides. Now I know what to explain.
+
+36
+00:02:02,370 --> 00:02:06,040
 Perimeter measures the edge. Area measures the inside.
