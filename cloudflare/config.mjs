@@ -8,9 +8,10 @@ const config = {
   workers_dev: true,
   preview_urls: false,
   assets: {
+    binding: 'ASSETS',
     directory: '../render/dist/client',
     not_found_handling: 'single-page-application',
-    run_worker_first: ['/api/*', '/healthz'],
+    run_worker_first: ['/walkthrough.mp4', '/api/*', '/healthz'],
   },
   d1_databases: [{
     binding: 'DB',
