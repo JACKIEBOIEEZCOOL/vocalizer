@@ -39,9 +39,28 @@ The browser records mono 16 kHz WAV files. A local energy detector looks for sus
 
 Saaras v4 uses codemix mode. The server builds possible answers from numbers present in the transcript. Sarvam 105B selects the student's stated answer or abstains. For number words the app keeps the earlier quote-based converter. Unsupported answers go to review. The extraction request contains no solution key.
 
-Sarvam 105B separately suggests a reason from the original explanation. The teacher sees a quote checked against those words. Unsupported or contradictory suggestions go to follow-up. The server binds the diagnosis to the answer, explanation and private ticket. A changed answer needs a new confirmation. The browser never receives a provider key.
+Sarvam 105B separately suggests a reason from the original explanation. The teacher sees a quote checked against those words. Unclear reasoning can trigger a question. Unsupported suggestions go to teacher review. The server binds the diagnosis to the answer, explanation and private ticket. A changed answer needs a new confirmation. The browser never receives a provider key.
 
 Bulbul v3 narrates a fixed set of Hindi prompts, cached server-side. Browser speech is a fallback. If recognition fails, keep the clip or type instead. A device can block automatic playback, in which case use the play control.
+
+## Conversational follow-ups
+
+Try **Start voice** in a live class, or add a new answer with **Try answering** in the demo. Explain one real step and confirm your answer. If the reasoning is unclear, Sarvam 105B can return a question in the same response as its assessment. Clear answers skip this. Saved demo records are unchanged.
+
+The student sees the phrase behind the question. **Speak my next step** reads the question using device speech when available, then listens. Edit the transcript or type a reply. Turn off processing to send a typed detail for teacher review. The teacher sees the conversation, including any evidence used to suggest a new group. A clarification never triggers an instant recording.
+
+With processing enabled, reassessment sends the original answer and reasoning, the maths task and relevant groups, and the conversation so far. After two questions, an invalid response, or provider failure, any unresolved answer goes to the teacher. Checks on quotes, numbers and repetition cannot guarantee that every question is relevant. The live room saves the conversation with the submission until withdrawal or class cleanup. Apply `0006_dialogue.sql` before updating.
+
+### Offline conversation test
+
+Build the client first. Use the local test configuration below only with Wrangler's local mode. The fixture intercepts model requests. It checks handling of scripted replies, not model quality.
+
+```sh
+npx wrangler d1 migrations apply DB --local --config scripts/dialogue-local.json
+npx wrangler dev --local --config scripts/dialogue-local.json --port 8902
+# In another terminal
+python scripts/dialogue_browser_test.py http://127.0.0.1:8902
+```
 
 ## One reply for a multilingual group
 
@@ -56,7 +75,7 @@ Review the wording and maths, edit any draft, then **Approve & send** once. A no
 - Hackathon prototype. One question and one retry per class. Use fictional names and consenting testers. Do not put sensitive or identifiable school records here. No voice identification, accounts, email or push notifications.
 - Teacher, join and per-submission links are different bearer credentials. Anyone holding a private link has its privileges. The invitation cannot read the roster. Links use URL fragments. Treat screenshots, browser history and clipboard as sensitive.
 - D1 stores room state, submissions, attached audio, feedback, retries and usage counters. Student withdrawal and teacher deletion are available. Access expires after seven days. Expired classroom rows are cleared on later room creation. Explicitly saved library copies remain in that browser's IndexedDB until removed through the demo Library. Avoid saving clips on shared devices.
-- Opt-in live transcription sends audio to Sarvam. Extraction sends the transcript or correction. The fallback converter can use the previous value for mixed word and digit corrections. A numberless correction hides that value. Live diagnosis sends the answer and explanation. Fixed prompts contain no user data. The configured demo budget is shared across visitors at 60 provider calls per IST day and 180 total. A standard voice turn uses two transcriptions, one extraction and one diagnosis, plus uncached narration. Spoken retries add a transcription and extraction. Plain confirmations and free-form follow-ups skip extraction. No provider key is needed for manual review.
+- Opt-in live transcription sends audio to Sarvam. Extraction sends the transcript or correction. The fallback converter can use the previous value for mixed word and digit corrections. A numberless correction hides that value. Live diagnosis sends the answer and explanation. Fixed prompts contain no user data. The configured demo budget is shared across visitors at 60 provider calls per IST day and 180 total. A standard voice turn uses two transcriptions, one extraction and one diagnosis, plus uncached narration. Spoken retries add a transcription and extraction. Plain confirmations and free-form follow-ups skip number extraction. Each spoken clarification uses one transcription, then one reassessment if enabled. No provider key is needed for manual review.
 - Maximum 60 submissions per class and 250 active rooms. Public demo quotas are shared. There is no production identity or per-user abuse protection.
 - The demo measures an answer on a fresh question. It does not establish learning impact, time savings or model accuracy on classroom speech.
 
@@ -103,6 +122,7 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0003_prepared.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0004_lessons.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0005_reply_languages.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0006_dialogue.sql
 npm start -- --port 8871
 ```
 

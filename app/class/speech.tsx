@@ -105,6 +105,8 @@ export function VoiceSignal({ phase }: { phase: Phase | 'wait' }) {
 
 export function SpokenStep({
   retry = false,
+  manualOnly = false,
+  permissions,
   question,
   language,
   busy,
@@ -112,6 +114,8 @@ export function SpokenStep({
   sample,
 }: {
   retry?: boolean
+  manualOnly?: boolean
+  permissions?: ReactNode
   question?: string
   language?: string
   busy: boolean
@@ -119,7 +123,7 @@ export function SpokenStep({
   sample?: { input?: string; result?: ReactNode }
 }) {
   const [value, write] = useState(sample?.input ?? ''),
-    [typing, setTyping] = useState(false),
+    [editing, setTyping] = useState(false),
     [transcript, show] = useState(''),
     [err, error] = useState('')
   const [phase, set] = useState<'edit' | 'prompt' | 'listen' | 'wait'>('edit')
@@ -127,6 +131,7 @@ export function SpokenStep({
   const generation = useRef(0)
   const request = useRef<AbortController | null>(null)
   const field = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
+  const typing = editing || manualOnly
   const max = retry ? 50 : sample ? 300 : 480
   const label = retry ? ui("New answer") : sample ? ui("Add the step you took") : ui("Your next step")
   const action = sample
@@ -199,8 +204,8 @@ export function SpokenStep({
     <>
       {phase === 'edit' ? (
         <>
-          <InputModes typing={typing} disabled={busy}
-            switchTo={(next) => next ? openEditor() : setTyping(false)} />
+          {!manualOnly && <InputModes typing={typing} disabled={busy}
+            switchTo={(next) => next ? openEditor() : setTyping(false)} />}
           {retry && transcript && (
             <>
               <p className={styles.heard}>“{transcript}”</p>
@@ -223,6 +228,7 @@ export function SpokenStep({
                 />
               ) : (
                 <textarea
+                  disabled={busy}
                   id={sample ? 'follow' : undefined}
                   ref={(el) => { field.current = el }}
                   rows={3}
@@ -271,6 +277,7 @@ export function SpokenStep({
               </small>
             </div>
           </>}
+          {permissions}
           {sample?.input === value && sample.result}
         </>
       ) : (

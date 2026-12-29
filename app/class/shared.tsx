@@ -1,4 +1,5 @@
 'use client'
+import type { Turn } from '../dialogue'
 import type { Language } from '../voice-locales'
 import type { Lesson } from '../lesson'
 import { ui } from '../locale'
@@ -15,6 +16,7 @@ export type Entry = {
   answer: string
   explanation: string
   extra: string
+  dialogue?: Turn[]
   recorded: number
   bucket: string
   method: string

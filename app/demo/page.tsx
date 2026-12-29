@@ -1,6 +1,8 @@
 'use client'
 import { suggestion } from '../suggestions'
-import { ui } from '../locale'
+import { ui, preference } from '../locale'
+import { pendingTurn, type Turn } from '../dialogue'
+import { FollowUp, Transcript } from '../class/dialogue'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import {
   LibraryBig,
@@ -54,6 +56,7 @@ type Entry = {
   duration?: number
   bars?: number[]
   mine?: boolean
+  dialogue?: Turn[]
   method?: string
   correct?: boolean
   guarded?: boolean
@@ -172,7 +175,7 @@ function Dialog({ title, close, children }: { title: string; close: () => void; 
     </dialog>
   )
 }
-async function sarvam(x: Blob | { answer: string; text: string }) {
+async function sarvam(x: Blob | { answer: string; text: string; language?: Language; turns?: Turn[] }) {
   const res = await fetch('/api/sarvam', {
     method: 'POST',
     headers: {
@@ -458,13 +461,15 @@ export default function Classroom() {
     if (!consent && !manual) return alert(ui("Allow Sarvam processing or choose manual review."))
     if (!text.trim() && !audio) return alert(ui("Add your reasoning. If you’re unsure, say so."))
     if (text.length > 480) return alert(ui("Shorten your explanation to 480 characters."))
+    let probe: Turn | undefined
     let label = 'ask',
       quote = '',
       guarded = false
     if (!manual) {
       busy('text')
       try {
-        const d = await sarvam({ answer, text })
+        const d = await sarvam({ answer, text, language: preference() })
+        probe = d.probe
         label = d.label
         guarded = d.check === 'uncertain'
         quote = d.quote || ''
@@ -492,6 +497,7 @@ export default function Classroom() {
       answer: answer.trim(),
       text: text.trim(),
       suggestion: label,
+      dialogue: label === 'ask' && probe ? [probe] : undefined,
       quote,
       guarded,
       cue: audio ? cueFor(timing, text.trim(), quote, audio.duration) : undefined,
@@ -509,6 +515,31 @@ export default function Classroom() {
     write('')
     naming('')
     agree(false)
+  }
+  async function clarify(entry: Entry, reply: string, consent: boolean) {
+    const pending = pendingTurn(entry.dialogue)
+    if (!pending || paused) return
+    const turns = entry.dialogue!.map(turn => turn === pending ? { ...turn, reply } : turn)
+    let suggestion = 'ask', quote = ''
+    busy('clarify')
+    try {
+      if (consent) {
+        const res = await sarvam({ answer: entry.answer, text: entry.text,
+          language: preference() ?? pending.language, turns })
+        if (res.probe) turns.push(res.probe)
+        else if (res.label !== 'ask' && (res.label === 'correct'
+          ? entry.correct : grade(entry.answer, 3) === 'more' && entry.answer.includes('3'))) {
+          suggestion = res.label
+          quote = res.quote
+        }
+      }
+    } catch {
+      alert(ui("Your teacher will review your steps manually."))
+    } finally {
+      rows(list => list.map(e => e.id === entry.id
+        ? { ...e, dialogue: turns, suggestion, quote, cue: undefined, guarded: false } : e))
+      busy('')
+    }
   }
   function send() {
     const updates: Record<string, Post> = {}
@@ -662,7 +693,11 @@ export default function Classroom() {
           <small>{ui("Answer")} · x = {active.answer}</small>
         </div>
       </div>
-      {received ? (
+      {!received && mode === 'student' && active.dialogue && pendingTurn(active.dialogue) ? (
+        <div className="sampleStep liveNarrow">
+          <FollowUp sample turns={active.dialogue} busy={paused} commit={(text, consent) => clarify(active, text, consent)} />
+        </div>
+      ) : received ? (
         <>
           <div className="message">
             <div className="line">
@@ -714,11 +749,12 @@ export default function Classroom() {
           {ui("Your answer is in the teacher’s queue. Review it in this tab to send feedback.")}</div>
       )}
       <div className="line spread wrap">
-        <button className="outline" onClick={() => go('review', entries.indexOf(active))}>
+        <button className="outline" disabled={paused} onClick={() => go('review', entries.indexOf(active))}>
           {ui("Review as teacher")}</button>
         {mode === 'student' && (
           <button
             className="textBtn"
+            disabled={paused}
             onClick={() => {
               submitted('')
               alert('')
@@ -742,7 +778,7 @@ export default function Classroom() {
   const proposed = (e: Entry) => changes[e.id] || choices[e.id] || e.suggestion
   const type = proposed(item)
   const bucket = (id: string) => entries.filter((e) => proposed(e) === id)
-  const unresolved = (e: Entry) => shouldClarify(e.text, e.suggestion)
+  const unresolved = (e: Entry) => shouldClarify(e.dialogue?.at(-1)?.reply ?? e.text, e.suggestion)
   const flag = (e: Entry) =>
     unresolved(e) &&
     !okFlag[e.id] &&
@@ -956,7 +992,7 @@ export default function Classroom() {
             </div>
             {item.text ? (
               <p className="original" lang={item.language === 'od' ? 'or' : item.language}>
-                <Highlight s={item.text} q={item.quote} />
+                <Highlight s={item.text} q={item.dialogue?.length ? '' : item.quote} />
               </p>
             ) : (
               <p>{ui("Listen to the recording to review this answer.")}</p>
@@ -967,6 +1003,7 @@ export default function Classroom() {
                 {item.correct ? ui("Both roots are present.") : ui("The answer is incomplete or incorrect.")}{' '}
                 {ui("Check the reasoning separately.")}</small>
             )}
+            <Transcript turns={item.dialogue} quote={item.quote} />
             {followups[item.id] && (
               <p className="extra">
                 <b>{ui("Follow-up")}</b> {followups[item.id]}

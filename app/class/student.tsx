@@ -1,6 +1,7 @@
 'use client'
-import { ui } from '../locale'
-import { locale, preference } from '../locale'
+import { FollowUp, Transcript } from './dialogue'
+import { pendingTurn } from '../dialogue'
+import { ui, locale, preference } from '../locale'
 import { languages, promptText } from '../languages'
 import { VoiceLanguage, useVoiceLanguage } from './voice-language'
 import { EditableName } from './editable-name'
@@ -179,6 +180,7 @@ export function Join({ token, data }: Access) {
     try {
       next = await api('diagnose', token, {
         ticket: ticket.current,
+        preference: preference(),
         answer: numerical || 'In recording',
         explanation: text,
         consent: true,
@@ -447,10 +449,12 @@ export function Student({ token, data, refresh }: Access) {
       stopPrompt()
     }
   }, [token, s.reply, s.clarify])
-  function act(op: string, value = '') {
+  function act(op: string, value = '', consent = false) {
     run(async () => {
       try {
-        await api(op, token, { rev: s.rev, [op === 'clarify' ? 'detail' : 'retry']: value })
+        await api(op, token, op === 'clarify'
+          ? { rev: s.rev, detail: value, consent, language: preference() }
+          : { rev: s.rev, retry: value })
         if (op === 'withdraw') {
           location.replace('#removed')
           return
@@ -471,10 +475,13 @@ export function Student({ token, data, refresh }: Access) {
       </div>
       {s.clarify === 1 && (
         <div className="panel livePad liveForm">
-          <h2>{ui("One more step")}</h2>
-          <p>{ui("What was the last thing you did before writing")} {s.answer}?</p>
-          <SpokenStep busy={busy} commit={(v) => act('clarify', v)} />
-          <small>{ui("Optional. Your first answer is already with your teacher.")}</small>
+          <p className="liveText">{data.question || 'x² = 3x'} · {ui("Answer")} {s.answer}</p>
+          {s.dialogue && pendingTurn(s.dialogue)
+            ? <FollowUp turns={s.dialogue} busy={busy} commit={(v, consent) => act('clarify', v, consent)} />
+            : <>
+              <h2>{ui("Add the step you took")}</h2>
+              <SpokenStep busy={busy} commit={v => act('clarify', v)} />
+            </>}
         </div>
       )}
       {s.reply ? (
@@ -511,7 +518,7 @@ export function Student({ token, data, refresh }: Access) {
             <SpokenStep retry question={data.retryQuestion} language={data.language} busy={busy} commit={(v) => act('retry', v)} />
           )}
         </div>
-      ) : (
+      ) : s.clarify ? null : (
         <div className="panel livePad liveForm">
           <h2 className="line">
             <Clock3 />
@@ -539,8 +546,9 @@ export function Student({ token, data, refresh }: Access) {
         <summary>{ui("Your answer ·")} {s.answer}</summary>
         <div className="liveForm">
           <p className="liveText">
-            {s.explanation || ui("Voice note")} {s.extra && ' · ' + s.extra}
+            {s.explanation || ui("Voice note")} {!s.dialogue?.length && s.extra && ' · ' + s.extra}
           </p>
+          <Transcript turns={s.dialogue} />
           {s.recorded === 1 && <Listen token={token} id={s.id} />}
           <button
             className="textBtn danger"

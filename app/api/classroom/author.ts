@@ -1,3 +1,6 @@
+import type { Turn } from '../../dialogue'
+import type { Language } from '../../voice-locales'
+import { context, probeFields, probeInstructions, readProbe } from '../sarvam/probe'
 import { env } from 'cloudflare:workers'
 import { reserveCall } from '../sarvam/limit'
 import { languageOf, languages } from '../../voice-locales'
@@ -63,21 +66,26 @@ export async function generateLesson(question: string, lang: unknown) {
 }
 
 const ask = { method: 'Sarvam', bucket: 'ask', quote: '' }
-export async function classify(lesson: Lesson, answer: string, explanation: string) {
+export async function classify(lesson: Lesson, answer: string, explanation: string,
+  turns: Turn[] = [], language?: Language) {
   const groups = topicsFor(lesson).map(({id,title,description}) => ({id,title,description}))
   const ids = groups.map(g => g.id)
   const keyCheck = checkAnswer(answer, lesson.answer)
   const result = await structured('lesson_reason', object({
-    label: { type: 'string', enum: ids }, quote: string,
+    label: { type: 'string', enum: ids }, quote: string, ...probeFields,
   }), 'Read a student’s original multilingual reasoning about this particular question. ' +
     'Choose the single group id supported by a completed step. Do not infer a reason from the final answer alone. ' +
     'Ignore negated, abandoned and hypothetical steps. Use ask for ambiguous, contradictory, missing or unmatched reasoning. ' +
     'Use correct only if all answers are right and the method justifies them. ' +
-    'Quote the exact continuous part of explanation evidencing the choice verbatim in the original script. For ask return an empty quote.',
-    { question: lesson.question, expected: lesson.answer, groups, answer, explanation })
+    'For ask return an empty quote. ' + probeInstructions,
+    { question: lesson.question, answerMatchesKey: keyCheck === 'yes', groups, answer, explanation, ...context(turns, language) })
   if (!result) throw new Error('No analysis available')
-  if (result.label === 'ask' || !ids.includes(result.label) ||
-      typeof result.quote !== 'string' || !result.quote.trim() || !explanation.includes(result.quote) ||
+  if (result.label === 'ask') {
+    const probe = readProbe(result, lesson.question, answer, explanation, turns, language)
+    return probe ? { ...ask, probe } : ask
+  }
+  if (!ids.includes(result.label) ||
+      typeof result.quote !== 'string' || !result.quote.trim() || !(turns.at(-1)?.reply ?? explanation).includes(result.quote) ||
       (result.label === 'correct') !== (keyCheck === 'yes') || keyCheck === 'format') return ask
   return { method: 'Sarvam', bucket: result.label as string, quote: result.quote as string }
 }

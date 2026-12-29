@@ -1,4 +1,5 @@
-import { isLanguage } from '../../voice-locales'
+import { pendingTurn, type Turn } from '../../dialogue'
+import { isLanguage, type Language } from '../../voice-locales'
 import { personalReply, translateReply } from './translate'
 import { classify, generateLesson, readLesson } from './author'
 import { checkAnswer, topicsFor, type Lesson } from '../../lesson'
@@ -59,27 +60,42 @@ function wav(value: unknown, seconds: number) {
 }
 type Room = { lesson: string | null; teacher_hash: string; id: string; title: string; invite: string; expires: number }
 const fields = `a.id,a.nickname,a.answer,a.explanation,a.audio IS NOT NULL AS recorded,a.extra,a.reply,a.retry,a.result,a.rev,a.created,
- a.preference,f.variants,f.body,f.lang,f.audio IS NOT NULL AS spoken`
+ a.preference,a.dialogue,f.variants,f.body,f.lang,f.audio IS NOT NULL AS spoken`
 const lessonOf = (room: { lesson: string | null }): Lesson | undefined =>
   room.lesson ? JSON.parse(room.lesson) : undefined
-async function analyse(answer: string, text: string, lesson?: Lesson) {
+type Diagnosis = { method: string; bucket: string; quote: string; probe?: Turn }
+function history(raw: unknown): Turn[] {
+  return typeof raw === 'string' ? JSON.parse(raw) : []
+}
+function present(row: Record<string, unknown>) {
+  const dialogue = history(row.dialogue)
+  const pending = pendingTurn(dialogue)
+  const asking = (row.bucket === 'ask' || row.clarify === 1) && !row.reply
+  if (pending && !asking) dialogue.pop()
+  return personalReply({
+    ...row, dialogue,
+    ...('clarify' in row ? { clarify: Number(asking && (!!pending || !row.extra)) } : {}),
+  })
+}
+async function analyse(answer: string, text: string, lesson?: Lesson,
+  turns: Turn[] = [], language?: Language): Promise<Diagnosis> {
   const manual = { bucket: 'manual', quote: '', method: 'manual' }
   if (answer === 'In recording' || !text || text.length > 480) return manual
   if (lesson) {
-    try { return await classify(lesson, answer, text) } catch { return manual }
+    try { return await classify(lesson, answer, text, turns, language) } catch { return manual }
   }
   const response = await processSarvam(
     new Request('https://internal.invalid/api/sarvam', {
       method: 'POST',
       headers: { 'X-PhirSe': '1', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ answer, text }),
+      body: JSON.stringify({ answer, text, turns, language }),
     }),
   )
   if (!response.ok) return manual
-  const data = (await response.json()) as { label: string; quote: string }
+  const data = (await response.json()) as { label: string; quote: string; probe?: Turn }
   const valid =
     data.label === 'correct' ? grade(answer, 3) === 'yes' : /^(?:x\s*=\s*)?\+?3(?:\.0+)?$/i.test(answer)
-  return { bucket: valid ? data.label : 'ask', quote: valid ? data.quote : '', method: 'Sarvam' }
+  return { bucket: valid ? data.label : 'ask', quote: valid ? data.quote : '', method: 'Sarvam', probe: data.probe }
 }
 const clearUnused = `DELETE FROM feedback WHERE room=? AND NOT EXISTS(SELECT 1 FROM prepared_replies WHERE reply=feedback.id) AND NOT EXISTS(SELECT 1 FROM submissions WHERE reply=feedback.id)`
 const audioResponse = (row: { audio: ArrayBuffer } | null) =>
@@ -154,6 +170,7 @@ export async function POST(request: Request) {
         return send()
       const answer = field(p.answer, 50),
         explanation = field(p.explanation, 480, true)
+      const language = isLanguage(p.preference) ? p.preference : undefined
       const proofKey = await crypto.subtle.importKey(
         'raw',
         new TextEncoder().encode(room.teacher_hash),
@@ -165,7 +182,7 @@ export async function POST(request: Request) {
         new TextEncoder().encode(JSON.stringify([room.id, hash, answer, explanation, payload]))
       if (op === 'diagnose') {
         if (p.consent !== true) throw new InputError('Allow processing before using voice analysis.')
-        const result = await analyse(answer, explanation, lesson)
+        const result = await analyse(answer, explanation, lesson, [], language)
         const payload = JSON.stringify(result)
         const tag = await crypto.subtle.sign('HMAC', proofKey, evidence(payload))
         return send({ ...result, proof: btoa(String.fromCharCode(...new Uint8Array(tag))) + payload })
@@ -173,7 +190,7 @@ export async function POST(request: Request) {
       const nickname = field(p.nickname, 32),
         audio = wav(p.audio, 20)
       if (!explanation && !audio) throw new InputError('Type your steps or attach a voice note.')
-      let diagnosis = { bucket: 'manual', quote: '', method: 'manual' }
+      let diagnosis: Diagnosis = { bucket: 'manual', quote: '', method: 'manual' }
       if (p.consent === true) {
         if (typeof p.proof === 'string' && p.proof) {
           const payload = p.proof.slice(44)
@@ -188,14 +205,15 @@ export async function POST(request: Request) {
           } catch {}
           if (!ok) throw new InputError('Your answer changed. Please confirm your new steps.')
           diagnosis = JSON.parse(payload)
-        } else diagnosis = await analyse(answer, explanation, lesson)
+        } else diagnosis = await analyse(answer, explanation, lesson, [], language)
       }
-      const { bucket, quote, method } = diagnosis
+      const { quote, method, probe } = diagnosis
+      const bucket = diagnosis.bucket === 'ask' && !probe ? 'manual' : diagnosis.bucket
       // Only a server-verified prediction for a recorded turn can match a teacher-approved reply.
       const match = audio && p.proof && p.confirmed === true && method === 'Sarvam' ? bucket : ''
       const created = await sql(
-        `INSERT OR IGNORE INTO submissions(id,room,student_hash,nickname,answer,explanation,audio,bucket,quote,method,created,preference,reply)
- SELECT ?,?,?,?,?,?,?,?,?,?,?,?,(SELECT reply FROM prepared_replies WHERE room=? AND bucket=?) WHERE (SELECT count(*) FROM submissions WHERE room=?)<60 AND (?=0 OR ${audioSpace}) AND EXISTS(SELECT 1 FROM classrooms WHERE id=?)`,
+        `INSERT OR IGNORE INTO submissions(id,room,student_hash,nickname,answer,explanation,audio,bucket,quote,method,created,preference,dialogue,reply)
+ SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,(SELECT reply FROM prepared_replies WHERE room=? AND bucket=?) WHERE (SELECT count(*) FROM submissions WHERE room=?)<60 AND (?=0 OR ${audioSpace}) AND EXISTS(SELECT 1 FROM classrooms WHERE id=?)`,
         crypto.randomUUID(),
         room.id,
         hash,
@@ -207,7 +225,8 @@ export async function POST(request: Request) {
         quote,
         method,
         now,
-        isLanguage(p.preference) ? p.preference : null,
+        language ?? null,
+        probe && bucket === 'ask' ? JSON.stringify([probe]) : null,
         room.id,
         match,
         room.id,
@@ -227,11 +246,18 @@ export async function POST(request: Request) {
     if (['student', 'clarify', 'retry', 'withdraw', 'listen'].includes(String(op))) {
       const hash = await digest('student', key)
       const owner = await sql(
-        `SELECT a.id,a.room,a.reply,a.rev,c.title,c.expires,c.lesson FROM submissions a JOIN classrooms c ON a.room=c.id WHERE a.student_hash=? AND c.expires>?`,
+        `SELECT a.id,a.room,a.reply,a.rev,a.dialogue,a.bucket,a.answer,a.explanation,a.extra,a.method,a.preference,c.title,c.expires,c.lesson FROM submissions a JOIN classrooms c ON a.room=c.id WHERE a.student_hash=? AND c.expires>?`,
         hash,
         now,
       ).first<{
         id: string
+        dialogue: string | null
+        answer: string
+        explanation: string
+        extra: string
+        method: string
+        bucket: string
+        preference: Language | null
         room: string
         lesson: string | null
         reply: string | null
@@ -243,11 +269,11 @@ export async function POST(request: Request) {
       const lesson = lessonOf(owner)
       if (op === 'student') {
         const item = await sql(
-          `SELECT ${fields},a.bucket='ask' AND a.extra='' AND a.reply IS NULL AS clarify,a.method FROM submissions a LEFT JOIN feedback f ON a.reply=f.id WHERE a.id=?`,
+          `SELECT ${fields},a.bucket='ask' AND a.reply IS NULL AS clarify,a.method FROM submissions a LEFT JOIN feedback f ON a.reply=f.id WHERE a.id=?`,
           owner.id,
         ).first()
         return item ? send({
-          title: owner.title, expires: owner.expires, item: personalReply(item), question: lesson?.question,
+          title: owner.title, expires: owner.expires, item: present(item), question: lesson?.question,
           language: lesson?.language, retryQuestion: owner.reply ? lesson?.retry : undefined,
         }) : missing()
       }
@@ -271,11 +297,26 @@ export async function POST(request: Request) {
       }
       if (p.rev !== owner.rev) return stale()
       if (op === 'clarify') {
+        const dialogue = history(owner.dialogue)
+        const pending = pendingTurn(dialogue)
+        if (owner.reply || owner.bucket !== 'ask' || (!pending && owner.extra)) return stale()
+        const detail = field(p.detail, 480)
+        let next: Diagnosis = { method: 'manual', bucket: 'manual', quote: '' }
+        if (pending) {
+          pending.reply = detail
+          // Only a server-generated question and a consented answer may use the model.
+          if (owner.method === 'Sarvam' && p.consent === true) {
+            next = await analyse(owner.answer, owner.explanation, lesson, dialogue,
+              isLanguage(p.language) ? p.language : owner.preference ?? pending.language)
+            if (next.bucket === 'ask' && next.probe) dialogue.push(next.probe)
+            else if (next.bucket === 'ask') next = { method: 'manual', bucket: 'manual', quote: '' }
+          }
+        }
+        // A teacher move or reply during inference wins. Never route prepared audio here.
         const change = await sql(
-          "UPDATE submissions SET extra=?,bucket='manual',rev=rev+1 WHERE id=? AND rev=? AND extra='' AND bucket='ask' AND reply IS NULL",
-          field(p.detail, 480),
-          owner.id,
-          owner.rev,
+          "UPDATE submissions SET extra=?,dialogue=?,bucket=?,method=?,quote=?,rev=rev+1 WHERE id=? AND rev=? AND bucket='ask' AND reply IS NULL",
+          detail, dialogue.length ? JSON.stringify(dialogue) : null, next.bucket, next.method,
+          next.quote, owner.id, owner.rev,
         ).run()
         return change.meta.changes ? send() : stale()
       }
@@ -323,7 +364,7 @@ export async function POST(request: Request) {
         invite: room.invite,
         expires: room.expires,
         lesson,
-        items: results.map(personalReply),
+        items: results.map(present),
         prepared: prepared.results,
       })
     }

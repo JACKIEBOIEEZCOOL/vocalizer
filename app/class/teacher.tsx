@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { shelf, Recorder, type Saved } from '../audio'
+import { Transcript } from './dialogue'
 import { transcribe } from './speech'
 import { Prepared } from './prepared'
 import { type Lesson, topicsFor } from '../lesson'
@@ -47,7 +48,7 @@ const state = (s: Entry) =>
         ? ui("Awaiting retry")
         : ui("To review")
 function Evidence({ s }: { s: Entry }) {
-  const i = s.quote ? s.explanation.indexOf(s.quote) : -1
+  const i = !s.extra && s.quote ? s.explanation.indexOf(s.quote) : -1
   return (
     <>
       {s.explanation && (
@@ -63,7 +64,8 @@ function Evidence({ s }: { s: Entry }) {
           )}
         </p>
       )}
-      {s.extra && (
+      <Transcript turns={s.dialogue} quote={s.quote} />
+      {!s.dialogue?.length && s.extra && (
         <p className="liveText">
           <strong>{ui("Follow-up")}</strong> · {s.extra}
         </p>

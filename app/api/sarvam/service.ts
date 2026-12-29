@@ -1,5 +1,8 @@
+import { readHistory, readProbe } from './probe'
+import type { Turn } from '../../dialogue'
+import { isLanguage, type Language } from '../../voice-locales'
 import { languageOf } from '../../voice-locales'
-import { readReason, reasonRequest } from './reason'
+import { readReason, reasonRequest, exampleQuestion } from './reason'
 import { extractAnswer } from './extract'
 import { reserveCall } from './limit'
 import { shouldClarify } from '../../evidence'
@@ -22,7 +25,7 @@ export async function processSarvam(request: Request) {
   const kind = request.headers.get('content-type')?.split(';')[0],
     speech = kind === 'audio/wav'
   const size = Number(request.headers.get('content-length'))
-  if ((!speech && kind !== 'application/json') || size > (speech ? 640044 : 4096))
+  if ((!speech && kind !== 'application/json') || size > (speech ? 640044 : 16000))
     return denied(
       'Keep your recording within 20 seconds and your explanation within 480 characters.',
       413,
@@ -37,6 +40,9 @@ export async function processSarvam(request: Request) {
   try {
     let body: BodyInit,
       input = '',
+      answer = '',
+      turns: Turn[] = [],
+      language: Language | undefined,
       headers: Record<string, string> = { 'api-subscription-key': env.SARVAM_API_KEY }
     if (speech) {
       const data = await request.arrayBuffer()
@@ -72,13 +78,18 @@ export async function processSarvam(request: Request) {
       body = form
     } else {
       const raw = await request.text()
-      if (raw.length > 1500) return denied('Shorten your explanation first.')
+      if (raw.length > 6000) return denied('Shorten your explanation first.')
       const data = JSON.parse(raw)
       input = typeof data?.text === 'string' ? data.text.trim() : ''
       if (!input || input.length > 480 || typeof data?.answer !== 'string' || data.answer.length > 50)
         return denied('Add an answer and up to 480 characters of reasoning.')
       headers['Content-Type'] = 'application/json'
-      body = JSON.stringify(reasonRequest(data.answer, input))
+      const history = readHistory(data.turns)
+      if (!history) return denied('Check your explanation.')
+      turns = history
+      answer = data.answer
+      language = isLanguage(data.language) ? data.language : undefined
+      body = JSON.stringify(reasonRequest(answer, input, turns, language))
     }
     const limit = await reserveCall()
     if (!limit)
@@ -102,9 +113,12 @@ export async function processSarvam(request: Request) {
       const answer = await extractAnswer(request.headers, text, env.SARVAM_API_KEY)
       return reply({ text, words, answer })
     }
-    const res = readReason(input, payload.choices[0].message.content)
-    if (shouldClarify(input, res.label)) return reply({ label: 'ask', quote: '', check: 'uncertain' })
-    return reply(res)
+    const raw = JSON.parse(payload.choices[0].message.content)
+    const latest = turns.at(-1)?.reply ?? input
+    const res = readReason(latest, raw)
+    if (shouldClarify(latest, res.label)) return reply({ label: 'ask', quote: '', check: 'uncertain' })
+    if (res.label !== 'ask') return reply(res)
+    return reply({ ...res, probe: readProbe(raw, exampleQuestion, answer, input, turns, language) })
   } catch {
     return failed()
   }

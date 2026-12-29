@@ -1,0 +1,24 @@
+{
+  "name": "offline-dialogue",
+  "main": "dialogue-fixture.mjs",
+  "compatibility_date": "2026-05-15",
+  "assets": {
+    "directory": "../render/dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/healthz"
+    ]
+  },
+  "vars": {
+    "SARVAM_API_KEY": "fixture"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "offline-dialogue",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../drizzle"
+    }
+  ]
+}
