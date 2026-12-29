@@ -40,7 +40,8 @@ export function ReviewCheck({ token, entry, titleOf, keep, locked }: {
     </div>
     <div role="status" aria-busy={busy}>
       {busy && ui('Processing…')}
-      {scores && <>
+      {scores && !scores.length && <p>Prism · {ui('No clear match')}</p>}
+      {scores && scores.length > 0 && <>
         <small>{ui('Model estimates')} · Prism</small>
         {scores.map(({id,probability}) =>
           <div key={id} className="scoreLine">

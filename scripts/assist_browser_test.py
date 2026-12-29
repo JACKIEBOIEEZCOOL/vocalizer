@@ -67,9 +67,16 @@ def test(browser,req,teacher):
     expect(flagged).to_be_focused()
     expect(flagged.get_by_role('checkbox')).to_be_disabled()
     button(flagged,'Compare groups · Prism').click()
-    expect(flagged.locator('.scoreLine').first).to_contain_text('60%')
+    expect(flagged.get_by_text('Prism · No clear match',exact=True)).to_be_visible()
+    expect(flagged.locator('.scoreLine')).to_have_count(0)
+    expect(flagged.get_by_role('checkbox')).to_be_disabled()
     assert read(original)['rev']==row['rev'] and not read(original)['reply']
     audit(t,'[data-review=limit]')
+    waiting=answer('Waiting','I remember the sides.',True)
+    pending=t.locator('[data-review=waiting]')
+    button(pending,'Compare groups · Prism').click()
+    expect(pending.locator('.scoreLine').first).to_contain_text('60%')
+    assert not read(waiting)['reply']
     other=t.locator('[data-review=unclear]')
     button(other,'Compare groups · Prism').click()
     expect(other.get_by_role('alert')).to_be_visible()
@@ -106,10 +113,10 @@ def test(browser,req,teacher):
     panel=moved.locator('.replyFinder')
     panel.locator('summary').press('Enter')
     expect(panel.locator('article')).to_have_count(4)
-    assert calls==['compare','compare']
+    assert calls==['compare']*3
     button(panel,'Find similar replies · Sarvam').click()
     expect(panel.locator('article').nth(1)).to_contain_text('Boundary')
-    assert calls==['compare','compare','related']
+    assert calls==['compare']*3+['related']
     for width in [1280,390,320]:
         t.set_viewport_size({'width':width,'height':840})
         assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),width

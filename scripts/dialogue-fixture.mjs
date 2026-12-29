@@ -38,9 +38,14 @@ export default {
       if (url.endsWith('/v2/systemone')) {
         if (data.model !== 'sarvam-prism' || data.state.nickname || data.state.id) throw Error('Invalid comparison')
         if (data.state.explanation === 'Bad quote') throw Error('Simulated outage')
+        if (data.questions.evidence.type !== 'noul') throw Error('Missing evidence check')
+        if (data.state.conversation.length) return Response.json({answers:{
+          evidence:{type:'noul',noul:0.07},
+          group:{type:'choice',choice:'mistake-0',probabilities:{'mistake-0':0.92,ask:0.08}},
+        }})
         const ids = Object.keys(data.questions.group.criteria)
         const probabilities = Object.fromEntries(ids.map(id => [id,id === 'ask' ? 0.6 : 0.4/(ids.length-1)]))
-        return Response.json({answers:{group:{type:'choice',choice:'ask',probabilities,confidence:0.2}}})
+        return Response.json({answers:{evidence:{type:'noul',noul:0.9},group:{type:'choice',choice:'ask',probabilities,confidence:0.2}}})
       }
       if (!url.endsWith('/v2/chat/completions')) throw Error('Unexpected provider call')
       const input = JSON.parse(data.messages[1].content)

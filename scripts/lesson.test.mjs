@@ -116,9 +116,9 @@ test('Semantic search orders out-of-order vectors and rejects malformed batches'
     assert.equal(url,'https://api.sarvam.ai/v2/embeddings')
     const {model,input} = JSON.parse(options.body)
     assert.equal(model,'embeddinggemma-2')
-    assert.ok(input[0].startsWith('task: search result | query: '))
+    assert.ok(input[0].startsWith('task: sentence similarity | query: '))
     assert.ok(!input.join(' ').includes('PRIVATE'))
-    assert.equal(input[1],'title: none | text: Multiplied')
+    assert.equal(input[1],'task: sentence similarity | query: Multiplied')
     return Response.json({data:response})
   })
   assert.deepEqual(await findRelated(target,docs),[1,0])
@@ -129,6 +129,23 @@ test('Semantic search orders out-of-order vectors and rejects malformed batches'
   assert.equal(fetch.mock.callCount(),4)
 })
 
+test('A generic reply matching both groups yields to a specific one in one batch', async t => {
+  globalThis.allowCalls = true
+  t.after(() => { delete globalThis.allowCalls })
+  const target = {title:'A',description:'step',question:'problem'}
+  const docs = ['generic','specific']
+  const fetch = t.mock.method(globalThis,'fetch',async (_,options) => {
+    const {input} = JSON.parse(options.body)
+    assert.equal(input.length,4)
+    assert(input.every(text=>text.startsWith('task: sentence similarity | query: ')))
+    // Generic wins on raw cosine (.8 vs .75), but also matches the other group.
+    const pairs=[[1,0],[0,1],[.8,.6],[.75,-Math.sqrt(1-.75**2)]]
+    return Response.json({data:pairs.map((p,index)=>({index,embedding:p.concat(Array(766).fill(0))}))})
+  })
+  assert.deepEqual(await findRelated(target,docs,['other','other']),[1,0])
+  assert.equal(fetch.mock.callCount(),1)
+})
+
 test('Prism compares teacher-defined choices without a key, alias, transcript metadata or retry', async t => {
   globalThis.allowCalls = true
   t.after(() => { delete globalThis.allowCalls })
@@ -136,6 +153,7 @@ test('Prism compares teacher-defined choices without a key, alias, transcript me
     {title:'Perimeter',description:'Added sides',hint:'PRIVATE'}]}
   const work = {nickname:'PRIVATE',id:'PRIVATE',answer:'36',explanation:'I guessed.',
     turns:[{question:'Which step?',reply:'Added sides',anchor:'PRIVATE'},{question:'PRIVATE'}]}
+  let evidence = {type:'noul',noul:0.8}
   let group = {type:'choice',choice:'ask',confidence:.3,probabilities:{ask:.65,'mistake-0':.35}}
   const fetch = t.mock.method(globalThis,'fetch',async (url, options) => {
     assert.equal(url,'https://api.sarvam.ai/v2/systemone')
@@ -144,13 +162,24 @@ test('Prism compares teacher-defined choices without a key, alias, transcript me
     assert.equal(model,'sarvam-prism')
     assert.deepEqual(Object.keys(questions.group.criteria),['mistake-0','ask'])
     assert.equal(state.conversation.length,1)
-    return Response.json({answers:{group}})
+    assert.equal(questions.evidence.type,'noul')
+    return Response.json({answers:{group,evidence}})
   })
   const scores = await compareGroups(lesson,work)
   assert.deepEqual(scores[0],{id:'ask', probability:.65})
+  group = {...group,choice:'mistake-0',probabilities:{ask:.1,'mistake-0':.9}}
+  evidence.noul = .5
+  assert.deepEqual(await compareGroups(lesson,work),[])
+  evidence.noul = .99
+  assert.equal((await compareGroups(lesson,work))[0].id,'mistake-0')
+  group = {...group,probabilities:{ask:.5,'mistake-0':.5}}
+  assert.deepEqual(await compareGroups(lesson,work),[])
+  evidence.noul = 2
+  await assert.rejects(compareGroups(lesson,work))
+  evidence.noul = .9
   group = {...group,probabilities:{ask:.2,bogus:.8}}
   await assert.rejects(compareGroups(lesson,work))
   globalThis.allowCalls = false
   assert.equal(await compareGroups(lesson,work),null)
-  assert.equal(fetch.mock.callCount(),2)
+  assert.equal(fetch.mock.callCount(),6)
 })

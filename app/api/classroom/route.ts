@@ -1,5 +1,5 @@
 import { compareGroups, findRelated } from './assist'
-import { batchSize, exampleProblem } from '../../replies'
+import { batchSize, exampleProblem, topicText } from '../../replies'
 import { maxTurns, pendingTurn, type Turn } from '../../dialogue'
 import { isLanguage, type Language } from '../../voice-locales'
 import { personalReply, translateReply } from './translate'
@@ -402,9 +402,10 @@ export async function POST(request: Request) {
           !p.topics.length || p.topics.length > batchSize) throw new InputError('Choose a mistake group and saved replies.')
       const saved = p.topics.map(v => field(v, 750))
       try {
-        const indices = await findRelated({
-          title: topic.title, description: topic.description, question: lesson?.question ?? exampleProblem,
-        }, saved)
+        const question = lesson?.question ?? exampleProblem
+        const siblings = topics.filter(g => ![bucket,'ask','correct'].includes(g.id))
+          .map(g => topicText({ ...g, question }))
+        const indices = await findRelated({ ...topic, question }, saved, siblings)
         return indices ? send({ indices }) : send({error:'Search unavailable.'}, 429)
       } catch { return send({error:'Search unavailable.'}, 502) }
     }
